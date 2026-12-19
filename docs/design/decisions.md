@@ -111,3 +111,15 @@
 - **Why:** M3 proved a coherent kit inside this repository as a still mock-up. The goal of the plugin is assets that work together in play, and no exit criterion has tested that yet. In Sunquest, M3 only asked for the contract and the kit plan, not for the assets. A real kit, carried to the screen of a game, is the most likely way to find the next problems.
 - **Replaces:** the line "Current milestone: to be proposed for phase production" in product.md (which named no milestone for the production phase).
 - **Refused:** a kit of interface assets first (icons, panels, buttons), as it adds scope before the existing scope is proven in a game.
+
+## 2026-12-19 Show a complete kit in play
+
+**Keep Art public.** A developer should be able to see whether characters,
+buildings and tiles share a palette and scale at the game's actual display size.
+
+For future release examples, show a scene assembled from the kit alongside the
+source assets and the steps to reproduce it. A second palette applied to the same
+scene can show what is reusable. Follow the [Sunquest example](../../examples/sunquest/README.md)
+in explaining which steps use the plugin and which require game-specific work.
+
+This is guidance for choosing examples. The current milestone stays unchanged.
