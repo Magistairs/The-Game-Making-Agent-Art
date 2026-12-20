@@ -12,7 +12,7 @@ def manifest(name):
 
 def markdown_files():
     files = sorted(ROOT.glob("*.md")) + [ROOT / ".claude" / "CLAUDE.md"]
-    for folder in ("docs", "processes", "examples"):
+    for folder in ("docs", "processes", "skills", "examples"):
         files += sorted((ROOT / folder).rglob("*.md"))
     return files
 
@@ -38,11 +38,12 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 
     def test_descriptions_lead_with_the_trigger(self):
-        for skill in (ROOT / "processes").glob("*/SKILL.md"):
-            header = skill.read_text(encoding="utf-8").split("---")[1]
-            description = re.search(r"^description: (Use when .+)$", header, re.MULTILINE)
-            self.assertIsNotNone(description, skill)
-            self.assertLessEqual(len(description[1]), 300, skill)
+        for folder in ("processes", "skills"):
+            for skill in (ROOT / folder).glob("*/SKILL.md"):
+                header = skill.read_text(encoding="utf-8").split("---")[1]
+                description = re.search(r"^description: (Use when .+)$", header, re.MULTILINE)
+                self.assertIsNotNone(description, skill)
+                self.assertLessEqual(len(description[1]), 300, skill)
 
     def test_setup_skill_and_declaration_are_found(self):
         folder = ROOT / "processes" / "setup"
