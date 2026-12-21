@@ -9,6 +9,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Art skills
 - Shorter descriptions help select a process. `agy-sprite` now has separate guides for sheets, pixel art, redos and offline edits. TGMA can still run the [scripts in those guides](docs/declaration.md#scripts-for-unattended-runs) and manage image generation.
 - `agy-sprite` follows a number of retouches per asset set in the project's `docs/design/art-pipeline.md`: after a failed check or review it runs agy again from the previous image, up to that number. Without it, agy still runs again only when the user asks. The native-size guide and cut specifications are named `<name>.guide.json` and `<name>.cut.json`
+- `agy-sprite` spends no retouch on a scale the style gives as a guide: a door up to an eighth taller or shorter than the character is right
 
 ### Animation
 - `breathe.py` writes a `recipe` in the strip's `.json` (the still's path relative to it, and the head, chest and depth values), and `redraw.py` rebuilds each breathing loop from its still after a palette change or an `agy` recolour, with no extra step. A loop made before has no recipe: run `breathe.py` on it once more. A still and a strip on different Windows drives are refused
