@@ -390,6 +390,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   seed and the pixel-art option, from which `code-drawn`'s `redraw.py` builds the set again after
   a palette change. Tiles and output folder on different Windows drives are refused, since the
   recipe needs relative paths.
+  With `--pixel-art`, every pixel comes from the two tiles at their size, so the skill has the
+  two tiles checked with `check_asset.py`, never the 16 transitions, and keeps the sheet out of
+  the kit list (#477).
   The script reuses the tile helpers of `agy-tiles/scripts/tiles.py`.
 - `rig` (#266): `scripts/rig.py` poses a drawing of a character's rigid parts (rig and pose
   files in JSON, two-bone limbs with target points) into a strip and its data file, adds the
