@@ -118,7 +118,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   whose size is undecided, names the undecided fields of the next entry's kind, and exits 2 on an
   unreadable or invalid contract.
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
-  the test, and exits 2 on a usage error; checks an animation sheet frame by frame, naming the
+  the test, and exits 2 on a usage error; passes the contrast of a figure in dark and light
+  halves and of a red one on a green of the same brightness, and fails a flat figure a little
+  lighter than the ground (#447); checks an animation sheet frame by frame, naming the
   row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
   opaque; for each undecided field, skips only the checks that need it.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
