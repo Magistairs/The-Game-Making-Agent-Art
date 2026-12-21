@@ -35,7 +35,11 @@ class TestGround(unittest.TestCase):
                 self.assertEqual(json.loads(data_file.read_text(encoding="utf-8")), kept)
                 self.assertIn("groundPerFrame", kept)
                 # Same bytes on a second run, and the committed file is the written one.
-                self.assertEqual(data_file.read_bytes(), (ROOT / f"{name}.json").read_bytes())
+                # (compared without line-ending conversion: a checkout may use CRLF)
+                self.assertEqual(
+                    data_file.read_bytes().replace(b"\r\n", b"\n"),
+                    (ROOT / f"{name}.json").read_bytes().replace(b"\r\n", b"\n"),
+                )
         # Feet together in every frame: no number, and the file is left as it is.
         Image.new("RGBA", (20, 10), (200, 40, 40, 255)).save(self.folder / "blob.png")
         blob = self.folder / "blob.json"
