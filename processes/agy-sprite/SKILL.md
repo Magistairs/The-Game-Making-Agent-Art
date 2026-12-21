@@ -10,7 +10,8 @@ After recolouring a still that has a breathing loop, run the [`redraw.py`
 batch](../code-drawn/SKILL.md#run-and-re-run): it rebuilds the loop from the recoloured still.
 For generation, read the matching additions before step 1:
 [sprite sheet or walk](sheet.md), [multiple objects](objects.md), [pixel art](pixel.md),
-[redo](redo.md). For an ordinary still use just the steps here.
+[redo](redo.md), [joins between placed pieces](joins.md). For an ordinary still use just the
+steps here.
 
 You write the prompt, run agy headless and commit the result, with no human step. It uses
 the quota of the user's Antigravity subscription and needs no API key. Never ask for, read

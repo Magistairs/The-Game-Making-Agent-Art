@@ -1,5 +1,6 @@
 {
   "scripts": [
+    "processes/agy-sprite/scripts/join_repaint.py",
     "processes/agy-sprite/scripts/objects.py",
     "processes/agy-sprite/scripts/pixel_grid.py",
     "processes/agy-sprite/scripts/pose.py",

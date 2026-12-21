@@ -335,6 +335,11 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   written then). The skill commits both specifications with the guide, the prompt, agy's image and
   the sprites, checks each sprite with `check_asset.py`, and forbids writing a per-ticket script
   for these steps.
+  Join repaint: `scripts/join_repaint.py guide` places the cut pieces at ×1 on the tiled ground
+  tile, paints the side, foot or top zones in magenta and writes a prompt stub; `cut` then
+  writes each piece at its own canvas size, taking agy's colours only inside the zones (alpha
+  kept, result never resized). `joins.md` states that the ground side takes the ground tile's
+  texture and that a script-drawn shadow, outline or grass band is no fix.
   `scripts/steady.py` (#399) steadies a walk seen from the front or the back, from the strip of
   `sheet.py` or `pixel_grid.py` and its data: the head (the first rows, a number the agent gives) of
   one chosen frame replaces that of every frame. It moves by whole pixels with the upper body, found
