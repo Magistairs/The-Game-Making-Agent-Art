@@ -41,7 +41,12 @@ For a walk, also give these rules in your report, with the numbers, to whoever c
 
 - The frame follows the distance covered, never a clock, or the feet slide. Ground per frame =
   2 x the distance between the two feet in a contact frame / the number of frames of the cycle, in
-  pixels at game size. Measure it on the side view and use it for every direction.
+  pixels at game size. Never measure it by eye: run `ground.py` on the side view's data file
+  (`python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/ground.py" <name>.json`, add
+  `--row direction=<side>` for a sheet of variants; `python` on Windows). It prints the number and
+  writes it under `groundPerFrame` in the `.json`, which every direction uses. When it says it
+  cannot tell two feet apart in frame 1 (the contact), pick a side view, never a front or back one. Hand the key over: the
+  game reads `groundPerFrame`, and your report only names it.
 - The walking speed comes from the stride: ground per frame x frames per second (about 10 to 12
   looks natural for a 4-frame walk). `frameMs` is only the speed of the previews.
 - Start on a contact frame. Show the idle sprite as soon as the character stops moving, blocked

@@ -2,6 +2,7 @@
   "commands": [
     ["processes/code-drawn/scripts/draw.py", "sailor.py", "palette.json", "sailor.png",
      "--palette-only", "--preview", "sailor.gif", "--scale", "6", "--ground", "#27552d"],
+    ["processes/setup/scripts/ground.py", "sailor.json", "--row", "direction=right"],
     ["processes/code-drawn/scripts/draw.py", "keeper.py", "palette.json", "keeper.png",
      "--palette-only", "--preview", "keeper.gif", "--scale", "6", "--ground", "#27552d"],
     ["processes/code-drawn/scripts/draw.py", "cottage.py", "palette.json", "cottage.png", "--palette-only"],

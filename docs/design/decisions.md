@@ -130,3 +130,9 @@ This is guidance for choosing examples. The current milestone stays unchanged.
 - **Why:** commit 313eb17 added it; guidance on direction and review helps choose and check the processes without adding a process.
 - **Replaces:** the non-goal "Teaching art direction: that is tgma's `art` skill" in product.md.
 - **Refused:** removing the skill or its art-direction page.
+
+## 2026-12-21 A project may allow agy retouches
+- **Decision:** `agy-sprite` runs agy again for the same asset when the user asks, or within a number of retouches per asset that the project's `docs/design/art-pipeline.md` sets; each retouch takes the previous image as its first reference and changes only what fixes the failed point. Without that setting, one run per asset, as before.
+- **Why:** in Sunquest the user chose unattended drawing tickets with a first draw and up to 2 retouches decided by the agent, as the first images were already very good; the skill's "only when the user asks" contradicted that project choice.
+- **Replaces:** "agy is not run again unless the user asks" in product.md and the three skill lines that said it.
+- **Refused:** a retouch limit set by the plugin itself (each project decides how to spend its quota); retouching after a quota or run failure.

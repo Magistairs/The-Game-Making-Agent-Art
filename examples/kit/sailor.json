@@ -4,6 +4,7 @@
   "frameWidth": 48,
   "frameHeight": 64,
   "frameMs": 150,
+  "groundPerFrame": 6.75,
   "holePixels": 1,
   "rows": [
     {

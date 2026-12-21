@@ -58,6 +58,16 @@ contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error
 kind, invalid contract or unreadable file. Palette share is a report and never fails. It
 writes nothing. The thresholds are the constants at the top of the script.
 
+**Contrast.** What makes a subject readable on its ground is where the two meet: its edge, the
+opaque pixels with a side that is transparent or outside the image (an outline, when there is
+one). Each edge pixel is compared with the ground colour by its CIE76 colour difference (delta E,
+the distance in CIELAB, under the D65 white), so that hue counts as well as lightness, and the
+check takes the mean over the edge. It passes at `MIN_CONTRAST` (20) or more, and prints the
+number and the threshold, such as `ok contrast: 60.3 delta E between its edge and the ground (at
+least 20)`. A subject made of a dark and a light part, or a red one on a green ground of the same
+brightness, passes; a flat subject a little lighter than the ground, in the same hue, fails. The
+measure uses only the asset and the ground colour: the same files give the same number.
+
 A check that needs an [undecided field](#undecided-fields) is one line such as `skip size:
 kinds.house.size is undecided` (one for a whole animation sheet) and never fails. While
 `groundTile` is undecided, `opaque`, `margin`, `contrast` and `outline` are skipped, since it
@@ -145,10 +155,11 @@ outline share (blank when `outline.colour` is `null`) and palette share, both me
   A passed check prints nothing.
 
 After the failures come the warnings. For each asset of a kind with `heightUnits` (the first frame
-of each row of a sheet) and each ground tile of the kit list (a kind with `groundTile`), the mean
-colour of the asset's opaque pixels is compared with that of the tile, as `check_asset.py` does
-with the contract's `ground`. Under its `MIN_CONTRAST` it prints one line such as
-`warn contrast sailor.png on sand.png: 1.21:1 (at least 1.5:1)`. The list does not say which
+of each row of a sheet) and each ground tile of the kit list (a kind with `groundTile`), the edge
+of the asset is compared with the mean colour of the tile's pixels, with the
+[contrast measure](#check-an-asset) `check_asset.py` uses with the contract's `ground`. Under its
+`MIN_CONTRAST` it prints one line such as `warn contrast sailor.png on sand.png: 12.4 delta E
+between its edge and the tile (at least 20)`. The list does not say which
 asset stands on which ground, so a warning is no failure: it changes neither the exit code nor the
 counts of the last line, and it does not need the contract's `ground`. The user may change the
 asset, change the ground, or accept it because the two never meet in the game.

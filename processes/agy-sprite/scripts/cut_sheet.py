@@ -21,11 +21,15 @@ def cut(image, part, colours):
         raise ValueError(f"empty crop: {part['box']}")
     alpha = alpha.crop(box)
     subject = subject.crop(box)
-    pixels = [pixel[:3] for pixel, opacity in zip(subject.getdata(), alpha.getdata()) if opacity]
-    strip = Image.new("RGB", (len(pixels), 1))
-    strip.putdata(pixels)
-    limited = iter(strip.quantize(colours, dither=Image.Dither.NONE).convert("RGB").getdata())
-    subject.putdata([(*next(limited), 255) if opacity else (0, 0, 0, 0) for opacity in alpha.getdata()])
+    # Pixel access with load(): Image.getdata is deprecated (removed in Pillow 14).
+    source, mask = subject.load(), alpha.load()
+    spots = [(x, y) for y in range(subject.height) for x in range(subject.width) if mask[x, y]]
+    strip = Image.new("RGB", (len(spots), 1))
+    strip.putdata([source[spot][:3] for spot in spots])
+    limited = strip.quantize(colours, dither=Image.Dither.NONE).convert("RGB").load()
+    subject.paste((0, 0, 0, 0), (0, 0, subject.width, subject.height))
+    for index, spot in enumerate(spots):
+        source[spot] = (*limited[index, 0], 255)
     canvas = Image.new("RGBA", tuple(part["size"]))
     if subject.width > canvas.width or subject.height > canvas.height:
         raise ValueError(f"subject {subject.size} does not fit {canvas.size} at native size")
