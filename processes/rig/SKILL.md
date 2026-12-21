@@ -1,6 +1,6 @@
 ---
 name: rig
-description: Animate one drawn 2D character by cutting it into rigid parts with pivots and posing them per frame (a walk, an attack), when it is seen from one side and made of small parts. Free, unattended, replayable. One option, never the default - many styles need sheets drawn frame by frame.
+description: Use when animating a side-view character offline with rigid parts and pivots, as in a cutout walk or attack. A rig is one option, never the default. Draw frame by frame when in doubt.
 ---
 
 # Rigged animation
@@ -13,7 +13,7 @@ strip. Running it again gives the same file.
 A rig keeps a character the same from frame to frame by construction, but it only moves rigid
 pieces. It is one option, never the default: when in doubt, draw frame by frame.
 
-Choose a **rig** when all of these hold:
+Check the project's animation rules first. Choose a **rig** when all of these hold:
 - the character is seen from one side (side view; or a 3/4 view whose facing never changes in
   the animation);
 - its sprite is made of small, rigid-looking parts (head, torso, upper and lower limbs);
@@ -154,7 +154,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 to ask, skip the check and say so in your report: do not guess a kind. The check measures each
 frame from `<out>.json`, and `<kind>` is the kind of one frame.
 On exit 1, fix the rig, the poses or the parts, run `rig.py` again and check again: commit the
-strip only once the check exits 0. Move the rig in its frame rather than relaxing a limit. On
+strip only once the check exits 0. Report its `skip` lines (a check that needs a field the
+contract leaves undecided). Move the rig in its frame rather than relaxing a limit. On
 exit 2 (usage error), commit nothing and report the message.
 
 A complete walk is in [examples/rig-walk](../../examples/rig-walk/README.md).

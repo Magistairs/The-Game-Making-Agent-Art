@@ -37,8 +37,8 @@ of this example only, not a default: every project writes its own.
 Palette: [palette.json](palette.json). The `sailor-<n>`, `keeper-<n>` and `building-<n>` colours, from
 dark to light (the last building colours are the bright ones, such as the flowers and the awning),
 were measured on the agy images: they are the main colours of each drawing. `ink` is the dark plum of the outlines. The grass and sand shades were
-chosen by hand. The grass is dark: `check_asset.py` asks for a contrast of 1.5:1 between the mean
-colour of an asset and the ground colour of the contract (`grass-3`).
+chosen by hand. The grass is dark: `check_asset.py` asks for a colour difference (delta E) of at
+least 20 between the edge of an asset and the ground colour of the contract (`grass-3`).
 
 The contract is [contract.json](contract.json): one kind for the characters, one for the
 buildings and one ground tile kind. [README.md](README.md) gives the commands.

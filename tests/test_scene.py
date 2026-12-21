@@ -158,6 +158,22 @@ class TestScene(unittest.TestCase):
                 self.assertIn(expected, errors.getvalue())
                 self.assertFalse(self.output.exists())
 
+    def test_undecided_unit_or_anchor_exits_2_naming_it(self):
+        self.picture("hero.png", (16, 24), ((4, 4, 12, 22), RED))
+        path = self.folder / "contract.json"
+        contract = json.loads(path.read_text(encoding="utf-8"))
+        arguments = self.arguments([("hero.png", "character", [0, 0])])
+        for target, field, name in ((contract["kinds"]["character"], "anchor",
+                                     "kinds.character.anchor"), (contract, "unit", "unit")):
+            decided, target[field] = target[field], None
+            path.write_text(json.dumps(contract), encoding="utf-8")
+            target[field] = decided
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(scene.main(arguments), 2)
+            [line] = errors.getvalue().splitlines()
+            self.assertTrue(line.startswith(f"{name} is undecided"), line)
+            self.assertFalse(self.output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

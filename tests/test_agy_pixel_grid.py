@@ -93,10 +93,10 @@ class TestAgyPixelGrid(unittest.TestCase):
     def test_skill_makes_pixel_art_from_a_guide_to_a_building_without_its_character(self):
         declaration = json.loads((SCRIPT.parents[1] / "process.json").read_text(encoding="utf-8"))
         self.assertIn("pixel art", declaration["styles"])
-        skill = (SCRIPT.parents[1] / "SKILL.md").read_text(encoding="utf-8")
+        skill = (SCRIPT.parents[1] / "pixel.md").read_text(encoding="utf-8")
         # The guide: the character's own pixels, each enlarged to an exact 8x8 block.
         guide = self.folder / "shop.guide.py"
-        guide.write_text(skill.split("\n## Pixel art\n")[1].split("```python\n")[1].split("```")[0],
+        guide.write_text(skill.split("## Pixel art\n")[1].split("```python\n")[1].split("```")[0],
                          encoding="utf-8")
         with Image.open(EXAMPLES / "kit" / "sailor.png") as sailor:
             sailor.save(self.folder / "hero.png")

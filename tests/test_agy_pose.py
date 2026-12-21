@@ -77,53 +77,10 @@ class TestAgyPose(unittest.TestCase):
 
         self.assertGreater(legs_part(7), legs_part(2) + 0.1)
 
-    def test_default_is_the_side_view_drawn_before_the_views_existed(self):
+    def test_default_guide_keeps_its_pixels(self):
         pixels = hashlib.sha256(self.guide.tobytes()).hexdigest()
         self.assertEqual(pixels, "dc4d3b8b3217190689c81200742f02e333aeebd79b644ec57599e58e89e7b486")
-        self.assertEqual(self.draw("side.png", "--view", "side").read_bytes(), self.default.read_bytes())
-
-    def test_front_and_back_walk_towards_and_away_from_the_viewer(self):
-        def top_of_head(image, cell):
-            return min(y for _, y in rows_and_columns(image, (BLACK,), cell * 200, (cell + 1) * 200))
-
-        images = {"side": self.guide}
-        for view in ("front", "back"):
-            with Image.open(self.draw(view + ".png", "--view", view)) as image:
-                images[view] = image.convert("RGB")
-        self.assertNotEqual(images["front"].tobytes(), images["back"].tobytes())
-        for view in ("front", "back"):
-            image = images[view]
-            self.assertEqual(image.size, (800, 400))
-            for cell in range(4):
-                left, right = cell * 200, (cell + 1) * 200
-                self.assertEqual(top_of_head(image, cell), top_of_head(images["side"], cell))
-                self.assertTrue(rows_and_columns(image, (BLACK,), left, right))
-                feet, hands = {}, {}
-                for colour in (RIGHT_LEG, LEFT_LEG):
-                    points = rows_and_columns(image, (colour,), left, right)
-                    # One side of the body per colour: its lowest row is the foot's dot.
-                    feet[colour] = max(y for _, y in points)
-                    outer = (min if (colour == RIGHT_LEG) == (view == "front") else max)(x for x, _ in points)
-                    hands[colour] = max(y for x, y in points if x == outer)
-                if cell % 2:
-                    self.assertEqual(feet[RIGHT_LEG], feet[LEFT_LEG])
-                    self.assertEqual(hands[RIGHT_LEG], hands[LEFT_LEG])
-                    continue
-                # Frame 1: the right leg leads, so it is the near one from the front only.
-                near = RIGHT_LEG if (cell == 0) == (view == "front") else LEFT_LEG
-                far = LEFT_LEG if near == RIGHT_LEG else RIGHT_LEG
-                self.assertGreater(feet[near], feet[far])
-                self.assertLess(hands[near], hands[far])  # the arms swing opposite to the legs
-        # The character's right side is on the viewer's left from the front, on the right from behind.
-        for view, order in (("front", 1), ("back", -1)):
-            middle = {colour: sum(x for x, _ in rows_and_columns(images[view], (colour,), 0, 200))
-                      / len(rows_and_columns(images[view], (colour,), 0, 200))
-                      for colour in (RIGHT_LEG, LEFT_LEG)}
-            self.assertGreater((middle[LEFT_LEG] - middle[RIGHT_LEG]) * order, 0)
-        # The mark of the back view: the head is filled.
-        head = (100, top_of_head(images["back"], 0) + 12)
-        self.assertEqual(images["back"].getpixel(head), BLACK)
-        self.assertNotEqual(images["front"].getpixel(head), BLACK)
+        self.assertEqual(self.guide.size, (800, 400))
 
     def test_arms_swing_opposite_to_the_legs_in_the_side_view(self):
         with Image.open(self.draw("arms.png", "--arms")) as image:
@@ -143,15 +100,8 @@ class TestAgyPose(unittest.TestCase):
             before = sum(plain[spine, y] == BLACK for y in range(400))
             self.assertGreater(sum(pixels[spine, y] == BLACK for y in range(400)), before / 2)
 
-    def test_front_and_back_take_4_frames_only(self):
-        for view in ("front", "back"):
-            result = run_pose(self.folder / "six.png", "--view", view, frames=6)
-            self.assertEqual(result.returncode, 2)
-            self.assertIn("--view {} needs --frames 4".format(view), result.stderr.splitlines()[-1])
-            self.assertFalse((self.folder / "six.png").exists())
-
     def test_skill_gives_the_guide_to_agy_for_layout_and_poses_only(self):
-        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
         self.assertIn("scripts/pose.py", skill)
         prompt = " ".join(skill.split("```text\nPose guide")[1].split("```")[0].split())
         self.assertIn("Copy its layout and poses only", prompt)

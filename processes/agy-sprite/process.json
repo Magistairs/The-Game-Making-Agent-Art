@@ -10,5 +10,5 @@
   "keys": [],
   "outputLicence": "Google's terms for Antigravity apply to the generated images: check the current terms before publishing them.",
   "verification": "A sprite sheet first passes the free checks of scripts/sheet.py and then the motion review (setup's motion_sheet.py and the motion checklist, answered item by item), a still sprite of a project with a style contract those of setup's check_asset.py. Pixel art also passes scripts/pixel_grid.py, which refuses an image without a regular pixel grid or drawn twice too coarse. Then by the human or the playtester, never in a PR: they look at the committed sprite next to the style document, the palette and the other sprites, at its display size.",
-  "replay": "The exact prompt, with its reference images, committed next to the sprite. A new run gives the same style, not the same pixels. For pixel art, agy's image is committed too: scripts/pixel_grid.py rebuilds the sprite from it, with the same pixels, without agy."
+  "replay": "The exact prompt, with its reference images, committed next to the sprite. A new run gives the same style, not the same pixels. For pixel art, agy's image is committed too: scripts/pixel_grid.py, then scripts/steady.py for a front or back walk, rebuild the sprite from it, with the same pixels, without agy."
 }

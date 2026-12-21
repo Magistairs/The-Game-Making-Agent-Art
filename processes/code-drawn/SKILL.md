@@ -1,6 +1,6 @@
 ---
 name: code-drawn
-description: Draw a 2D game asset (sprite, icon, UI element, effect, background) as a PNG with a committed Pillow drawing script, from the project's style document and palette, in flat shapes, simple illustration or pixel art. Free, unattended, replayable. Not for SVG.
+description: Use when drawing replayable PNG sprites, icons, UI, effects or backgrounds in Python with Pillow, including pixel art. Free, unattended, no agy. Not for SVG.
 ---
 
 # Code-drawn art
@@ -18,8 +18,8 @@ gives the same file.
    When the project has a style contract ([format](../../docs/style-contract.md)), take the
    asset's size, the view and, for pixel art, its grid from its kind there; without one,
    take them from the style document as before.
-3. Read the drawing scripts the project already has, and keep the same outline width,
-   shading and proportions.
+3. Follow the project's coding conventions and drawing skills. Match the outline width,
+   shading and proportions of its existing drawing scripts.
 4. Draw in the project's view. Seen from above or at three-quarter, a building or a large object
    is a volume, never a textured front elevation: its top and its front read apart, each with
    its own light, what overhangs casts a shadow on what is below, and doors, windows and
@@ -27,7 +27,7 @@ gives the same file.
 5. When a reference image is given, list its details (clothes, straps, face, materials) and draw
    each one the grid can hold: do not simplify the subject unless the style document asks.
 6. A pixel-art sprite (a character, a building) can be made in two ways: here, exact, free and
-   replayed from a script; or by [agy-sprite](../agy-sprite/SKILL.md#pixel-art), with a richer
+   replayed from a script; or by [agy-sprite](../agy-sprite/pixel.md), with a richer
    look, agy quota and a committed image. When the project has not chosen, give the user both and
    let them choose; with no user to ask, go on here.
 
@@ -205,6 +205,41 @@ def shade(pen, palette, pixels, material, middle, depth):
             pen.point(xy, fill=palette[f"{material}-{step}"])
 ```
 
+**Round volumes:** the rim suits small sprites with few shades, but leaves a bigger part flat. For
+a rounded part (head, limb, bag) whose material has 4 shades or more, pick the shade of each
+pixel from the direction the surface faces there: the more it faces the light, the lighter.
+
+```python
+import math
+
+LIGHT_3D = (-0.5, -0.62, 0.6)  # LIGHT with a part towards the viewer; its length is 1
+CUTS = (0.2, 0.66, 0.93)  # the light where shades 3, 4 and 5 start (two cuts for 4 shades)
+
+def ball(pixels):  # pixel -> (dx, dy), from -1 to 1: where the surface faces, (0, 0) the viewer
+    xs, ys = zip(*pixels)
+    left, right, top, bottom = min(xs), max(xs), min(ys), max(ys)
+    return {(x, y): ((2 * x - left - right) / (right - left + 1),
+                     (2 * y - top - bottom) / (bottom - top + 1)) for x, y in pixels}
+
+def mirror(faces, width):  # before the shading: the directions turn with the shape
+    return {(width - 1 - x, y): (-dx, dy) for (x, y), (dx, dy) in faces.items()}
+
+def shade_round(pen, palette, faces, material):
+    for xy, (dx, dy) in faces.items():
+        viewer = math.sqrt(max(1 - dx * dx - dy * dy, 0))
+        light = dx * LIGHT_3D[0] + dy * LIGHT_3D[1] + viewer * LIGHT_3D[2]
+        step = 2 + sum(light > cut for cut in CUTS)  # shade 1 is left to the outline
+        pen.point(xy, fill=palette[f"{material}-{step}"])
+```
+
+For a flatter part, multiply `dx` or `dy` by less than 1; for a slanted limb, measure them from
+its axis (`capsule` in the example below).
+
+**Mirrored views:** mirror the shapes first (the typed details too), then shade them, with either
+method: the light stays on the same side in the left and the right views. Flipping the shaded
+image, in the script or in the game, moves the light to the other side. Complete example of
+both: `${CLAUDE_PLUGIN_ROOT}/examples/courier/courier-walk.py`.
+
 **Groups of pixels:** draw clusters. A lone pixel, with no neighbour of its colour, even
 diagonal, reads as noise: keep only those you mean (the glint of an eye). Print them as you work:
 
@@ -316,6 +351,30 @@ Answer each item of the [motion checklist](motion-checklist.md) in your report. 
 draw and render again until each item holds; report any item that still does not hold, and why.
 An animation is not done before that.
 
+### Breathing loop from a still character
+
+For a standing character that only breathes (an idle animation), draw no frames: `breathe.py` makes
+the loop from its still PNG, whatever drew it. Use `FRAMES` when something else must move (a blink,
+an arm, hair). `python` on Windows:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/breathe.py" <still.png> <name>-idle.png --head <rows> --chest <rows> [--depth <pixels>]
+```
+
+`--head` and `--chest` are numbers of rows from the top of the image, down to the end of the head
+(just under the chin, or on the neck when it shows) and of the chest (the waist). Read them on the
+enlarged preview. The head sinks by `--depth` pixels (1 by default), then the chest; the head comes
+back up, then the chest. Nothing below the chest moves and no colour is added. It writes a strip of
+4 frames and its `.json` (`frameMs` is 320).
+
+Run `check_frames.py` on the strip as above, then [review the motion](#review-the-motion) as for any
+other animation. What you fix is the rows and the depth: the last row of the head is repeated while
+the head is up and the chest still down, so a thick chin line there means a smaller depth or a
+`--head` on the neck. With a style contract, also run `check_asset.py` on the strip with the still's
+kind. The `.json` holds a `recipe` (the still's path and these values), so the
+[batch command](#run-and-re-run) rebuilds the strip when the still changes; the still and the
+strip must be on the same Windows drive.
+
 ## Variants
 
 A script that defines `VARIANTS`, axis names to lists of values, draws every version of an
@@ -357,7 +416,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 `<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
 to ask, skip the check and say so in your report: do not guess a kind.
 On exit 1, fix the script, run it again and check again: commit only once the check exits 0.
-For a `groundTile` kind, report the checks it prints as skipped. On exit 2 (usage error),
+For a `groundTile` kind, report the checks it prints as skipped, and for any kind its `skip`
+lines (a check that needs a field the contract leaves undecided). On exit 2 (usage error),
 commit nothing and report the message. An animation strip and a `VARIANTS` sheet are checked
 the same way, frame by frame: `<kind>` is then the kind of one frame, and each `fail` line names
 its row and frame.
@@ -381,7 +441,9 @@ a test. An asset with an off-palette pixel (`palette-only`) or a failed frame ch
 and not written. For an animation it rewrites the strip and its `.json`, but no GIF (a
 `preview=<file>.gif` is `failed`): use `draw.py --preview`. When the project has a kit list,
 run `kit_check.py` on it after the batch command: it checks every asset against the style
-contract (see [setup](../setup/SKILL.md)), so what a change of style broke shows at once.
+contract (see [setup](../setup/SKILL.md)), so what a change of style broke shows at once. Give the
+user its `warn` lines too (an object hard to see on a ground tile) and change no asset unless the
+user asks.
 
 After the drawings, the batch also builds again, and reports in the same way, what holds a
 `recipe`; `--check` exits 1 when one no longer matches its inputs, on disk or as redrawn. A missing
@@ -392,9 +454,15 @@ or unusable input is `failed`.
 - [Rig](../rig/SKILL.md) strips, without a GIF. The script of the base drawing needs its `draw:`
   line, or the old base drawing is used. After a change of shape, do the motion review of the
   `rig` skill. A strip without a recipe is not listed: run `rig.py` on it once more.
+- [Breathing loops](#breathing-loop-from-a-still-character) (a strip whose recipe holds a `still`),
+  from the still as this run draws it, or as its file is (an agy still after `recolour.py`), with
+  the head, chest and depth values of the recipe and `breathe.py`'s limits only. After a change of
+  shape of the still, the stored rows may cut the head or the chest in the wrong place and the
+  batch accepts them: do the [motion review](#review-the-motion). A loop without a recipe is not
+  listed: run `breathe.py` on it once more.
 
 The batch does not touch sprites made with agy: recolour the pixel art ones with
-[agy-sprite](../agy-sprite/SKILL.md)'s `recolour.py`.
+[`recolour.py`](../agy-sprite/recolour.md).
 
 Commit the batch command with the project (for instance in its README), as the place of a
 transition set's own command.

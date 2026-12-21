@@ -1,6 +1,6 @@
 ---
 name: transition-tiles
-description: Build by script the 16 transition tiles of a corner-based set (grass against sand...) from two existing seamless ground tiles of a top-down or 3/4 map, code-drawn pixel art included. Free, unattended, replayable, no agy. It makes no ground tile itself.
+description: Use when blending two existing seamless ground tiles into a set of 16 corner transitions, including pixel art. No agy needed.
 ---
 
 # Transition tiles
@@ -11,7 +11,7 @@ so they match by construction. It needs Python 3.11+ and Pillow, and no other to
 It takes two seamless square tiles of one size: drawn by code
 ([code-drawn](../code-drawn/SKILL.md)) or cut by [agy-tiles](../agy-tiles/SKILL.md).
 
-From the project's root folder (`python` on Windows):
+Use the project's tile naming conventions. From its root folder (`python` on Windows):
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/transition-tiles/scripts/transitions.py" <lower.png> <upper.png> <output folder> --name <name> [--pixel-art] [--seed N]
@@ -24,10 +24,12 @@ Another `--seed` draws another border.
 
 The JSON file also holds a `recipe` (the two tile paths relative to it, the seed, the pixel-art
 option): after a palette change, the [code-drawn](../code-drawn/SKILL.md) batch command
-(`redraw.py`) builds the set again from its new tiles, with no preview map. Build a set made
-before this once more with this command to give it a recipe; until then the batch lists it as
-`skipped`. Keep the tiles and the output folder on one drive (Windows): the recipe needs a
-relative path.
+(`redraw.py`) builds the set again from its new tiles; it skips a set without a recipe until this
+command builds it again. Keep the tiles and the output folder on one drive (Windows): the recipe
+needs a relative path.
+
+With `--pixel-art`, every pixel comes from the two tiles, at their size: check those two with
+`check_asset.py`, never the 16 transitions one by one, and leave the sheet out of the kit list.
 
 Look at the preview map next to the project's style document. Commit the sheet and the JSON
 file with the two tiles and the command, not the preview.

@@ -12,6 +12,8 @@
 
 One bullet per script or doc. To add coverage, add a bullet or extend that script's own
 bullet, never another one: parallel PRs then change different lines and do not conflict.
+Compare a text file a script writes with a committed one by `read_text`, as `tests/test_kit.py`
+does: a Windows checkout has CRLF line endings, so `read_bytes` fails there (#457).
 
 To run a script in a test, use `run_script` of `tests/script_runner.py`: it runs the script's
 `__main__` block without starting an interpreter, which keeps the suite fast. Pass `real=True`
@@ -20,7 +22,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 
 - Declarations: lint; the `setup` skill and declaration are found; the declarations alone,
   skipping those with an empty `assetKinds`, select `code-drawn`, `rig` and `transition-tiles`
-  for "no external tool".
+  for "no external tool"; for a pixel-art sprite (`sprites` in `assetKinds`, the entry
+  `pixel art` in `styles`) they select `agy-sprite` and `code-drawn`, and with `backend: none`
+  only `code-drawn`.
 - `rig.py`: a part rotates around its pivot; a two-bone limb reaches its target and an
   unreachable one stops the run; parts are drawn in their order; a look is drawn upright; a joint gap takes the parent's
   edge colour, the outline is added and the strip and data file are byte-identical on re-run; a
@@ -28,8 +32,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   inputs and output on different Windows drives are refused.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
-- Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
-  run.
+- Pixel art section of the `code-drawn` skill: stays under 160 lines and its Python examples
+  run; its round shading keeps the light on the same side once the shape is mirrored, and
+  gives the shades of `examples/courier/`.
 - Example meadow (`examples/pixel-meadow/`): three shades or more of each main material in the
   scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
   themselves.
@@ -52,35 +57,53 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   its redrawn tiles (with `--check`, sees it go stale and writes nothing), fails one with a
   missing tile and skips one without a recipe; rebuilds a rigged strip after a palette change
   (with `--check`, sees it go stale and writes nothing; keeps the keys `asset_data.py` added) and
-  fails one with a missing input, leaving its files; the committed `examples/` PNGs
+  fails one with a missing input, leaving its files; rebuilds a breathing loop from its redrawn
+  still (with `--check`, sees it go stale and writes nothing; equals a direct `breathe.py` run;
+  `unchanged` on the second run; keeps `asset_data.py`'s keys), and from a still with no drawing
+  script whose PNG was recoloured; fails a loop with a missing still, an unusable recipe or rows
+  that no longer fit, leaving its files and the batch going; the committed `examples/` PNGs
   and frame data match their scripts (`examples/rig-walk/` included, by its `draw:` line and its
   strip's recipe), except `examples/kit/`, left out because `tests/test_kit.py` draws it.
-- `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
+- `kit_check.py` (`setup`): passes a coherent kit, with each asset's outline share and width in
+  its table; fails a building at half scale, an asset
   without the contract's outline and one off the palette; also runs the checks of
   `check_asset.py`: names the one asset with too little contrast and counts it once, names the
   frame of a sheet that touches the top edge; gives one error line for a missing
   file, an unknown kind or a sheet whose data does not match; measures an animation sheet row
-  by row and names the row that fails.
+  by row and names the row that fails; warns, without changing the exit code, about an object that
+  is hard to see on one ground tile and not on another (also a sheet row, and with an undecided
+  `ground`), and prints nothing for a kit without a ground tile; prints one line per check skipped for an undecided field
+  and still fails the others.
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
-  check` pass, and `kit_check.py` fails the shop at half scale.
+  check` pass and name no undecided field, and `kit_check.py` fails the shop at half scale.
 - Example courier (`examples/courier/`): three shades or more per main material, six different
   frames or more per direction, and the same head in every frame of a direction.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
   and position, passes a clean one, follows the limits of the data file and `--island-size`,
   and gives JSON or a usage error.
 - `asset_data.py` (`setup`): writes the data file of a character, a building with a
-  footprint and a strip, byte-identical on re-run, and writes nothing on an error.
+  footprint and a strip, byte-identical on re-run, and writes nothing on an error or when the
+  anchor, or the unit a footprint needs, is undecided.
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
   re-run; places bottom-centre, centre, data-file and strip anchors on their cell; draws the
   lower object in front; takes one tile of a sheet and refuses a tile number outside it;
-  writes nothing on an error.
+  writes nothing on an error or when the unit or an object's anchor is undecided.
 - `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews,
   intermediate outputs and `.agy.png` images, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.
 - `motion_sheet.py` (`setup`): gives a sheet of the expected size for a known strip and for a
   sheet of variants, byte-identical on re-run; refuses a strip image whose size differs from
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
+- `breathe.py` (`setup`): on a character drawn in the test, the head then the chest sink by the
+  depth and come back in the same order; everything below the chest and the frame size are those
+  of the still; no new colour or alpha, and `check_frames.py` passes; the same files on re-run; bad
+  rows or depth, an output over the still, an opaque image and a still and a strip on different
+  drives (simulated) give one line, exit 2 and nothing written; the data holds the still's relative
+  path and the head, chest and depth values.
+- `ground.py` (`setup`): on the walks of `examples/kit/` (sailor), `examples/courier/` and
+  `examples/rig-walk/`, writes back exactly the committed data file, `groundPerFrame` included, the
+  same on a second run; on a strip whose feet are together, exits 1 and leaves the file as it is.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
   `render.json`, a folder it does not know included, with the GIF frames of the committed previews;
@@ -97,12 +120,22 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   refuses an off-palette image.
 - `plan.py` (`setup`): reports each fault of a kit plan (a name that is not a plain file
   name included) and prints its next entry; with a `Contract:` line it accepts the contract's
-  kinds, reports a kind or size the contract does not give, and exits 2 on an unreadable or
-  invalid contract.
+  kinds, reports a kind or size the contract does not give, accepts the size `?` only for a kind
+  whose size is undecided, names the undecided fields of the next entry's kind, and exits 2 on an
+  unreadable or invalid contract.
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
-  the test, and exits 2 on a usage error; checks an animation sheet frame by frame, naming the
+  the test, and exits 2 on a usage error; passes the contrast of a figure in dark and light
+  halves and of a red one on a green of the same brightness, and fails a flat figure a little
+  lighter than the ground (#447); `--ground` replaces the contract's ground for contrast, and a
+  name off the palette exits 2; the outline check prints its width and fails a 1-pixel outline
+  where the contract asks for 3, passes a 3-pixel one, and checks no width when `outline.width`
+  is 0; a kind's `joins` skips margin on those edges only and the margin line names them, and a
+  kind's `ground` replaces the contract's for contrast, with `--ground` still winning (#465);
+  checks an animation sheet frame by frame, naming the
   row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
-  opaque.
+  opaque; for each undecided field, skips only the checks that need it; warns, with the exit
+  code unchanged, when a walk sheet's stored `groundPerFrame` is stale, and stays quiet when it
+  matches (#459).
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
   the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
@@ -110,17 +143,25 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   of its pixel art section draws the character's own pixels, enlarged in exact blocks.
 - `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it.
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
-  and writes nothing when the background cannot be cut out.
+  and writes nothing when the background cannot be cut out or a field it needs is undecided.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
-  and fails on none or several.
+  and fails on none or several; ignores `.tempmediaStorage` copies; with no image, prints agy's
+  recorded error and exits 3 (capacity), 4 (quota) or 5 (other).
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
   files and anchors a frame with an empty top third; writes a `<name>-strip.json` that
   matches the strip, byte-identical on re-run; handles sheets of several rows (names, mirror,
   one frame size, checks across rows, wrong row count) and a one-row sheet with its mirror; with a contract and a kind, writes
   the strip at the kind's size with one ratio, feet on one baseline, in a form that
-  `check_asset.py` passes, and exits 2 on a bad contract or kind without touching any file.
+  `check_asset.py` passes, and exits 2 on a bad contract or kind, or an undecided field it needs,
+  without touching any file. Its background cut-out survives a filter size of 1, which crashes
+  Pillow's `MaxFilter`.
   `sheet.py`, `tiles.py` and
   `contact_sheet.py` refuse an image of another format saved under a `.png` name.
+- `objects.py` (`agy-sprite`, no agy call): cuts a sheet drawn in the test, on magenta and on a
+  transparent background, into objects named in reading order, with their detached parts and without
+  the pixels of a neighbour; gives every object one ratio; refuses to scale for a pixel art contract,
+  and `pixel_grid.py` reads the drawn pixels again from the cut objects; writes nothing on a wrong
+  number of objects or one that touches the edge.
 - `pixel_grid.py` (`agy-sprite`, no agy call): turns each drawn block of an image drawn in the
   test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
   the frames of the kit, byte-identical on re-run; refuses, with one line and nothing written, an
@@ -131,9 +172,19 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   colour of its entry; recolours the kit's committed sailor sheet with the same alpha and drawing,
   byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
   entry in use missing from the new palette or with another alpha, and one old colour with two new ones.
+- `steady.py` (`agy-sprite`, no agy call): on a walk drawn in the test whose head and outline differ
+  between frames, puts the head of the first or of a chosen frame on each body, follows its bob,
+  changes nothing below the head, byte-identical on re-run; with `--outline`, leaves one outline of 1
+  pixel, at a waist between two wider parts included, and a strip that `check_frames.py` passes, and
+  refuses a colour that is not opaque; compares the head of an idle image at and over the limit;
+  refuses an empty frame with nothing written.
+- `join_repaint.py` (`agy-sprite`, no agy call): `guide` places a piece drawn in the test at ×1 on
+  the tiled ground tile, paints its zone magenta and writes a prompt that asks for the ground
+  tile's own texture and no shadow, outline or grass band; `cut` writes the piece at its own size,
+  agy's colours inside the zone only, its alpha kept, and refuses an image of another size than
+  the guide.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
-  its height in heads, byte-identical on re-run; front and back views and side-view arms
-  are drawn (front and back refuse other than 4 frames).
+  its height in heads, byte-identical on re-run; arms are drawn on request.
 - `tiles.py` (`agy-tiles`, no agy call): cuts a generated grid into tiles; a gradient
   square fails its seam score before and passes after but still fails on evenness; a
   brightness ramp passes the seam score but fails on evenness; bad arguments are refused
@@ -144,8 +195,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   bits, keeps the two inputs as tiles 0 and 15, matches every pair of edges, repeats byte for
   byte from its seed, writes its recipe in the JSON file, adds no colour with `--pixel-art`, and refuses tiles of different sizes
   or not square.
-- `contract.py`: accepts the fixture contract with one line per kind, and reports a missing
-  field (every one but `heightUnits` and `groundTile`), a wrong value, a ground tile that is
+- `contract.py`: accepts the fixture contract with one line per kind, lists the undecided
+  (`null`) fields after them (a `null` outline colour is not one), and reports a missing
+  field (every one but `heightUnits`, `groundTile`, `joins` and a kind's `ground`), a wrong value, a ground tile that is
   not `unit` x `unit`, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field
   (or the path), exit 1.
@@ -185,9 +237,15 @@ no reference there yet: only their exit code is checked.
 
 An image a doc shows (the README examples) is committed with its script and palette, or, for
 an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
-finished it and are still in that game's repository, until #397, #398 and #399 bring them into
-the plugin; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
-that does not exist, and on a `plugin install` line that does not match the manifests.
+finished it and are still in that game's repository; #397, #398 and #399 brought the same steps
+into the plugin, but these images were not made again with them; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
+that does not exist (or a link to a heading a Markdown file does not have), and on a `plugin
+install` line that does not match the manifests. It also fails when a skill description of
+`processes/` or `skills/` does not start with `Use when` or is over 300 characters, and when
+`runnable-scripts.json` is not exactly the scripts that guides under `processes/` call and no
+`SKILL.md` names. `tests/test_native_size.py` checks that `scale_guide.py` pastes references
+unscaled and that `cut_sheet.py` keeps the native size, limits the colours and refuses a subject
+larger than its canvas.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
 code-drawn example comes with its `render.json`, so the run that adds it commits its images.

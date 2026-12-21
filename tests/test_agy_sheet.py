@@ -100,6 +100,17 @@ class TestAgySheet(unittest.TestCase):
         with Image.open(self.out / "glow-frame1.png") as frame:
             self.assertEqual(frame.getpixel((3, 3)), (255, 0, 255, 90))
 
+    def test_filter_size_of_one_does_not_crash_the_cut_out(self):
+        # Pillow's MaxFilter(1) kills the process with SIGFPE.
+        module = load_script()
+        image = Image.new("RGB", (20, 20), MAGENTA)
+        ImageDraw.Draw(image).rectangle((5, 5, 14, 14), fill=(20, 20, 20))
+        for name in ("SPILL", "EDGE"):
+            with mock.patch.object(module, name, 1):
+                result = module.cut_out(image)
+            self.assertEqual(result.getpixel((10, 10)), (20, 20, 20, 255))
+            self.assertEqual(result.getpixel((0, 0))[3], 0)
+
     def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
         # The content picks the parser, not the name.
         Image.new("RGB", (40, 40)).save(self.folder / "walk.png", "TIFF")
@@ -284,6 +295,29 @@ class TestAgySheet(unittest.TestCase):
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
             self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
             self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
+
+    def test_undecided_field_exits_2_naming_it_for_sheet_and_still(self):
+        self.run_sheet(GOOD)
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        source, still = self.folder / "walk.png", self.folder / "still.png"
+        path = Path(self.contract())
+        contract = json.loads(path.read_text(encoding="utf-8"))
+        kind = contract["kinds"]["character"]
+        for target, field, name in ((contract, "unit", "unit"),
+                                    *((kind, field, "kinds.character." + field)
+                                      for field in ("size", "anchor", "heightUnits"))):
+            decided, target[field] = target[field], None
+            path.write_text(json.dumps(contract), encoding="utf-8")
+            target[field] = decided
+            for result in (self.run_script(source, "--contract", path, "--kind", "character"),
+                           run_script(SCRIPT.with_name("still.py"), source, still, path,
+                                      "--kind", "character")):
+                with self.subTest(field=name, script=result.args[0]):
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    [line] = result.stderr.splitlines()
+                    self.assertTrue(line.startswith(name + " is undecided"), line)
+                    self.assertFalse(still.exists())
+                    self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
 
     def test_wrong_row_count_writes_nothing(self):
         sheet(self.folder / "walk.png", FRONT, FRONT)

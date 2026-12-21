@@ -113,6 +113,22 @@ class TestAssetData(unittest.TestCase):
             self.assertEqual(len(errors.getvalue().splitlines()), 1, errors.getvalue())
             self.assertEqual(self.data.read_text(encoding="utf-8"), content)
 
+    def test_undecided_anchor_or_unit_exits_2_naming_it(self):
+        path = self.folder / "contract.json"
+        contract = json.loads(path.read_text(encoding="utf-8"))
+        contract["unit"] = contract["kinds"]["building"]["anchor"] = None
+        path.write_text(json.dumps(contract), encoding="utf-8")
+        good = sprite((16, 24), (4, 4, 11, 23))
+        for name, arguments in (
+                ("kinds.building.anchor", self.arguments(good, "building")),
+                ("unit", self.arguments(good, "character", "--footprint", "1x1"))):
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(asset_data.main(arguments), 2)
+            [line] = errors.getvalue().splitlines()
+            self.assertTrue(line.startswith(f"{name} is undecided"), line)
+            self.assertFalse(self.data.exists())
+        self.written(good, "character")  # without a footprint, the unit is not needed
+
 
 if __name__ == "__main__":
     unittest.main()

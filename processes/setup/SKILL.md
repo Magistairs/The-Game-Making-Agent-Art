@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up a project for the art processes - write its own style document, palette file and style contract with the user, check the prerequisites (Python, Pillow, agy), plan its asset kit from the game design and make the first asset. Use for a new project, to plan its assets, or when a process fails on a missing style document, palette, style contract or tool.
+description: Use when setting up project art, planning a kit or making the first asset. Also use when a process lacks a style document, palette, style contract or tool. Report missing tools without installing them.
 ---
 
 # Project setup
@@ -12,7 +12,8 @@ an account detail.
 
 ## 1. Look for existing files
 
-Search the project (its design docs, asset folders and `CLAUDE.md`) for a style document
+Follow the project's art skills when choosing files and processes.
+Search its design docs, asset folders and `CLAUDE.md` for a style document
 (art direction), a palette file, a style contract (a JSON file in the format of
 [style-contract.md](../../docs/style-contract.md)) and an asset kit plan (step 5), and ask the
 user when you are not sure which files they are.
@@ -30,34 +31,51 @@ user when you are not sure which files they are.
 The style is the user's own. Offer no preset style, grid or palette, and no list of them to
 pick from: ask open questions, a few at a time, and skip what the project already answers.
 
+"Not decided yet" is a valid answer to any question. You may propose a value (from their
+words, their references or the sizes already settled), but write it only once the user
+accepts it: otherwise the field is `null` in the contract and the style document says it is
+open. Never present a guess as their decision.
+
+Ask first only what the first asset needs:
+
 - What the game is, and the references (images, games, drawings) with what to take from each.
-- The camera view: side, top-down or three-quarter.
+- The camera view: side, top-down or three-quarter. `three-quarter` includes a top-down view
+  whose buildings are seen strictly from the front.
 - Whether the game is pixel art. If it is, say that its characters and buildings can be made in two
-  ways, chosen per asset in step 5: [agy-sprite](../agy-sprite/SKILL.md#pixel-art) (richer look,
+  ways, chosen per asset in step 5: [agy-sprite](../agy-sprite/pixel.md) (richer look,
   agy quota, committed image) or [code-drawn](../code-drawn/SKILL.md#pixel-art) (exact, free,
   replayed from a script).
-- The size of one game unit on screen, in pixels (for example the side of a ground tile).
-- The kinds of assets the game has, named by the user (for example character, building,
-  icon, tile), and for each: its size in pixels (for pixel art, its grid), its anchor (the
+- The colours and the role of each. With shading, include the shade and light colours; for
+  pixel art, also how many shades a material has.
+- The asset the game needs first, the name of its kind (for example character, building,
+  icon, tile), and that kind's size in pixels (for pixel art, its grid) and anchor (the
   point placed on the game position: the middle of its base for what stands on the ground,
-  its centre for what floats or sits in the interface) and, for what stands in the world,
-  its height in game units (a house three characters tall, for instance). Settle the main
-  character first, as the other sizes follow: a door is about as tall as the character, a
-  vehicle holds the steps they want to walk on it. Say that pixel art keeps one pixel size on
-  screen: another character size later means drawing everything again, never scaling a sprite.
+  its centre for what floats or sits in the interface). When the game has a main character,
+  settle its size first, as the other sizes follow: a building is scaled by its door, about as
+  tall as the character, and a vehicle holds the steps they want to walk on it. The door is a
+  guide, not a check: one up to about an eighth taller or shorter than the character is fine
+  when it suits the building, and is never on its own a reason to redraw. Say that pixel art
+  keeps one pixel size on screen: another character size later means drawing everything again,
+  never scaling a sprite.
+
+Then say what is still open, and ask the questions below only if the user wants to settle
+them now; otherwise step 6 asks each field when an entry needs it:
+
+- The size of one game unit on screen, in pixels (for example the side of a ground tile).
+- The other kinds of assets, named by the user, with their size and anchor as above and,
+  for what stands in the world, their height in game units (a house three characters tall,
+  for instance).
 - Shapes, outline (colour and width in pixels, or none), shading and lighting direction.
 - When the game is pixel art, ask the light and the outline of the line above once, as open
   questions with no list to pick from (where the light comes from, what kind of outline they
-  want if any), and also how many shades a material has and whether they want dithering.
-- What must stand out from what (player, dangers, pickups, background), and the colour of
-  the ground the assets stand on.
-- The colours and the role of each. With shading, include the shade and light colours.
+  want if any), and whether they want dithering.
+- What must stand out from what (player, dangers, pickups, background), and one ground
+  colour, `ground`, for the contrast check. It is only the reference of that check, not the
+  game's only ground.
 
 When the user describes a colour in words, propose a hex value from their words and let
 them correct it. When a size in game units and a size in pixels disagree (a kind 2 units
-tall drawn 16 pixels high with a 16-pixel unit), point it out and let the user choose. Leave
-open what they have not decided, and say so in the document; the contract cannot leave a
-field open (step 3).
+tall drawn 16 pixels high with a 16-pixel unit), point it out and let the user choose.
 
 ## 3. Write the three files
 
@@ -78,11 +96,11 @@ user to confirm or change them. Show the content of each, then write after they 
   [style-contract.md](../../docs/style-contract.md), from the user's answers only: the
   palette path (relative to the contract), view, pixel art or not, unit, ground and outline
   colour names from the palette file, and one entry per kind with its size, anchor and,
-  when the user gave one, its height in game units. Ask the user which kinds are ground
-  tiles that repeat (size `unit` x `unit`) and give those `"groundTile": true`, with no
-  default: a wrong answer skips the contrast, outline and margin checks. Every field but
-  `heightUnits` and `groundTile` is
-  required and has no default: ask for any the answers left open before writing it. Light,
+  for what stands in the world, its height in game units. Every field the user has not
+  decided is `null` ([undecided fields](../../docs/style-contract.md#undecided-fields)), never
+  a guess; `"outline": null` is an open outline, not "no outline". Ask the user which kinds are ground
+  tiles that repeat (size `unit` x `unit`) and give those `"groundTile": true` (`null` for
+  a kind they have not decided), with no default: a wrong answer skips the contrast, outline and margin checks. Light,
   shading and mood stay in the style document. `check_asset.py` only knows an outline that
   goes all round: for any other kind, set `outline.colour` to `null`; the style document
   keeps the rule.
@@ -106,8 +124,10 @@ Read the palette file back and check that it has this form. Then check the contr
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/contract.py" <contract path>
 ```
 
-(on Windows, `python`). It exits 0 with one line per kind, or 1 with one line per problem,
-each starting with its field. Fix every problem with the user, write the file again and check
+(on Windows, `python`). It exits 0 with one line per kind, then one `undecided:` line per
+field left open, or 1 with one line per problem, each starting with its field. Give the user
+the `undecided:` lines as what is still open: they are not problems, and step 6 asks each one
+when an entry needs it. Fix every problem with the user, write the file again and check
 again: do not go on while it fails.
 
 ## 4. Check the processes
@@ -153,10 +173,12 @@ Write one entry per asset, what the game needs first at the top:
 - **Name**: the base name of its files: letters, digits, `-` and `_` only, not starting with
   `-`.
 - **Kind**: the name of a kind of the style contract. When an asset fits no kind, ask the
-  user, add the kind to the contract with them and check it again as in step 3. Only a
+  user, add the kind to the contract with them (its fields `null` unless they decide them)
+  and check it again as in step 3. Only a
   project without a contract (set up before it existed, and whose user does not want one)
   uses `sprite`, `icon`, `UI`, `effect` or `background`.
-- **Size**: that kind's size in the contract, as `<width>x<height>`. Without a contract, in
+- **Size**: that kind's size in the contract, as `<width>x<height>`, or `?` when the
+  contract leaves that size undecided. Without a contract, in
   pixels from the style document (the grid size for pixel art); ask when it gives none.
 - **Process**: only one that step 4 found able to run now on this machine, whose
   `assetKinds` covers what the asset is (there in the plural: `sprites`, `icons`, `ui`,
@@ -186,7 +208,8 @@ Both paths are relative to the plan; the `Contract:` line stands alone on its li
 a project without a contract leaves it out.
 Then run `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/plan.py" check <plan path>`
 (on Windows, `python`) and fix what it reports before going on: with a contract it reports a
-kind the contract lacks and a size that is not the kind's.
+kind the contract lacks and a size that is not the kind's. A `skip size` line, for a `?`
+size, is not a problem.
 
 ## 6. Make the first asset
 
@@ -196,6 +219,15 @@ step 5, and never make an entry it reports.
 Take the entry that `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/plan.py" next <plan path>`
 prints (on Windows, `python`). If it prints `all done`, or the entry's process is `none` or
 cannot run now, say so, commit as at the end of this step and stop.
+
+**Settle what the entry needs** first, when the plan has a `Contract:` line. The entry needs
+the fields of its `undecided:` lines (its kind's size, anchor, height in game units and
+whether it is a ground tile), and `unit` when that is undecided and the kind has a height in
+game units or is a ground tile. Ask the user for each of them as in step 2, and for no other
+field; "not decided yet" stays valid. Write the answers in the contract, and a new size in
+place of `?` in every row of that kind in the plan, then run the contract check of step 3 and
+`plan.py check` again. A field still undecided stays `null`: a process that needs it stops
+and names it, and the entry stays `no`.
 
 Call its process's skill, `tgma-art:<process id>`, and follow it to the
 end, with the entry's name, size, colours and description. When the asset is made and
@@ -237,9 +269,11 @@ Once the list holds at least two assets, run (on Windows, `python`):
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/kit_check.py" <contract path> <kit list>
 ```
 
-Give the user its output, with each `fail` and `error` line (on exit 2, its message). On a
-failure, the new asset stays committed and `yes`: do not redraw or edit it or any other asset
-unless the user asks.
+Give the user its output, with each `fail`, `error` and `warn` line (on exit 2, its message). A
+`warn contrast <asset> on <tile>` line says an object is hard to see on one of the kit's ground
+tiles: it leaves the exit code alone, and the user chooses to change the asset, change the ground
+or accept it. On a failure or a warning, the new asset stays committed and `yes`: do not redraw
+or edit it or any other asset unless the user asks.
 
 **Show the kit as one scene** after the kit check, once the kit list holds at least one asset of
 a kind with `groundTile` and one of a kind with `heightUnits` (before that, say nothing of a

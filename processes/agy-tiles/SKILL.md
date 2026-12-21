@@ -1,6 +1,6 @@
 ---
 name: agy-tiles
-description: Make seamless ground tile textures (grass, sand, water...) from one agy image of a grid of flat-lit materials, then a script that cuts and wraps them. Not pixel art, not transition or autotile tiles. Uses agy's quota.
+description: Use when making seamless ground textures such as grass or sand from an agy image. For non-pixel art only. Use transition-tiles for edges between materials.
 ---
 
 # Ground tiles through agy
@@ -53,8 +53,9 @@ Not pixel art.
 
 ## 2. Run agy
 
-Run [agy-sprite](../agy-sprite/SKILL.md) step 4 with `<set>` as `<name>`, and stop as its
-**When to stop** says. Keep the image as `<set>.png` or `<set>.jpg`, with its real extension.
+Run [step 4 of agy-sprite](../agy-sprite/SKILL.md#4-run-agy-headless) with `<set>` as
+`<name>` and follow its [stop rules](../agy-sprite/SKILL.md#when-to-stop).
+Keep the image as `<set>.png` or `<set>.jpg`, with its real extension.
 Check by eye that it holds the grid you asked for: the script cuts equal cells.
 
 ## 3. Cut the tiles

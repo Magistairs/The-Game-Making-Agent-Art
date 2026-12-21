@@ -7,8 +7,8 @@ picture and prints one line per object: file, kind, drawn height in pixels and g
 
 Exit codes:
   0  picture written
-  2  usage error: bad arguments, invalid contract or scene, unreadable file, or output that
-     cannot be written
+  2  usage error: bad arguments, invalid contract or scene, undecided unit or anchor of an
+     object's kind, unreadable file, or output that cannot be written
 """
 import sys
 from pathlib import Path
@@ -104,12 +104,14 @@ def read_object(path, anchor_rule):
 
 def build(contract, scene_path):
     """The picture at scale 1 and one report line per object."""
+    check_asset.require(contract, "unit")
     tiles, rows, objects = read_scene(scene_path)
     folder, unit = scene_path.parent, contract["unit"]
     images = {key: read_tile(folder, entry, unit) for key, entry in tiles.items()}
     placed, lines = [], []
     for entry in objects:
         anchor_rule = check_asset.kind_of(contract, entry["kind"])["anchor"]
+        check_asset.require(contract, style.kind_field(entry["kind"], "anchor"))
         frame, (anchor_x, anchor_y), height = read_object(folder / entry["file"], anchor_rule)
         column, row = entry["cell"]
         # The pixel of the map the anchor goes on: the cell's middle or its lowest row.

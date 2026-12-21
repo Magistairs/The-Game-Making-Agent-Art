@@ -105,3 +105,34 @@
 - **Why:** the human does not want to set up another project for a proof. Sunquest already uses the plugin, so the contract and the plan will serve a real game, and the run shows whether the questions are clear to a real user.
 - **Replaces:** the M3 exit criterion "In the plugin's test project, a run of `setup` writes a style contract..." (product.md) and the choice of 2026-12-15 on #304 (a run in `tests/functional/project/`). The entry of 2026-12-12 on the first users still holds: the functional tests stay in this repository, and Sunquest joins Breakthru and Greenwood as a user.
 - **Refused:** a run in the test project; a new project made for the proof.
+
+## 2026-12-17 M4 is the next milestone, played in Sunquest
+- **Decision:** M4 (#383) is the next milestone, "a kit made with the plugin is played in a real game, and can be recoloured". It replaces M3 as the current milestone. The game is Sunquest.
+- **Why:** M3 proved a coherent kit inside this repository as a still mock-up. The goal of the plugin is assets that work together in play, and no exit criterion has tested that yet. In Sunquest, M3 only asked for the contract and the kit plan, not for the assets. A real kit, carried to the screen of a game, is the most likely way to find the next problems.
+- **Replaces:** the line "Current milestone: to be proposed for phase production" in product.md (which named no milestone for the production phase).
+- **Refused:** a kit of interface assets first (icons, panels, buttons), as it adds scope before the existing scope is proven in a game.
+
+## 2026-12-19 Show a complete kit in play
+
+**Keep Art public.** A developer should be able to see whether characters,
+buildings and tiles share a palette and scale at the game's actual display size.
+
+For future release examples, show a scene assembled from the kit alongside the
+source assets and the steps to reproduce it. A second palette applied to the same
+scene can show what is reusable. Follow the [Sunquest example](../../examples/sunquest/README.md)
+in explaining which steps use the plugin and which require game-specific work.
+
+This is guidance for choosing examples. The current milestone stays unchanged.
+
+## 2026-12-21 Optional art guide skill
+- **Decision:** the plugin keeps an optional art guide skill (`tgma-art:art`, `skills/art/`) for planning and reviewing art direction, animation, effects and asset pipelines. It makes no asset and has no declaration.
+- **Human's answer:** keep the skill as optional guidance (review of PR #440).
+- **Why:** commit 313eb17 added it; guidance on direction and review helps choose and check the processes without adding a process.
+- **Replaces:** the non-goal "Teaching art direction: that is tgma's `art` skill" in product.md.
+- **Refused:** removing the skill or its art-direction page.
+
+## 2026-12-21 A project may allow agy retouches
+- **Decision:** `agy-sprite` runs agy again for the same asset when the user asks, or within a number of retouches per asset that the project's `docs/design/art-pipeline.md` sets; each retouch takes the previous image as its first reference and changes only what fixes the failed point. Without that setting, one run per asset, as before.
+- **Why:** in Sunquest the user chose unattended drawing tickets with a first draw and up to 2 retouches decided by the agent, as the first images were already very good; the skill's "only when the user asks" contradicted that project choice.
+- **Replaces:** "agy is not run again unless the user asks" in product.md and the three skill lines that said it.
+- **Refused:** a retouch limit set by the plugin itself (each project decides how to spend its quota); retouching after a quota or run failure.

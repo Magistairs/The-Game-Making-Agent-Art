@@ -7,8 +7,8 @@ keys are kept and the asset is measured on the first frame.
 
 Exit codes:
   0  written
-  2  usage error: bad arguments, invalid contract, unknown kind, unreadable file or no opaque
-     pixel; nothing is written
+  2  usage error: bad arguments, invalid contract, unknown kind, undecided anchor (or unit, with
+     --footprint), unreadable file or no opaque pixel; nothing is written
 """
 import argparse
 import json
@@ -84,9 +84,11 @@ def main(argv=None):
     try:
         contract, _ = check_asset.read_contract(arguments.contract)
         kind = check_asset.kind_of(contract, arguments.kind)
+        check_asset.require(contract, style.kind_field(arguments.kind, "anchor"))
         footprint = None
         if arguments.footprint is not None:
             footprint = read_footprint(arguments.footprint)
+            check_asset.require(contract, "unit")
         image = check_asset.read_asset(arguments.asset)
         path = arguments.asset.with_suffix(".json")
         data = describe(image, arguments.asset.name, kind["anchor"], read_strip(path, image))

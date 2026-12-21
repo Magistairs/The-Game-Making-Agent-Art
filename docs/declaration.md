@@ -30,6 +30,18 @@ it, so an invalid declaration fails them.
 | `verification` | string | How the output is checked: the script to run, or what a human looks at. |
 | `replay` | string | What is committed with the output so it can be made again in the same style, such as the script and its seed, or the prompt. |
 
+## Scripts for unattended runs
+
+TGMA discovers script paths such as `${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py`
+in every `SKILL.md`. It does not scan linked guides. [runnable-scripts.json](../runnable-scripts.json)
+adds only the Python scripts that guides under `processes/` call and no `SKILL.md` names.
+Use one path per script, relative to the plugin root. When moving a command, check the
+whole plugin for other references and run `python3 -m unittest tests.test_plugin` to verify the list.
+
+When a host controls image generation, [step 4](../processes/agy-sprite/SKILL.md#4-run-agy-headless)
+uses its command once per image. It replaces both generation and retrieval. The calling
+process still determines the output path and checks, including for tile and sprite sheets.
+
 ## Example
 
 An illustrative process, not one of the catalogue:

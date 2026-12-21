@@ -1,0 +1,12 @@
+{
+  "scripts": [
+    "processes/agy-sprite/scripts/join_repaint.py",
+    "processes/agy-sprite/scripts/objects.py",
+    "processes/agy-sprite/scripts/pixel_grid.py",
+    "processes/agy-sprite/scripts/pose.py",
+    "processes/agy-sprite/scripts/recolour.py",
+    "processes/agy-sprite/scripts/sheet.py",
+    "processes/agy-sprite/scripts/steady.py",
+    "processes/setup/scripts/ground.py"
+  ]
+}

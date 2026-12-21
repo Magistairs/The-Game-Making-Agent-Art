@@ -27,9 +27,9 @@ the `--track` pixel when given.
 - **Same head, same outline.** In the enlarged frames, the head keeps its width unless it turns,
   and the outline its colour and thickness: one that comes and goes flickers in play. Reducing a
   larger image often causes that. Where the process may redraw frames (`code-drawn`, `rig`), draw
-  one outline by script on every frame after the reduction, not a new image; `agy-sprite` never
-  edits a frame, so there the item does not hold. Also compare the idle image with the walk in the
-  same view, at game size: the same head width, not only the same height, or the character
+  one outline by script on every frame after the reduction, not a new image; `agy-sprite` edits a
+  front or back walk only, with its `steady.py`, so for its other animations the item does not
+  hold. Also compare the idle image with the walk in the same view, at game size: the same head width, not only the same height, or the character
   shrinks when it starts to walk.
 - **Loop seam.** For a looping animation, compare the last column with the first: the step from
   the last frame to frame 0 is as large as the others, with no repeated pose and no jump. For a
@@ -41,7 +41,13 @@ For a walk, also give these rules in your report, with the numbers, to whoever c
 
 - The frame follows the distance covered, never a clock, or the feet slide. Ground per frame =
   2 x the distance between the two feet in a contact frame / the number of frames of the cycle, in
-  pixels at game size. Measure it on the side view and use it for every direction.
+  pixels at game size. Never measure it by eye: run `ground.py` on the side view's data file
+  (`python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/ground.py" <name>.json`, add
+  `--row direction=<side>` for a sheet of variants; `python` on Windows). It prints the number and
+  writes it under `groundPerFrame` in the `.json`, which every direction uses. Run it again after
+  any redraw or retouch of a walk row (`check_asset.py` warns when the key is stale). When it says it
+  cannot tell two feet apart in frame 1 (the contact), pick a side view, never a front or back one. Hand the key over: the
+  game reads `groundPerFrame`, and your report only names it.
 - The walking speed comes from the stride: ground per frame x frames per second (about 10 to 12
   looks natural for a 4-frame walk). `frameMs` is only the speed of the previews.
 - Start on a contact frame. Show the idle sprite as soon as the character stops moving, blocked

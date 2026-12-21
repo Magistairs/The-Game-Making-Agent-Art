@@ -67,6 +67,7 @@ class TestKit(unittest.TestCase):
         for command in CHECKS:
             result = run(command, self.kit)
             self.assertEqual(result.returncode, 0, f"{command}\n{result.stdout}{result.stderr}")
+            self.assertNotIn("undecided", result.stdout)  # its contract decides every field
         with Image.open(self.kit / "shop.png") as shop:
             shop.resize((104, 80), Image.Resampling.NEAREST).save(self.kit / "shop.png")
         result = run(CHECKS[-2], self.kit)

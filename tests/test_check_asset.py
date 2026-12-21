@@ -111,6 +111,30 @@ class TestCheckAsset(unittest.TestCase):
         code, lines, errors = run([[good, good], [good, good]], frames=3)  # data not for this image
         self.assertEqual((code, lines, len(errors)), (2, [], 1), errors)
 
+    def test_a_walk_sheet_warns_when_its_ground_per_frame_is_stale(self):
+        frame = Image.new("RGBA", (16, 24))
+        pen = ImageDraw.Draw(frame)
+        pen.rectangle((4, 4, 11, 20), fill=LIGHT, outline=INK)
+        pen.rectangle((3, 22, 3, 23), fill=INK)  # two feet 9 px apart in frame 1
+        pen.rectangle((12, 22, 12, 23), fill=INK)
+        sheet = Image.new("RGBA", (32, 24))
+        sheet.paste(frame, (0, 0))
+        sheet.paste(frame, (16, 0))
+        arguments = self.arguments(sheet, "character")
+
+        def warnings(ground):
+            data = {"frames": 2, "frameWidth": 16, "frameHeight": 24, "groundPerFrame": ground}
+            (self.folder / "asset.json").write_text(json.dumps(data), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = checker.main(arguments)
+            return code, [line for line in output.getvalue().splitlines() if line.startswith("warn")]
+
+        self.assertEqual(warnings(9.0)[1], [])
+        code, lines = warnings(4.5)
+        self.assertEqual((code, len(lines)), (0, 1), lines)
+        self.assertIn("ground.py", lines[0])
+
     def test_usage_errors_exit_2(self):
         arguments = self.arguments(sprite(), "character")
         (self.folder / "text.png").write_text("not an image", encoding="utf-8")
@@ -183,11 +207,32 @@ class TestCheckAsset(unittest.TestCase):
                 self.assert_verdict(sprite(box=box), "margin", "fail")
         self.assertNotIn("margin", self.check(sprite((16, 16), (0, 0, 15, 15)), "icon")[1])
 
-    def test_contrast_with_the_ground(self):
-        detail = self.assert_verdict(sprite(fill="#ffffff", outline="#ffffff"), "contrast", "ok")
-        self.assertIn("3.87:1", detail)  # white against the grass colour
-        detail = self.assert_verdict(sprite(fill=GRASS, outline=GRASS), "contrast", "fail")
-        self.assertIn("1.00:1", detail)
+    def test_contrast_follows_the_edge_hue_included_not_the_mean_brightness(self):
+        # Issue #447: an 8x14 figure standing on a mid green. Dark and light halves, or a red of
+        # the ground's brightness, stand out; a flat figure a little lighter than the green does not.
+        (self.folder / "palette.json").write_text('{"ground": "#6e8c46"}', encoding="utf-8")
+        self.contract.update(ground="ground", outline=None,
+                             kinds={"character": {"size": [16, 16], "anchor": "bottom-centre"}})
+        cases = (("two-tone", "#141414", "#f0f0f0", "ok"), ("red", "#c83c3c", "#c83c3c", "ok"),
+                 ("near-ground", "#96af69", "#96af69", "fail"))
+        for name, left, right, verdict in cases:
+            with self.subTest(name):
+                image = sprite((16, 16), (4, 2, 7, 15), left, left)
+                ImageDraw.Draw(image).rectangle((8, 2, 11, 15), fill=right)
+                detail = self.assert_verdict(image, "contrast", verdict)
+                self.assertRegex(detail, r"^\d+\.\d delta E between its edge and the ground "
+                                         rf"\(at least {checker.MIN_CONTRAST}\)$")
+
+    def test_ground_option_replaces_the_contract_ground(self):
+        # A grass-coloured sprite (outline failing too) fails contrast on the contract's grass, passes it on ink; an unknown name is a usage error.
+        arguments = self.arguments(sprite(fill=GRASS, outline=GRASS), "character")
+        for extra, code, contrast in (([], 1, "fail contrast"), (["--ground", "ink"], 1, "ok contrast"),
+                                      (["--ground", "pink"], 2, "")):
+            with self.subTest(extra=extra):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                    self.assertEqual(checker.main(arguments + extra), code, output.getvalue())
+                self.assertIn(contrast, output.getvalue())
 
     def test_palette_share_is_reported_and_never_fails(self):
         image = sprite(fill=GRASS)
@@ -198,6 +243,16 @@ class TestCheckAsset(unittest.TestCase):
     def test_outline(self):
         self.assertIn("100.0%", self.assert_verdict(sprite(), "outline", "ok"))
         self.assertIn("0.0%", self.assert_verdict(sprite(outline=LIGHT), "outline", "fail"))
+        self.assertIn("1 pixel wide", self.assert_verdict(sprite(), "outline", "ok"))
+        # The width: a 1-pixel border where the contract asks for 3 fails, a 3-pixel one passes.
+        self.contract["outline"] = {"colour": "ink", "width": 3}
+        detail = self.assert_verdict(sprite(), "outline", "fail")
+        self.assertIn("1 pixel wide, the contract asks for 3", detail)
+        thick = Image.new("RGBA", (24, 24))
+        ImageDraw.Draw(thick).rectangle((6, 3, 17, 23), fill=LIGHT, outline=INK, width=3)
+        self.assertIn("3 pixels wide", self.assert_verdict(thick, "outline", "ok"))
+        self.contract["outline"] = {"colour": "ink", "width": 0}
+        self.assertNotIn("wide", self.assert_verdict(sprite(), "outline", "ok"))
         self.contract["outline"] = {"colour": None, "width": 0}
         self.assertNotIn("outline", self.check(sprite(outline=LIGHT))[1])
 
@@ -214,6 +269,72 @@ class TestCheckAsset(unittest.TestCase):
         holed.putpixel((3, 3), (90, 143, 60, 254))
         self.assert_verdict(holed, "opaque", "fail", "tile")
         self.assert_verdict(Image.new("RGBA", (16, 15), GRASS), "size", "fail", "tile")
+
+    def test_joins_skip_margin_on_those_edges_only_and_say_so(self):
+        character = self.contract["kinds"]["character"]
+        wall = sprite((16, 24), (0, 4, 15, 23))  # reaches the left and right edges
+        self.assert_verdict(wall, "margin", "fail")
+        character["joins"] = ["left", "right"]
+        self.assertIn("left, right joined: skipped", self.assert_verdict(wall, "margin", "ok"))
+        touching_top = sprite((16, 24), (0, 0, 15, 23))
+        self.assertIn("top edge", self.assert_verdict(touching_top, "margin", "fail"))
+
+    def test_kind_ground_replaces_the_contract_ground_for_contrast(self):
+        character = self.contract["kinds"]["character"]
+        on_grass = sprite(fill=GRASS, outline=GRASS)
+        self.assert_verdict(on_grass, "contrast", "fail")  # the contract's ground is the grass
+        character["ground"] = "ink"  # a colour of the fixture palette, far from the grass
+        self.assertIn("its ground ink", self.assert_verdict(on_grass, "contrast", "ok"))
+        arguments = self.arguments(on_grass, "character") + ["--ground", "grass"]
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(checker.main(arguments), 1)
+        self.assertIn("fail contrast", output.getvalue())  # --ground wins over the kind's
+
+    def test_undecided_fields_skip_only_the_checks_that_need_them(self):
+        character = self.contract["kinds"]["character"]
+        cases = [  # (where, field, checks it skips, its name)
+            (character, "size", {"size"}, "kinds.character.size"),
+            (character, "anchor", {"anchor", "margin"}, "kinds.character.anchor"),
+            (character, "groundTile", {"opaque", "margin", "contrast", "outline"},
+             "kinds.character.groundTile"),
+            (self.contract, "pixelArt", {"alpha"}, "pixelArt"),
+            (self.contract, "ground", {"contrast"}, "ground"),
+            (self.contract, "outline", {"outline"}, "outline"),
+        ]
+        bad = sprite((20, 24), (0, 0, 12, 20), GRASS, GRASS)  # fails every check that can fail
+        bad.putpixel((5, 5), (90, 143, 60, 200))
+        failing = {"size", "alpha", "anchor", "margin", "contrast", "outline"}
+        self.assertEqual({name for name, (verdict, _) in self.check(bad)[1].items()
+                          if verdict == "fail"}, failing)
+        for target, field, skipped, name in cases:
+            with self.subTest(field=name):
+                before = dict(target)
+                target[field] = None
+                code, results = self.check(bad)
+                self.assertEqual(code, 1, results)
+                self.assertEqual({check: detail for check, (verdict, detail) in results.items()
+                                  if verdict == "skip"},
+                                 dict.fromkeys(skipped, f"{name} is undecided"))
+                self.assertEqual({check for check, (verdict, _) in results.items()
+                                  if verdict == "fail"}, failing - skipped)
+                self.assertEqual(self.check(sprite())[0], 0)  # a skip is no failure
+                target.clear()
+                target.update(before)
+        # An empty image fails even with nothing decided.
+        self.contract.update(dict.fromkeys(("view", "pixelArt", "unit", "ground", "outline")))
+        character.update(dict.fromkeys(("size", "anchor", "groundTile")))
+        self.assert_verdict(Image.new("RGBA", (16, 24)), "anchor", "fail")
+        # On an animation sheet, a skipped check is one line, not one per frame.
+        sheet = Image.new("RGBA", (32, 24))
+        sheet.paste(sprite(), (0, 0))
+        sheet.paste(sprite(), (16, 0))
+        arguments = self.arguments(sheet, "character")
+        (self.folder / "asset.json").write_text(json.dumps(
+            {"frames": 2, "frameWidth": 16, "frameHeight": 24}), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(checker.main(arguments), 0)
+        self.assertEqual(output.getvalue().count("skip size: "), 1, output.getvalue())
 
     def test_empty_asset_fails_without_crashing(self):
         self.assert_verdict(Image.new("RGBA", (16, 24)), "anchor", "fail")

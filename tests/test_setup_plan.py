@@ -1,3 +1,4 @@
+import json
 import shutil
 import tempfile
 import unittest
@@ -99,11 +100,38 @@ class TestSetupPlan(unittest.TestCase):
         missing = run_script(SCRIPT, "next", self.folder / "no.md")
         self.assertEqual(missing.returncode, 2, missing.stderr)
 
-    def check_with_contract(self, *rows):
-        """check on a plan that names a copy of the fixture contract."""
-        for name in ("contract.json", "palette.json"):
-            shutil.copy(CONTRACT / name, self.folder)
-        return self.run_script("check", *rows, header="Contract: contract.json")
+    def check_with_contract(self, *rows, command="check", **building):
+        """check on a plan that names a copy of the fixture contract, with these fields of the
+        building kind changed."""
+        shutil.copy(CONTRACT / "palette.json", self.folder)
+        contract = json.loads((CONTRACT / "contract.json").read_text(encoding="utf-8"))
+        contract["kinds"]["building"].update(building)
+        (self.folder / "contract.json").write_text(json.dumps(contract), encoding="utf-8")
+        return self.run_script(command, *rows, header="Contract: contract.json")
+
+    def test_question_mark_only_for_a_kind_whose_size_is_undecided(self):
+        inn = "| no | inn | building | ? | none | stone | An inn. |"
+        result = self.check_with_contract(inn, size=None)
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+        hero = "| no | hero | character | ? | none | ink | The hero. |"
+        for result in (self.check_with_contract(inn), self.check_with_contract(inn, hero, size=None),
+                       self.run_script("check", COIN.replace("16x16", "?").replace("gold", "ink"))):
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(len(result.stdout.splitlines()), 1, result.stdout)
+            self.assertIn("size '?'", result.stdout)
+        # A size the contract does not know yet cannot be compared: said, not a fault.
+        result = self.check_with_contract(inn.replace("?", "48x48"), size=None)
+        self.assertEqual((result.returncode, result.stdout),
+                         (0, "skip size inn: kinds.building.size is undecided\n"), result.stderr)
+
+    def test_next_says_which_fields_of_the_kind_are_undecided(self):
+        inn = "| no | inn | building | ? | none | stone | An inn. |"
+        result = self.check_with_contract(inn, command="next", size=None, anchor=None)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "name: inn", "kind: building", "size: ?", "process: none", "colours: stone",
+            "description: An inn.", "undecided: kinds.building.size",
+            "undecided: kinds.building.anchor"])
 
     def test_contract_kinds_are_accepted(self):
         # agy-tiles does not make characters: with a contract only the process's name is checked.

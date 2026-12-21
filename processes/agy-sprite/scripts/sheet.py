@@ -6,8 +6,9 @@ Usage: python sheet.py <sheet> <output folder> --frames N (--height H | --contra
 With --contract and --kind, <name>-strip.png and its .json are written at the kind's size (same
 rule as still.py: the tallest frame gets the kind's heightUnits, one ratio for all frames and
 rows, the whole strip shrinks to fit a wide stride) and the previews are at that size too. The
-checks, the frames and the sheet keep the full size. An invalid contract or an unknown kind
-prints one line and exits 2 before anything is removed or written.
+checks, the frames and the sheet keep the full size. An invalid contract, an unknown kind or an
+undecided size, anchor, heightUnits or unit the kind needs prints one line and exits 2 before
+anything is removed or written.
 
 The sheet holds the frames in one row, on a transparent or a flat magenta background. With
 --rows it holds one row per name (a facing direction), from top to bottom, and each row is
@@ -36,7 +37,16 @@ HEIGHT_LIMIT = 0.08  # (tallest - shortest) / tallest
 COLOUR_LIMIT = 25  # RGB distance between the mean colour of a third and that of frame 1
 FEET = 0.1  # height of the band measured for the foot spread, as a part of the frame
 FRAME_MS = 150
+GROUND = "groundPerFrame"  # written by setup/scripts/ground.py in the strip's data file
 MARGIN = 1  # check_asset.py refuses a bottom-centre subject that touches the other edges
+
+
+def grow(mask, size):
+    """The mask grown by a filter of this size. Size 1 or less changes nothing, an even size
+    counts as the next odd one. Pillow's MaxFilter(1) kills the process with SIGFPE."""
+    if size <= 1:
+        return mask.copy()
+    return mask.filter(ImageFilter.MaxFilter(size | 1))
 
 
 def cut_out(image):
@@ -47,8 +57,8 @@ def cut_out(image):
     red, green, blue, _ = image.split()
     magenta = ImageChops.subtract(ImageChops.darker(red, blue), green)
     background = magenta.point(lambda m: 255 if m >= KEYED else 0)
-    edge = background.filter(ImageFilter.MaxFilter(EDGE))
-    spill = background.filter(ImageFilter.MaxFilter(SPILL))
+    edge = grow(background, EDGE)
+    spill = grow(background, SPILL)
     pixels, keys, edges, spills = image.load(), magenta.load(), edge.load(), spill.load()
     for y in range(image.height):
         for x in range(image.width):
@@ -89,8 +99,8 @@ def scaled(subject, kind, unit):
 
 
 def read_kind(contract, name):
-    """(kind, unit) of the contract, or None when there is none. An invalid contract or
-    an unknown kind prints one line on stderr and exits 2."""
+    """(kind, unit) of the contract, or None when there is none. An invalid contract, an unknown
+    kind or an undecided field that scaled() needs prints one line on stderr and exits 2."""
     if contract is None:
         return None
     sys.dont_write_bytecode = True  # the import below would otherwise write __pycache__
@@ -98,7 +108,12 @@ def read_kind(contract, name):
     import check_asset
     try:
         data, _ = check_asset.read_contract(Path(contract))
-        return check_asset.kind_of(data, name), data["unit"]
+        kind = check_asset.kind_of(data, name)
+        check_asset.require(data, *(check_asset.style.kind_field(name, field)
+                                    for field in ("size", "anchor", "heightUnits")))
+        if "heightUnits" in kind:
+            check_asset.require(data, "unit")
+        return kind, data["unit"]
     except check_asset.UsageError as error:
         print(error, file=sys.stderr)
         raise SystemExit(2) from None
@@ -244,15 +259,26 @@ def remove_earlier(folder, name):
                 path.unlink()
 
 
-def write(canvases, folder, name, height, ground, game=None):
-    """game: the frames at the kind's size, which the strip and the previews use when given."""
+def earlier_ground(folder, name):
+    """{"groundPerFrame": n} of the data file an earlier run wrote for this strip, else {}."""
+    try:
+        old = json.loads((folder / "{}-strip.json".format(name)).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {GROUND: old[GROUND]} if isinstance(old, dict) and GROUND in old else {}
+
+
+def write(canvases, folder, name, height, ground, game=None, kept=None):
+    """game: the frames at the kind's size, which the strip and the previews use when given.
+    kept: keys of the earlier data file to write again."""
     folder.mkdir(parents=True, exist_ok=True)
     for i, canvas in enumerate(canvases, 1):
         canvas.save(folder / "{}-frame{}.png".format(name, i))
     canvases = game or canvases
     strip(canvases).save(folder / "{}-strip.png".format(name))
     data = {"image": "{}-strip.png".format(name), "frames": len(canvases),
-            "frameWidth": canvases[0].width, "frameHeight": canvases[0].height, "frameMs": FRAME_MS}
+            "frameWidth": canvases[0].width, "frameHeight": canvases[0].height, "frameMs": FRAME_MS,
+            **(kept or {})}
     # "\n" on every system, so that the same sheet gives the same bytes.
     (folder / "{}-strip.json".format(name)).write_text(
         json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -276,7 +302,9 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), 
     with Image.open(sheet, formats=["PNG", "JPEG"]) as image:
         keyed = cut_out(image)
     folder, name = Path(folder), Path(sheet).stem
+    kept = {}  # strip name -> keys to keep, read before the earlier files are removed
     for prefix in [name] + ["{}-{}".format(name, row) for row in [*rows, *(new for new, _ in mirrors)]]:
+        kept[prefix] = earlier_ground(folder, prefix)
         remove_earlier(folder, prefix)
     pieces = split_rows(keyed) if rows else [keyed]
     if rows and len(pieces) != len(rows):
@@ -305,8 +333,8 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), 
     game = [scaled(canvas, *target) for canvas in canvases] if target else None
     for i, row in enumerate(written):
         part = slice(i * count, (i + 1) * count)
-        write(canvases[part], folder, "{}-{}".format(name, row) if row else name, height, ground,
-              game and game[part])
+        strip_name = "{}-{}".format(name, row) if row else name
+        write(canvases[part], folder, strip_name, height, ground, game and game[part], kept[strip_name])
     results = check_rows(drawn, walk) if rows else check(drawn[None], walk)
     for title, passed, detail in results:
         print("{} {}: {}".format("ok  " if passed else "FAIL", title, detail))

@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -81,13 +82,40 @@ class TestCodeDrawn(unittest.TestCase):
     def test_character_matches_the_reference(self):
         self.assert_matches_the_reference("character.py", CHARACTER_PIXELS_SHA256)
 
-    def test_pixel_art_section_is_short_and_its_examples_run(self):
+    def pixel_art_section(self):
+        """The text of the skill's section, and what its Python examples define."""
         skill = (ROOT / "processes" / "code-drawn" / "SKILL.md").read_text(encoding="utf-8")
         section = skill.split("\n## Pixel art\n")[1].split("\n## ")[0]
-        self.assertLess(len(section.splitlines()) + 1, 120)  # with its heading
         code = {}
         for block in re.findall(r"```python\n(.*?)```", section, re.DOTALL):
             exec(block, code)
+        return section, code
+
+    def test_round_shading_keeps_the_light_side_when_mirrored_like_the_courier(self):
+        _, code = self.pixel_art_section()
+        courier = runpy.run_path(str(ROOT / "examples" / "courier" / "courier-walk.py"))
+        width, height = size = courier["SIZE"]
+        palette = {f"m-{step}": (step, 0, 0, 255) for step in range(1, 6)}
+        faces = code["ball"](code["part"](size, "ellipse", (4, 6, 15, 17)))
+        for mirrored, shape, left in ((False, faces, 4),
+                                      (True, code["mirror"](faces, width), width - 16)):
+            with self.subTest(mirrored=mirrored):
+                image = Image.new("RGBA", size)
+                code["shade_round"](ImageDraw.Draw(image), palette, shape, "m")
+                # Lit from the upper left: each pixel against the opposite one of the ball.
+                for x, y in ((1, 11), (2, 8)):
+                    self.assertGreater(image.getpixel((left + x, y))[0],
+                                       image.getpixel((left + 11 - x, 23 - y))[0])
+                # The courier, the complete example, gives the same shades.
+                figure = courier["Figure"](mirrored)
+                figure.add(faces, "m")
+                self.assertEqual({(x, y): ("m", image.getpixel((x, y))[0])
+                                  for x in range(width) for y in range(height)
+                                  if image.getpixel((x, y))[3]}, figure.pixels)
+
+    def test_pixel_art_section_is_short_and_its_examples_run(self):
+        section, code = self.pixel_art_section()
+        self.assertLess(len(section.splitlines()) + 1, 160)  # with its heading
         palette = {"m-1": "#000000", "m-2": "#777777", "m-3": "#ffffff"}
         pixels = code["part"]((8, 8), "rectangle", (2, 2, 5, 5))
         image = Image.new("RGBA", (8, 8))

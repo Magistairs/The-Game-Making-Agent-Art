@@ -5,11 +5,13 @@ Usage: python plan.py check <plan.md>
 
 check prints one line per fault and exits 1 when there is one. next prints the first entry
 whose Done is "no", or "all done"; it exits 1 on a row it cannot trust before that entry.
-Both exit 2 when the plan or (check) its palette or contract cannot be read.
+Both exit 2 when the plan, its contract or (check) its palette cannot be read.
 
 A plan may name its style contract (docs/style-contract.md) on a line of its own,
 "Contract: <path>", relative to the plan. check then takes the kinds and their sizes from it,
-and only requires the process to be "none" or a known one.
+and only requires the process to be "none" or a known one. The Size of a kind whose size is
+undecided in the contract may be "?"; a size given there is not compared, which check says in a
+"skip" line that is no fault. next adds one "undecided:" line per undecided field of the kind.
 """
 import argparse
 import json
@@ -79,7 +81,8 @@ def shape_faults(row):
 
 
 def row_faults(row, palette, processes, sizes):
-    """sizes is {kind: "<width>x<height>"} of the plan's contract, None without one."""
+    """sizes is {kind: "<width>x<height>", or None when undecided} of the plan's contract, None
+    without one."""
     faults = shape_faults(row)
     if len(row) != len(HEADER):
         return faults
@@ -89,9 +92,10 @@ def row_faults(row, palette, processes, sizes):
             faults.append(f"kind '{kind}' is not one of {', '.join(KINDS)}")
     elif kind not in sizes:
         faults.append(f"kind '{kind}' is not a kind of the contract ({', '.join(sizes)})")
-    if not re.fullmatch(r"[1-9][0-9]*x[1-9][0-9]*", size):
+    undecided = bool(sizes) and kind in sizes and sizes[kind] is None
+    if not re.fullmatch(r"[1-9][0-9]*x[1-9][0-9]*", size) and not (undecided and size == "?"):
         faults.append(f"size '{size}' is not <width>x<height> with two positive integers")
-    elif sizes and kind in sizes and size != sizes[kind]:
+    elif sizes and kind in sizes and not undecided and size != sizes[kind]:
         faults.append(f"size '{size}' is not the contract's {sizes[kind]} for kind '{kind}'")
     if process != "none":
         if process not in processes:
@@ -109,16 +113,27 @@ def named_path(plan, found):
     return plan.parent / found[1].strip().rstrip(".").strip("`")
 
 
-def contract_sizes(path):
-    """{kind: "<width>x<height>"} of a contract that contract.py accepts."""
+def contract_kinds(plan, text):
+    """The kinds of the contract the plan names, which contract.py accepts, None without one."""
+    # At the start of a line only: a description may hold the word.
+    found = re.search(r"^[ \t]*Contract:[ \t]*(.+)", text, re.MULTILINE)
+    if not found:
+        return None
     # Imported here: a plan without a contract does not need Pillow.
     sys.dont_write_bytecode = True  # this script only reads
     from check_asset import UsageError, read_contract
     try:
-        contract, _ = read_contract(path)
+        return read_contract(named_path(plan, found))[0]["kinds"]
     except UsageError as error:
         raise ValueError(error) from None
-    return {name: "{}x{}".format(*kind["size"]) for name, kind in contract["kinds"].items()}
+
+
+def undecided_fields(kinds, name):
+    """The undecided fields of a kind, such as "kinds.house.size"."""
+    if not kinds or name not in kinds:
+        return []
+    from contract import undecided_of_kind  # needs Pillow, as contract_kinds
+    return undecided_of_kind(name, kinds[name])
 
 
 def check(plan, text):
@@ -129,9 +144,9 @@ def check(plan, text):
     palette = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(palette, dict):
         raise ValueError(f"{path}: not a JSON object of colour names")
-    # At the start of a line only: a description may hold the word.
-    found = re.search(r"^[ \t]*Contract:[ \t]*(.+)", text, re.MULTILINE)
-    sizes = contract_sizes(named_path(plan, found)) if found else None
+    kinds = contract_kinds(plan, text)
+    sizes = None if kinds is None else {
+        name: kind["size"] and "{}x{}".format(*kind["size"]) for name, kind in kinds.items()}
     processes = {}
     for declaration in PROCESSES.glob("*/process.json"):
         data = json.loads(declaration.read_text(encoding="utf-8"))
@@ -146,18 +161,23 @@ def check(plan, text):
         for fault in faults:
             print(f"{name}: {fault}")
             status = 1
+        if not faults and row[3] != "?" and sizes and sizes[row[2]] is None:
+            print(f"skip size {name}: {undecided_fields(kinds, row[2])[0]} is undecided")
     return status
 
 
-def next_entry(text):
+def next_entry(plan, text):
     for number, row in enumerate(table(text), 1):
         faults = shape_faults(row)
         if faults:
             print(f"{row_name(row, number)}: {faults[0]}; fix the plan (plan.py check)")
             return 1
         if row[0] == "no":
+            undecided = undecided_fields(contract_kinds(plan, text), row[2])
             for key, value in zip(HEADER[1:], row[1:]):
                 print(f"{key.lower()}: {value}")
+            for field in undecided:
+                print(f"undecided: {field}")
             return 0
     print("all done")
     return 0
@@ -167,7 +187,7 @@ def main(command, plan):
     plan = Path(plan)
     try:
         text = plan.read_text(encoding="utf-8-sig")
-        return check(plan, text) if command == "check" else next_entry(text)
+        return check(plan, text) if command == "check" else next_entry(plan, text)
     except (OSError, ValueError) as error:
         print(f"cannot read: {error}", file=sys.stderr)
         return 2

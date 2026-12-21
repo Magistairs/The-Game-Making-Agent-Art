@@ -12,7 +12,7 @@ def manifest(name):
 
 def markdown_files():
     files = sorted(ROOT.glob("*.md")) + [ROOT / ".claude" / "CLAUDE.md"]
-    for folder in ("docs", "processes", "examples"):
+    for folder in ("docs", "processes", "skills", "examples"):
         files += sorted((ROOT / folder).rglob("*.md"))
     return files
 
@@ -37,6 +37,14 @@ class TestPlugin(unittest.TestCase):
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 
+    def test_descriptions_lead_with_the_trigger(self):
+        for folder in ("processes", "skills"):
+            for skill in (ROOT / folder).glob("*/SKILL.md"):
+                header = skill.read_text(encoding="utf-8").split("---")[1]
+                description = re.search(r"^description: (Use when .+)$", header, re.MULTILINE)
+                self.assertIsNotNone(description, skill)
+                self.assertLessEqual(len(description[1]), 300, skill)
+
     def test_setup_skill_and_declaration_are_found(self):
         folder = ROOT / "processes" / "setup"
         skill = (folder / "SKILL.md").read_text(encoding="utf-8")
@@ -51,11 +59,34 @@ class TestPlugin(unittest.TestCase):
         for asked in ("no list to pick from", "how many shades a material has",
                       "where the light comes from", "what kind of outline", "dithering"):
             self.assertIn(asked, questions)
+        # Step 2: "not decided yet" is an answer, and the two wordings that raised questions.
+        for said in ('"Not decided yet" is a valid answer to any question',
+                     "the field is `null` in the contract", "Ask first only what the first asset needs",
+                     "not the game's only ground", "buildings are seen strictly from the front"):
+            self.assertIn(said, questions)
+        flat = " ".join(skill.split())
+        self.assertNotIn("cannot leave a field open", flat)
+        self.assertNotIn("ask for any the answers left open", flat)
+        self.assertIn("one `undecided:` line per field left open", flat)
+        self.assertIn("or `?` when the contract leaves that size undecided", flat)
         self.assertIn('scripts/ramp.py" make <material>', skill)
-        # Step 6: the game data, then the kit check, then the scene.
+        # Step 6: the undecided fields first, then the game data, the kit check and the scene.
         step = skill.split("## 6.")[1].split("## Lit variants")[0]
+        self.assertLess(step.index("Settle what the entry needs"), step.index("tgma-art:<process id>"))
         self.assertLess(step.index("asset_data.py"), step.index("kit_check.py"))
         self.assertLess(step.index("kit_check.py"), step.index("scene.py"))
+
+    def test_runnable_scripts_cover_all_process_guides(self):
+        # The host already discovers scripts in any SKILL.md, including other processes.
+        direct, guided = set(), set()
+        for path in (ROOT / "processes").rglob("*.md"):
+            scripts = direct if path.name == "SKILL.md" else guided
+            scripts.update(re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([\w./+-]+\.py)\b',
+                                      path.read_text(encoding="utf-8")))
+        declared = json.loads((ROOT / "runnable-scripts.json").read_text(encoding="utf-8"))["scripts"]
+        self.assertCountEqual(declared, guided - direct)
+        for script in guided | direct:
+            self.assertTrue((ROOT / script).is_file(), script)
 
     def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
@@ -73,8 +104,35 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
 
-    def test_agy_sprite_reviews_the_motion_of_a_sheet(self):
+    def test_controlled_image_command_replaces_generation_and_fetch(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        step = skill.split("## 4. Run agy headless")[1].split("Otherwise,")[0]
+        for rule in ("run it once", "Skip the timestamp, direct agy call and fetch",
+                     "one unambiguous image", "Never retry directly", "real extension", "checks"):
+            self.assertIn(rule, " ".join(step.split()))
+        tiles = (ROOT / "processes/agy-tiles/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("](../agy-sprite/SKILL.md#4-run-agy-headless)", tiles)
+
+    def test_sprite_guides_route_offline_work_and_failed_checks(self):
+        folder = ROOT / "processes/agy-sprite"
+        entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+        for guide in folder.glob("*.md"):
+            if guide.name != "SKILL.md":
+                self.assertIn(f"]({guide.name})", entry)
+                self.assertNotIn(f"]({guide.name})", guide.read_text(encoding="utf-8"))
+        recolour = (folder / "recolour.md").read_text(encoding="utf-8")
+        self.assertIn("](redo.md)", recolour)
+        self.assertIn("](SKILL.md#5-convert-check-and-commit)", recolour)
+        breathe = (folder / "breathe.md").read_text(encoding="utf-8")
+        for script in ("breathe", "check_frames", "motion_sheet", "check_asset"):
+            self.assertIn(f'processes/setup/scripts/{script}.py"', breathe)
+        self.assertIn("](../code-drawn/motion-checklist.md)", breathe)
+        sheet = (folder / "sheet.md").read_text(encoding="utf-8")
+        self.assertNotIn("](recolour.md)", sheet)
+        self.assertNotIn("--view", sheet)
+
+    def test_agy_sprite_reviews_the_motion_of_a_sheet(self):
+        skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
         self.assertIn('processes/setup/scripts/motion_sheet.py"', skill)
         self.assertIn("](../code-drawn/motion-checklist.md)", skill)
         self.assertTrue((ROOT / "processes/code-drawn/motion-checklist.md").is_file())
@@ -105,10 +163,17 @@ class TestPlugin(unittest.TestCase):
         for path in markdown_files():
             text = path.read_text(encoding="utf-8")
             for target in re.findall(r'\]\(([^)\s]+)\)|src="([^"]+)"', text):
-                target = (target[0] or target[1]).split("#")[0]
-                if not target or "://" in target or target.startswith("mailto:"):
+                link = target[0] or target[1]
+                if "://" in link or link.startswith("mailto:"):
                     continue
-                self.assertTrue((path.parent / target).exists(), f"{path.relative_to(ROOT)}: {target}")
+                name, _, anchor = link.partition("#")
+                dest = path.parent / name if name else path
+                message = f"{path.relative_to(ROOT)}: {link}"
+                self.assertTrue(dest.exists(), message)
+                if anchor and dest.suffix == ".md":
+                    headings = re.findall(r"^#+ (.+)$", dest.read_text(encoding="utf-8"), re.MULTILINE)
+                    anchors = [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
+                    self.assertIn(anchor, anchors, message)
 
     def test_readme_links_the_game_making_agent_once(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -130,6 +195,17 @@ class TestPlugin(unittest.TestCase):
         # assetKinds is empty for setup, which makes no asset.
         selected = [d["id"] for d in declarations if d["assetKinds"] and d["backend"] == "none"]
         self.assertEqual(sorted(selected), ["code-drawn", "rig", "transition-tiles"])
+
+    def test_pixel_art_sprite_selects_code_drawn_and_agy_sprite(self):
+        # M4 exit criterion: the declarations alone offer both ways of making pixel art.
+        declarations = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in (ROOT / "processes").glob("*/process.json")
+        ]
+        pixel_art = [d for d in declarations if "sprites" in d["assetKinds"] and "pixel art" in d["styles"]]
+        self.assertEqual(sorted(d["id"] for d in pixel_art), ["agy-sprite", "code-drawn"])
+        # With the constraint `backend: none`, agy-sprite is dropped.
+        self.assertEqual([d["id"] for d in pixel_art if d["backend"] == "none"], ["code-drawn"])
 
     def test_changelog_version_matches_plugin_version(self):
         # The newest version section in CHANGELOG.md (ignoring Unreleased) must match

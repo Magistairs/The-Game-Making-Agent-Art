@@ -11,8 +11,8 @@ and may fill its size.
 Exit codes:
   0  PNG written
   1  nothing written: no subject, or it reaches a corner (the background was not cut out)
-  2  usage error: bad arguments, invalid contract, unknown kind, unreadable image or
-     unwritable output
+  2  usage error: bad arguments, invalid contract, unknown kind, undecided size, anchor,
+     heightUnits or unit the kind needs, unreadable image or unwritable output
 """
 import argparse
 import sys

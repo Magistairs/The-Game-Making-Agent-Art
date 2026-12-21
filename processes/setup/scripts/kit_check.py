@@ -5,8 +5,13 @@ Usage: python kit_check.py <contract.json> <kit.json>
 
 The kit list is a JSON array of {"file": ..., "kind": ...} objects, the paths relative to the
 list (docs/style-contract.md). An animation sheet gives one table row per row of the sheet,
-measured on its first frame; its frames are checked one by one. Reads the contract, its palette,
-the list and the assets; writes nothing.
+measured on its first frame; its frames are checked one by one. A check that needs a field the
+contract leaves undecided is skipped, with one "skip" line for the whole kit. Each asset of a kind
+with heightUnits is also compared, by the colours of its edge, with the mean colour of each ground
+tile of the list (kind with groundTile): a difference under check_asset.MIN_CONTRAST prints a
+"warn" line, which changes neither
+the exit code nor the counts. Reads the contract,
+its palette, the list and the assets; writes nothing.
 
 Exit codes:
   0  every asset was measured and none failed
@@ -29,7 +34,7 @@ SCALE_TOLERANCE = 0.10
 # Most percentage points a palette share may be under the median of the kit.
 PALETTE_GAP_POINTS = 10
 
-HEADER = ("file", "kind", "opaque box", "px per unit", "outline", "palette")
+HEADER = ("file", "kind", "opaque box", "px per unit", "outline", "width", "palette")
 
 
 def read_kit(path):
@@ -43,19 +48,28 @@ def read_kit(path):
 
 
 def measure(contract, palette, folder, file, kind):
-    """The measures of an asset, with check_asset.py's own definitions: a list of one dict, or
-    of one per row of an animation sheet, measured on the first frame of the row."""
+    """(measures, failed checks, skipped checks) of an asset, with check_asset.py's own
+    definitions. The measures are a list of one dict, or of one per row of an animation sheet,
+    measured on the first frame of the row."""
     if kind not in contract["kinds"]:
         raise UsageError(f"unknown kind {kind!a}")
     path = folder / file
     image = check_asset.read_asset(path).convert("RGBA")
     rows = check_asset.read_sheet(path)
     if rows is None:
-        results = check_asset.check(contract, palette, contract["kinds"][kind], image)
+        results = check_asset.check(contract, palette, kind, image)
         rows = [(None, [image])]
     else:
-        results = check_asset.check_sheet(contract, palette, contract["kinds"][kind], rows)
-    own = [(name, detail) for passed, name, detail in results if not passed]
+        results = check_asset.check_sheet(contract, palette, kind, rows)
+    own = [(name, detail) for passed, name, detail in results if passed is False]
+    skipped = [(name, detail) for passed, name, detail in results if passed is None]
+    height_units = contract["kinds"][kind].get("heightUnits")
+    height_field = style.kind_field(kind, "heightUnits")
+    if height_field in style.undecided(contract):
+        skipped.append(("scale", f"{height_field} is undecided"))
+    elif height_units is not None and contract["unit"] is None:
+        skipped.append(("scale", "unit is undecided"))
+    outline = (contract["outline"] or {}).get("colour")
     measures = []
     for index, (variant, frames) in enumerate(rows):
         name = check_asset.row_name(variant, index, len(rows))
@@ -63,8 +77,6 @@ def measure(contract, palette, folder, file, kind):
         if not opaque:
             raise UsageError(f"{name}: no opaque pixel" if name else "no opaque pixel")
         left, top, right, bottom = check_asset.opaque_box(opaque)
-        height_units = contract["kinds"][kind].get("heightUnits")
-        outline = contract["outline"]["colour"]
         measures.append({
             "file": style.shown(f"{file} ({name})" if name else file),
             "kind": kind,
@@ -72,13 +84,17 @@ def measure(contract, palette, folder, file, kind):
             "scale": None if height_units is None else (bottom - top) / height_units,
             "outline": (None if outline is None
                         else check_asset.outline_share(opaque, palette[outline])),
+            "width": (None if outline is None
+                      else check_asset.outline_width(opaque, palette[outline])),
             "palette": check_asset.palette_share(opaque, palette),
+            "mean": [sum(channel) / len(opaque) for channel in zip(*opaque.values())],
+            "edge": check_asset.edge_colours(opaque),
         })
-    return measures, own
+    return measures, own, skipped
 
 
 def failures(unit, assets):
-    """One (check name, asset, detail) per check that an asset fails."""
+    """One (check name, asset, detail) per check that an asset fails. No scale check without unit."""
     if not assets:
         return []
     palette_median = statistics.median(asset["palette"] for asset in assets)
@@ -86,7 +102,7 @@ def failures(unit, assets):
     for asset in assets:
         scale, palette = asset["scale"], asset["palette"]
         # Both gaps are rounded: float noise must not fail an asset exactly at a limit.
-        if scale is not None and round(abs(scale - unit), 6) > SCALE_TOLERANCE * unit:
+        if None not in (scale, unit) and round(abs(scale - unit), 6) > SCALE_TOLERANCE * unit:
             found.append(("scale", asset,
                           f"{scale:.1f} pixels per game unit, the contract's unit is {unit} "
                           f"(at most {SCALE_TOLERANCE:.0%} apart)"))
@@ -97,12 +113,36 @@ def failures(unit, assets):
     return found
 
 
+def warnings(contract, assets):
+    """One "contrast <asset> on <tile>: ..." per object that is hard to see on a ground tile of
+    the kit. The object's edge is compared with the mean colour of the tile, as check_asset.py
+    compares it with the contract's ground."""
+    kinds = contract["kinds"]
+    tiles = {}  # one per tile file: the first row of a sheet
+    objects = []
+    for asset in assets:
+        kind = kinds[asset["kind"]]
+        if kind.get("groundTile"):
+            tiles.setdefault(asset["entry"], asset)
+        elif kind.get("heightUnits") is not None:
+            objects.append(asset)
+    found = []
+    for asset in objects:
+        for tile in tiles.values():
+            difference = check_asset.edge_contrast(asset["edge"], tile["mean"])
+            if difference < check_asset.MIN_CONTRAST:
+                found.append(f"contrast {asset['file']} on {tile['file']}: "
+                             + check_asset.contrast_detail(difference, "the tile"))
+    return found
+
+
 def row(asset):
     width, height = asset["box"]
-    scale, outline = asset["scale"], asset["outline"]
+    scale, outline, outline_width = asset["scale"], asset["outline"], asset["width"]
     return (asset["file"], style.shown(asset["kind"]), f"{width}x{height}",
             "" if scale is None else f"{scale:.1f}",
-            "" if outline is None else f"{outline:.1%}", f"{asset['palette']:.1%}")
+            "" if outline is None else f"{outline:.1%}",
+            "" if outline_width is None else f"{outline_width:g}", f"{asset['palette']:.1%}")
 
 
 def main(argv=None):
@@ -116,10 +156,11 @@ def main(argv=None):
     except UsageError as error:
         print(error, file=sys.stderr)
         return 2
-    assets, errors, own = [], [], []
+    assets, errors, own, skipped = [], [], [], []
     for entry, (file, kind) in enumerate(entries):
         try:
-            measures, failed_checks = measure(contract, palette, arguments.kit.parent, file, kind)
+            measures, failed_checks, skipped_checks = measure(
+                contract, palette, arguments.kit.parent, file, kind)
         except UsageError as error:
             errors.append(f"error {style.shown(file)}: {style.shown(str(error))}")
             continue
@@ -127,15 +168,20 @@ def main(argv=None):
             assets.append({**asset, "entry": entry})
         own += [(name, {"file": style.shown(file), "entry": entry}, detail)
                 for name, detail in failed_checks]
+        skipped += skipped_checks
     table = [HEADER] + [row(asset) for asset in assets]
     widths = [max(map(len, column)) for column in zip(*table)]
     for cells in table:
         print("  ".join(cell.ljust(width) for cell, width in zip(cells, widths)).rstrip())
     found = failures(contract["unit"], assets) + own
+    for name, detail in dict.fromkeys(skipped):
+        print(f"skip {name}: {detail}")
     for line in errors:
         print(line)
     for name, asset, detail in found:
         print(f"fail {name} {asset['file']}: {detail}")
+    for line in warnings(contract, assets):
+        print(f"warn {line}")
     failed = len(errors) + len({asset["entry"] for _, asset, _ in found})
     print(f"{len(entries)} assets: {len(entries) - failed} ok, {failed} failed")
     return 1 if failed else 0

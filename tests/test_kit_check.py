@@ -58,7 +58,6 @@ class TestKitCheck(unittest.TestCase):
         self.folder = Path(folder.name)
         shutil.copy(FIXTURE / "palette.json", self.folder)
         self.contract = json.loads((FIXTURE / "contract.json").read_text(encoding="utf-8"))
-        self.contract["ground"] = "ink"  # stone on grass is under the contrast the check asks
         self.contract["kinds"]["character"]["size"] = list(CHARACTER)
         self.contract["kinds"]["building"]["size"] = list(BUILDING)
 
@@ -92,9 +91,9 @@ class TestKitCheck(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual([line.split() for line in result.stdout.splitlines()[1:]], [
-            ["hero.png", "character", "12x24", "16.0", "100.0%", "100.0%"],
-            ["house.png", "building", "44x64", "16.0", "100.0%", "100.0%"],
-            ["coin.png", "icon", "12x12", "100.0%", "100.0%"],  # no height, no pixels per unit
+            ["hero.png", "character", "12x24", "16.0", "100.0%", "1", "100.0%"],
+            ["house.png", "building", "44x64", "16.0", "100.0%", "1", "100.0%"],
+            ["coin.png", "icon", "12x12", "100.0%", "1", "100.0%"],  # no height, no pixels per unit
             "3 assets: 3 ok, 0 failed".split(),
         ])
 
@@ -149,11 +148,12 @@ class TestKitCheck(unittest.TestCase):
 
     def test_asset_failing_a_check_of_check_asset_is_named_alone_and_counted_once(self):
         kit = {"hero": character(), "ally": character(), "house": building(),
-               "pale": character(fill="#2b1d15", outline="#2b1d15")}
+               "pale": character(fill="#5a8f3d", outline="#5a8f3d")}
+        self.contract["outline"]["colour"] = None  # the pale edge would fail the outline check too
         code, lines = self.check(kit)  # nearly the ground's colour: too little contrast
         self.assertEqual(code, 1, lines)
         self.assertEqual(self.failures(lines), ["fail contrast pale.png"], lines)
-        self.assertIn("with the ground", lines[-2])
+        self.assertIn("and the ground", lines[-2])
         self.assertEqual(lines[-1], "4 assets: 3 ok, 1 failed")
         # A sheet frame that touches the top edge fails margin, naming its row and frame.
         sheet = Image.new("RGBA", (32, 25))
@@ -164,6 +164,51 @@ class TestKitCheck(unittest.TestCase):
             {"frames": 2, "frameWidth": 16, "frameHeight": 25}), encoding="utf-8")
         code, lines = self.run_main(arguments)
         self.assertEqual((code, self.failures(lines)), (1, ["fail margin (frame 1) hero.png"]), lines)
+
+    def test_undecided_fields_are_one_skip_line_each_and_the_other_checks_still_fail(self):
+        kit = {"hero": character(), "ally": character(), "house": building(32), "coin": icon()}
+        self.contract["outline"] = None
+        self.contract["kinds"]["building"]["heightUnits"] = None
+        code, lines = self.check(kit)  # the house is at half scale, which is not known any more
+        self.assertEqual((code, self.failures(lines)), (0, []), lines)
+        self.assertEqual([line for line in lines if line.startswith("skip ")],
+                         ["skip outline: outline is undecided",
+                          "skip scale: kinds.building.heightUnits is undecided"])
+        self.contract["kinds"]["building"]["heightUnits"] = 4
+        self.contract["unit"] = None
+        code, lines = self.check({**kit, "wide": ("character", sprite((18, 25), 24))})
+        self.assertEqual((code, self.failures(lines)), (1, ["fail size wide.png"]), lines)
+        self.assertEqual(lines.count("skip scale: unit is undecided"), 1, lines)
+
+    def test_object_hard_to_see_on_a_ground_tile_is_a_warning_that_changes_nothing_else(self):
+        self.contract["kinds"]["ground"] = {"size": [16, 16], "anchor": "centre", "groundTile": True}
+        self.contract["ground"] = None  # undecided: the comparison does not use it
+        kit = {"hero": character(), "coin": icon()}
+        before = self.check(kit)  # no ground tile in the list: nothing is compared
+        self.assertEqual(before[0], 0, before)
+        self.assertFalse([line for line in before[1] if line.startswith("warn ")])
+        kit.update({"dark": ("ground", Image.new("RGBA", (16, 16), INK)),
+                    "pale": ("ground", Image.new("RGBA", (16, 16), STONE))})
+        code, lines = self.check(kit)
+        # The hero's ink edge stands out on the pale tile and is warned about on the dark one,
+        # whatever its stone fill; the icon has no height.
+        self.assertEqual([line.split(":")[0] for line in lines if line.startswith("warn ")],
+                         ["warn contrast hero.png on dark.png"], lines)
+        self.assertEqual((code, self.failures(lines)), (0, []), lines)
+        self.assertEqual(lines[-1], "4 assets: 4 ok, 0 failed")
+        # A sheet is measured on the first frame of each row, and the warning names the row.
+        sheet = Image.new("RGBA", (16, 50))
+        for index in range(2):
+            sheet.paste(sprite(CHARACTER, 24, outline=STONE if index else INK), (0, index * 25))
+        arguments = self.arguments({"walk": ("character", sheet), **{
+            name: kit[name] for name in ("dark",)}})
+        (self.folder / "walk.json").write_text(json.dumps({
+            "frames": 1, "frameWidth": 16, "frameHeight": 25,
+            "rows": [{"y": 25 * i, "variant": {"dir": name}} for i, name in enumerate(("a", "b"))],
+        }), encoding="utf-8")
+        _, lines = self.run_main(arguments)
+        self.assertEqual([line.split(":")[0] for line in lines if line.startswith("warn ")],
+                         ["warn contrast walk.png (dir=a) on dark.png"], lines)
 
     def test_missing_file_and_unknown_kind_are_one_error_line_each(self):
         code, lines = self.check({"hero": character(), "beast": ("dragon", sprite(CHARACTER, 24))},

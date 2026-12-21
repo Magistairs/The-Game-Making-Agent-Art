@@ -47,6 +47,30 @@ class TestContract(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.split(": ")[0], "\\u6728")
 
+    def test_null_fields_are_undecided_and_listed_after_the_kinds(self):
+        # A null outline colour is a decision: no outline all round.
+        self.valid["outline"] = {"colour": None, "width": 0}
+        decided = self.run_text(json.dumps(self.valid)).stdout
+        self.assertNotIn("undecided", decided)
+        for name in ("view", "pixelArt", "unit", "ground", "outline"):
+            self.valid[name] = None
+        self.valid["kinds"]["building"].update(
+            dict.fromkeys(("size", "anchor", "heightUnits", "groundTile")))
+        result = self.run_text(json.dumps(self.valid))
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stdout)
+        lines = decided.splitlines()
+        self.assertEqual(result.stdout.splitlines(), [
+            lines[0], "building: size undecided, anchor undecided", lines[2],
+            "undecided: view", "undecided: pixelArt", "undecided: unit", "undecided: ground",
+            "undecided: outline", "undecided: kinds.building.size", "undecided: kinds.building.anchor",
+            "undecided: kinds.building.heightUnits", "undecided: kinds.building.groundTile"])
+        # A ground tile whose size or unit is undecided is valid.
+        self.valid["kinds"]["building"]["groundTile"] = True
+        self.assertEqual(self.run_text(json.dumps(self.valid)).returncode, 0)
+        # The palette and the kinds are always needed, and the two fields of a decided outline.
+        self.valid.update(palette=None, kinds=None, outline={"colour": None, "width": None})
+        self.assert_problems(self.run_text(json.dumps(self.valid)), "palette", "outline.width", "kinds")
+
     def test_every_field_but_height_units_is_required(self):
         places = [((), name) for name in self.valid]
         places += [(("outline",), name) for name in ("colour", "width")]
@@ -100,6 +124,19 @@ class TestContract(unittest.TestCase):
         icon["groundTile"] = True
         self.valid["kinds"]["character"]["groundTile"] = True  # 16x24
         self.assert_problems(self.run_text(json.dumps(self.valid)), "kinds.character.size")
+
+    def test_joins_and_kind_ground_fields(self):
+        character = self.valid["kinds"]["character"]
+        character.update(joins=["left", "right", "top"], ground="grass")
+        result = self.run_text(json.dumps(self.valid))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for value in (["bottom"], ["left", "left"], "left"):
+            character["joins"] = value
+            self.assert_problems(self.run_text(json.dumps(self.valid)), "kinds.character.joins")
+        character["joins"] = []
+        character["ground"] = "sand"
+        self.assert_problems(self.run_text(json.dumps(self.valid), real=True),
+                             "kinds.character.ground")
 
     def test_several_problems_give_one_line_each(self):
         self.valid["view"] = "isometric"

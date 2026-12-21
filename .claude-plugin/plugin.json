@@ -2,7 +2,7 @@
   "name": "tgma-art",
   "displayName": "The Game Making Agent: Art",
   "description": "Replayable processes to make simple 2D game art, each with a declaration that says how it can be used.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": {"name": "Magistairs"},
   "license": "SEE LICENSE IN LICENSE",
   "skills": [
