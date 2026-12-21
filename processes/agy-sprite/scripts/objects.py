@@ -27,9 +27,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # the imports below would otherwise write __pycache__
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw
 
-from sheet import EDGE, MARGIN, cut_out, positive, solid
+from sheet import EDGE, MARGIN, cut_out, grow, positive, solid
 
 NEAR = 0.03  # gap under which a small part belongs to its neighbour, as a part of the sheet's longer side
 SMALL = 0.2  # area under which a part is small, as a part of the largest one near it
@@ -142,7 +142,7 @@ def cut(image, mask, shape):
     for y, start, end in shape.runs:
         pen.line((start - left, y - top, end - 1 - left, y - top), fill=255)
     # Grown, to take the faint edge of the others too.
-    others = ImageChops.subtract(mask.crop(shape.box), own).filter(ImageFilter.MaxFilter(EDGE))
+    others = grow(ImageChops.subtract(mask.crop(shape.box), own), EDGE)
     piece = image.crop(shape.box)
     piece.paste((0, 0, 0, 0), mask=ImageChops.subtract(others, own))
     return piece

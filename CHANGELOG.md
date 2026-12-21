@@ -9,6 +9,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Art skills
 - Shorter descriptions help select a process. `agy-sprite` now has separate guides for sheets, pixel art, redos and offline edits. TGMA can still run the [scripts in those guides](docs/declaration.md#scripts-for-unattended-runs) and manage image generation.
 
+### Animation
+- `breathe.py` writes a `recipe` in the strip's `.json` (the still's path relative to it, and the head, chest and depth values), and `redraw.py` rebuilds each breathing loop from its still after a palette change or an `agy` recolour, with no extra step. A loop made before has no recipe: run `breathe.py` on it once more. A still and a strip on different Windows drives are refused
+
 ### Style contract and setup
 - `kit_check.py` also compares each asset of a kind with `heightUnits` with each ground tile of the kit list (mean colours, the `check_asset.py` contrast limit) and prints a `warn contrast <asset> on <tile>` line when one is hard to see on a ground the contract's `ground` does not name. A warning changes neither the exit code nor the counts; `setup` and `code-drawn` give it to the user and change no asset unless asked
 - `setup` accepts "not decided yet" as the answer to any question and writes `null` in the style contract instead of a guess. It asks first only what the first asset needs (the game and its references, the view, pixel art or not, the colours, and the size and anchor of the first asset's kind), shows what is still open, and asks each open field when an asset needs it. A kit plan gives `?` as the size of a kind whose size is open

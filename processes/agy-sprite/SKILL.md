@@ -6,6 +6,8 @@ description: Use when generating or redoing 2D sprites, sprite sheets, walk cycl
 # Sprite generation through agy
 
 For [recolouring](recolour.md) or [breathing](breathe.md), start with that guide and skip agy.
+After recolouring a still that has a breathing loop, run the [`redraw.py`
+batch](../code-drawn/SKILL.md#run-and-re-run): it rebuilds the loop from the recoloured still.
 For generation, read the matching additions before step 1:
 [sprite sheet or walk](sheet.md), [multiple objects](objects.md), [pixel art](pixel.md),
 [redo](redo.md). For an ordinary still use just the steps here.

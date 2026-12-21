@@ -371,8 +371,9 @@ Run `check_frames.py` on the strip as above, then [review the motion](#review-th
 other animation. What you fix is the rows and the depth: the last row of the head is repeated while
 the head is up and the chest still down, so a thick chin line there means a smaller depth or a
 `--head` on the neck. With a style contract, also run `check_asset.py` on the strip with the still's
-kind. Commit the command with the project: `redraw.py` does not rebuild this strip, run it again when
-the still changes.
+kind. The `.json` holds a `recipe` (the still's path and these values), so the
+[batch command](#run-and-re-run) rebuilds the strip when the still changes; the still and the
+strip must be on the same Windows drive.
 
 ## Variants
 
@@ -453,6 +454,12 @@ or unusable input is `failed`.
 - [Rig](../rig/SKILL.md) strips, without a GIF. The script of the base drawing needs its `draw:`
   line, or the old base drawing is used. After a change of shape, do the motion review of the
   `rig` skill. A strip without a recipe is not listed: run `rig.py` on it once more.
+- [Breathing loops](#breathing-loop-from-a-still-character) (a strip whose recipe holds a `still`),
+  from the still as this run draws it, or as its file is (an agy still after `recolour.py`), with
+  the head, chest and depth values of the recipe and `breathe.py`'s limits only. After a change of
+  shape of the still, the stored rows may cut the head or the chest in the wrong place and the
+  batch accepts them: do the [motion review](#review-the-motion). A loop without a recipe is not
+  listed: run `breathe.py` on it once more.
 
 The batch does not touch sprites made with agy: recolour the pixel art ones with
 [`recolour.py`](../agy-sprite/recolour.md).

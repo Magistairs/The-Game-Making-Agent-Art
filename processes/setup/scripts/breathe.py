@@ -6,7 +6,9 @@ The still is a transparent PNG at its size in the game. --head and --chest are r
 counted from its top: the head is the first N rows, the chest goes from there to row N. --depth is
 the number of pixels they sink (1). The strip has 4 frames of the still's size, with its data in
 <strip>.json: the still, the head down, the head and the chest down, the head back up. The chest
-comes back up as the loop restarts.
+comes back up as the loop restarts. The data also holds a "recipe" (the still's path relative to it,
+and the head, chest and depth values), so that redraw.py can make the loop again from a redrawn or
+recoloured still.
 
 The head sinks over the chest, and the chest behind what is below it, which never moves. When the
 head is up and the chest down, the last row of the head is repeated between them. Every pixel is
@@ -15,8 +17,10 @@ copied from the still, so no colour or alpha value appears.
 Exit codes:
   0  strip and data written
   2  usage error: bad arguments, rows outside the subject or in the wrong order, a depth larger
-     than the chest, unreadable image or unwritable output; nothing is written
+     than the chest, a still and a strip on different Windows drives, unreadable image or
+     unwritable output; nothing is written
 """
+import os
 import sys
 from pathlib import Path
 
@@ -67,6 +71,24 @@ def pose(still, head, chest, head_down, chest_down, clear):
     return frame
 
 
+def frames_of(still, head, chest, depth):
+    """The 4 frames of the loop of this RGBA still, or a UsageError."""
+    clear = clear_pixel(still)
+    check_rows(still, head, chest, depth)
+    return [pose(still, head, chest, head_down * depth, chest_down * depth, clear)
+            for head_down, chest_down in POSES]
+
+
+def recipe_of(still_path, strip_path, head, chest, depth):
+    """The "recipe" of the strip's data: the still's path relative to that file, and the rows."""
+    try:
+        relative = os.path.relpath(still_path, strip_path.parent)
+    except ValueError:  # another drive on Windows
+        raise UsageError(f"{still_path}: on another drive than {strip_path}, "
+                         f"no relative path for the recipe") from None
+    return {"still": Path(relative).as_posix(), "head": head, "chest": chest, "depth": depth}
+
+
 def main():
     parser = Parser(description=__doc__.splitlines()[0])
     parser.add_argument("still", type=Path)
@@ -78,14 +100,12 @@ def main():
     head, chest, depth = arguments.head, arguments.chest, arguments.depth
     if arguments.strip.resolve() == arguments.still.resolve():
         raise UsageError(f"{arguments.strip}: the strip would replace the still image")
+    recipe = recipe_of(arguments.still, arguments.strip, head, chest, depth)
     still = check_asset.read_asset(arguments.still).convert("RGBA")
-    clear = clear_pixel(still)
-    check_rows(still, head, chest, depth)
-    rows = [(None, [pose(still, head, chest, head_down * depth, chest_down * depth, clear)
-                    for head_down, chest_down in POSES])]
+    rows = [(None, frames_of(still, head, chest, depth))]
     try:
         write_outputs(paste_sheet(rows), rows, FRAME_MS, {}, arguments.strip,
-                      preview=None, scale=1, gif=False, ground=None)
+                      preview=None, scale=1, gif=False, ground=None, recipe=recipe)
     except OSError as error:
         raise UsageError(f"{arguments.strip}: cannot write ({error})") from None
 

@@ -459,8 +459,12 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   chest goes behind what is below it, which never moves, and the last row of the head fills the gap
   while the head alone is back up; every pixel is copied from the still. Rows outside the subject or
   in the wrong order, a depth larger than the chest, an opaque image or an output over the still
-  exit 2 with nothing written. The `code-drawn` and `agy-sprite` skills use it for a character that
-  only breathes, and review its motion as any other animation. `redraw.py` does not rebuild it.
+  exit 2 with nothing written, as a still and a strip on different Windows drives do. The data file
+  holds a `recipe` (#436): the still's path relative to it and the head, chest and depth values.
+  The `code-drawn` and `agy-sprite` skills use it for a character that only breathes, and review
+  its motion as any other animation. `redraw.py` rebuilds the loop from the still as it draws it
+  (or as its file is, for an agy still once recoloured), with `breathe.py`'s limits and no frame
+  check; a loop without a recipe is not listed, and a changed shape needs a new motion review.
 - Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
   `<name>-N` from a base colour and the project's own numbers (steps, lightness range, hue
   shift; no default), refuses shades whose WCAG relative luminance does not rise, and with
