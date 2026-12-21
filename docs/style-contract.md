@@ -4,8 +4,8 @@ One JSON file per project that holds the facts of its style document that a scri
 check, so that no process has to read them again from prose. Light direction, shading model
 and mood are not in it: they stay prose in the style document.
 
-The file is one JSON object in UTF-8. **Every field is required except `heightUnits`
-and `groundTile`: the format has no default value** (the plugin has no preset, see
+The file is one JSON object in UTF-8. **Every field is required except `heightUnits`,
+`groundTile`, `joins` and a kind's `ground`: the format has no default value** (the plugin has no preset, see
 [product.md](design/product.md)). No other field is allowed, at the top or inside an object,
 so that a typo does not pass silently.
 

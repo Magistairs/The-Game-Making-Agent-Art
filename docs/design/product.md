@@ -366,14 +366,17 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,
   ground colour, outline colour and width, and per asset kind its size, anchor and optional
   height in game units, and whether it is a ground tile that repeats, `groundTile`). Every
-  field but `heightUnits` and `groundTile` is required (no default, no preset) and unknown
+  field but `heightUnits`, `groundTile`, `joins` (edges of a `bottom-centre` kind that join its
+  neighbours: `margin` skips them) and a kind's `ground` (the ground it sits on, for `contrast`
+  instead of the contract's) is required (no default, no preset) and unknown
   fields are refused; a `groundTile` kind must be `unit` x `unit`. Any field but the palette and
   the kinds can be `null`, not decided yet (#381): `contract.py` lists it, the checks that need it
   are skipped with a `skip` line, and a script that cannot work without it (`still.py`,
   `sheet.py`, `scene.py`, `asset_data.py`) exits 2 naming it; none invents a value. `processes/setup/scripts/contract.py` checks a contract:
   exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
   with its field name. `processes/setup/scripts/check_asset.py` (#149) checks one PNG against
-  the contract (size, alpha for pixel art, anchor, margin, contrast, outline, and a palette
+  the contract (size, alpha for pixel art, anchor, margin without the kind's `joins` edges, contrast
+  against the kind's `ground` when it has one, outline, and a palette
   share that is only reported) and exits 1 when a check fails, 2 on a usage error. For a
   `groundTile` kind it checks the size and full opacity, and prints that contrast, outline and
   margin do not apply. A PNG whose `<asset>.json` holds `frames` is an animation sheet (#290):

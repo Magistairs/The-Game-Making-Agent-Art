@@ -222,7 +222,7 @@ def check(contract, palette, kind_name, image):
                  "top": lambda x, y: y == 0}
         checked = [edge for edge in edges if edge not in joins]
         cut = sum(any(edges[edge](x, y) for edge in checked) for x, y in opaque)
-        detail = f"{cut} opaque pixels on the {', '.join(checked) or 'no'} edge"
+        detail = f"{cut} opaque pixels on the {', '.join(checked)} edge" if checked else "no edge checked"
         if joins:
             detail += f" ({', '.join(joins)} joined: skipped)"
         report(not cut, "margin", detail)
