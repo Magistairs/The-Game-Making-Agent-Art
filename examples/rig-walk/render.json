@@ -1,6 +1,7 @@
 {
   "commands": [
     ["processes/code-drawn/scripts/draw.py", "base.py", "palette.json", "base.png", "--palette-only"],
-    ["processes/rig/scripts/rig.py", "base.png", "rig.json", "poses.json", "palette.json", "walk.png"]
+    ["processes/rig/scripts/rig.py", "base.png", "rig.json", "poses.json", "palette.json", "walk.png"],
+    ["processes/setup/scripts/ground.py", "walk.json"]
   ]
 }

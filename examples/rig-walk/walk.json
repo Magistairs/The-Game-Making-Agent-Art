@@ -4,6 +4,7 @@
   "frameWidth": 32,
   "frameHeight": 38,
   "frameMs": 120,
+  "groundPerFrame": 3.33,
   "recipe": {
     "base": "base.png",
     "rig": "rig.json",
