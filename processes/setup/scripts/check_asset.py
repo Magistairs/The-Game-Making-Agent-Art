@@ -5,6 +5,9 @@ Usage: python check_asset.py <contract.json> <asset.png> --kind <name>
 Reads the contract, its palette and the asset; writes nothing. When <asset>.json holds "frames",
 the PNG is an animation sheet: its frames are checked, each check named with its row and frame.
 
+A sheet whose data file holds "groundPerFrame" that ground.py would measure differently on the
+image gets one "warn" line, which changes neither the checks nor the exit code.
+
 Exit codes:
   0  no check failed: one "ok" or "fail" line per check, or "skip" when the check needs a
      field the contract leaves undecided
@@ -47,6 +50,7 @@ MIN_OUTLINE_SHARE = 0.5
 WIDTH_TOLERANCE = 0.5
 # The checks of a frame of an animation sheet that apply to every frame, not the first of a row.
 SHEET_CHECKS = ("size", "alpha", "margin")
+GROUND_KEY = "groundPerFrame"  # written by ground.py in a walk sheet's data file
 
 
 class UsageError(Exception):
@@ -314,6 +318,26 @@ def read_sheet(path):
         raise UsageError(str(error)) from None
 
 
+def ground_warning(path, rows):
+    """A warning when the "groundPerFrame" of a sheet's data file matches no row of its image,
+    as ground.py measures it, else None. A sheet without the key, or with no measurable row
+    (feet together, front view), has nothing to compare. The stored value may match any
+    measurable row, so a front or back row with apart feet can hide a stale side-view value."""
+    stored = read_json(path.with_suffix(".json"), "the frame data").get(GROUND_KEY)
+    if stored is None:
+        return None
+    import ground  # here: it imports this module (and sets sys.dont_write_bytecode)
+    measured = [round(2 * distance / len(frames), 2) for _, frames in rows
+                if len(frames) > 1 and any(opaque_mask(frame).getbbox() for frame in frames)
+                and (distance := ground.measure(frames)) is not None]
+    if not measured or any(isinstance(stored, (int, float)) and abs(stored - value) < 0.005
+                           for value in measured):
+        return None
+    shown = ", ".join(f"{value:g}" for value in measured)
+    return (f"{GROUND_KEY} {stored} in {path.with_suffix('.json').name} is not what ground.py "
+            f"measures ({shown}): run ground.py again")
+
+
 def row_name(variant, index, count):
     """How a row of a sheet is called: its variant, else its number, "" for the only row."""
     if variant:
@@ -397,6 +421,7 @@ def main(argv=None):
         kind_of(contract, arguments.kind)  # refuses an unknown kind
         image = read_asset(arguments.asset)
         rows = read_sheet(arguments.asset)
+        warning = None if rows is None else ground_warning(arguments.asset, rows)
     except UsageError as error:
         print(error, file=sys.stderr)
         return 2
@@ -404,6 +429,8 @@ def main(argv=None):
                else check_sheet(contract, palette, arguments.kind, rows))
     for passed, name, detail in results:
         print(f"{'skip' if passed is None else 'ok' if passed else 'fail'} {name}: {detail}")
+    if warning:
+        print(f"warn {warning}")  # changes neither the exit code nor the checks
     return 1 if any(passed is False for passed, _, _ in results) else 0
 
 

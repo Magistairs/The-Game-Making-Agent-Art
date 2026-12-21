@@ -131,7 +131,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   where the contract asks for 3, passes a 3-pixel one, and checks no width when `outline.width`
   is 0; checks an animation sheet frame by frame, naming the
   row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
-  opaque; for each undecided field, skips only the checks that need it.
+  opaque; for each undecided field, skips only the checks that need it; warns, with the exit
+  code unchanged, when a walk sheet's stored `groundPerFrame` is stale, and stays quiet when it
+  matches (#459).
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
   the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with

@@ -111,6 +111,30 @@ class TestCheckAsset(unittest.TestCase):
         code, lines, errors = run([[good, good], [good, good]], frames=3)  # data not for this image
         self.assertEqual((code, lines, len(errors)), (2, [], 1), errors)
 
+    def test_a_walk_sheet_warns_when_its_ground_per_frame_is_stale(self):
+        frame = Image.new("RGBA", (16, 24))
+        pen = ImageDraw.Draw(frame)
+        pen.rectangle((4, 4, 11, 20), fill=LIGHT, outline=INK)
+        pen.rectangle((3, 22, 3, 23), fill=INK)  # two feet 9 px apart in frame 1
+        pen.rectangle((12, 22, 12, 23), fill=INK)
+        sheet = Image.new("RGBA", (32, 24))
+        sheet.paste(frame, (0, 0))
+        sheet.paste(frame, (16, 0))
+        arguments = self.arguments(sheet, "character")
+
+        def warnings(ground):
+            data = {"frames": 2, "frameWidth": 16, "frameHeight": 24, "groundPerFrame": ground}
+            (self.folder / "asset.json").write_text(json.dumps(data), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = checker.main(arguments)
+            return code, [line for line in output.getvalue().splitlines() if line.startswith("warn")]
+
+        self.assertEqual(warnings(9.0)[1], [])
+        code, lines = warnings(4.5)
+        self.assertEqual((code, len(lines)), (0, 1), lines)
+        self.assertIn("ground.py", lines[0])
+
     def test_usage_errors_exit_2(self):
         arguments = self.arguments(sprite(), "character")
         (self.folder / "text.png").write_text("not an image", encoding="utf-8")

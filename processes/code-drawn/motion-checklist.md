@@ -44,7 +44,8 @@ For a walk, also give these rules in your report, with the numbers, to whoever c
   pixels at game size. Never measure it by eye: run `ground.py` on the side view's data file
   (`python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/ground.py" <name>.json`, add
   `--row direction=<side>` for a sheet of variants; `python` on Windows). It prints the number and
-  writes it under `groundPerFrame` in the `.json`, which every direction uses. When it says it
+  writes it under `groundPerFrame` in the `.json`, which every direction uses. Run it again after
+  any redraw or retouch of a walk row (`check_asset.py` warns when the key is stale). When it says it
   cannot tell two feet apart in frame 1 (the contact), pick a side view, never a front or back one. Hand the key over: the
   game reads `groundPerFrame`, and your report only names it.
 - The walking speed comes from the stride: ground per frame x frames per second (about 10 to 12
