@@ -87,7 +87,8 @@ character must not resemble a famous one: change the clothes or colours of `Subj
 ### Native-size scale guides and sheet cuts
 
 For a native-size sprite or sheet, commit a JSON guide specification and draw it with
-`python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/scale_guide.py" guide.json guide.png`.
+`python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/scale_guide.py" <name>.guide.json <name>.guide.png`
+(both in the asset folder).
 The specification contains the canvas size, background, empty frame boxes (x, y, width, height),
 and optional reference image paths and positions (x, y), all at their native size. For example:
 
@@ -96,7 +97,7 @@ and optional reference image paths and positions (x, y), all at their native siz
 ```
 
 After the controlled generation, record the crop boxes in a JSON cut specification and run
-`python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/cut_sheet.py" sheet.jpg cut.json`.
+`python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/cut_sheet.py" <name>.<png or jpg> <name>.cut.json`.
 Use one crop per subject, including its background. The script removes the magenta background,
 limits visible colours, trims the transparent margins and places the result in its requested
 format without resampling. Create output directories first. For example:
@@ -153,10 +154,20 @@ Stop, with no retry and no fallback, when:
 
 - `agy` is not on PATH;
 - the run fails, for quota or any other reason;
-- the run ends and there is no new image file under `~/.gemini/antigravity-cli/brain/`.
+- the run ends and the script finds no new image file under `~/.gemini/antigravity-cli/brain/`.
 
-Report which one, with agy's error message but no account detail, and that tgma (or the
-user) should pick another process, such as code-drawn. Commit no sprite.
+Never search the brain folder for the reason: when no image was made, the script reads the
+error line agy recorded and prints it without account detail. Its exit code says:
+
+- 3: capacity error (such as HTTP 503). No image was made and no quota was used: report that
+  the run can be retried later.
+- 4: quota exhausted (`tool-quota`): report it as such, with the reset time if the error
+  gives one.
+- 5: any other agy error.
+- 1: no image and no error line, or several images (see above).
+
+Report which one, with that error line, and that tgma (or the user) should pick another
+process, such as code-drawn. Commit no sprite.
 
 ## 5. Convert, check and commit
 
@@ -172,7 +183,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 the kind's `heightUnits` (else to its size). Commit only once both exit 0. When one does not,
 commit nothing, and put the failing lines (exit 1) or the message (exit 2, usage error) in your
 report. A `skip` line names a field the contract leaves undecided: report it too. Do not fill in
-that field yourself, do not edit the image, and do not run agy again unless the user asks. Without a contract
+that field yourself, do not edit the image, and run agy again only as a [retouch](#retouches). Without a contract
 or a kind, say in your report that there was no conversion and no check.
 
 Commit the sprite, its `.agy` image if there is one and `<name>.prompt.md` together. If you
@@ -182,3 +193,14 @@ first, so that the file alone describes the sprite.
 The human or the playtester then compares it at display size with the style document, the
 palette and the other sprites, which no script does. Say what differs, do not edit the image. The
 only edit allowed is the one `steady.py` makes to a front or back walk ([Sprite sheet](sheet.md)).
+
+## Retouches
+
+Run agy again for the same asset only when the user asks, or when the project's
+`docs/design/art-pipeline.md`, as on the base branch, sets a number of retouches per asset: never
+more than that. Retouch only an image that failed a check or the review, never after a stop
+above, and never for a defect that a guide says no rewording fixes. For each retouch, copy the
+last image to `<name>.previous.<png or jpg>` as in [Redo](redo.md), name it first under
+`Reference images`, change in the prompt only what fixes the failed point, then run step 4 and
+the checks again. Commit the accepted image with its prompt and the references it names, and
+report each retouch and why. Each run uses quota.

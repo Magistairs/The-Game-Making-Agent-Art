@@ -132,7 +132,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
   and writes nothing when the background cannot be cut out or a field it needs is undecided.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
-  and fails on none or several.
+  and fails on none or several; ignores `.tempmediaStorage` copies; with no image, prints agy's
+  recorded error and exits 3 (capacity), 4 (quota) or 5 (other).
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
   files and anchors a frame with an empty top third; writes a `<name>-strip.json` that
   matches the strip, byte-identical on re-run; handles sheets of several rows (names, mirror,
