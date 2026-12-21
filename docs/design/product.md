@@ -561,7 +561,9 @@ object of colour names to hex strings; the user's own style, no preset) and styl
 pixel art or not, the size of a game unit, and per kind of asset its size, anchor, height
 in game units and whether it is a ground tile that repeats, all asked in open questions and
 checked by `contract.py` before going on; the main character's size is settled first, as the
-other sizes follow from it, #368). "Not decided yet" is a valid answer to any question (#382):
+other sizes follow from it, #368; a building is scaled by its door, about as tall as the
+character, a guide and not a check: a door up to about an eighth off is fine and never on its own
+a reason to redraw, #460). "Not decided yet" is a valid answer to any question (#382):
 the assistant may propose a value but writes it only once the user accepts it, otherwise the
 field is `null`. It asks first only what the first asset needs (the game and its references,
 the view, pixel art or not, the colours, and the size and anchor of the first asset's kind),

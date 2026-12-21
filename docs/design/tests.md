@@ -129,7 +129,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   lighter than the ground (#447); `--ground` replaces the contract's ground for contrast, and a
   name off the palette exits 2; the outline check prints its width and fails a 1-pixel outline
   where the contract asks for 3, passes a 3-pixel one, and checks no width when `outline.width`
-  is 0; checks an animation sheet frame by frame, naming the
+  is 0; a kind's `joins` skips margin on those edges only and the margin line names them, and a
+  kind's `ground` replaces the contract's for contrast, with `--ground` still winning (#465);
+  checks an animation sheet frame by frame, naming the
   row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
   opaque; for each undecided field, skips only the checks that need it; warns, with the exit
   code unchanged, when a walk sheet's stored `groundPerFrame` is stale, and stays quiet when it
@@ -176,6 +178,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   pixel, at a waist between two wider parts included, and a strip that `check_frames.py` passes, and
   refuses a colour that is not opaque; compares the head of an idle image at and over the limit;
   refuses an empty frame with nothing written.
+- `join_repaint.py` (`agy-sprite`, no agy call): `guide` places a piece drawn in the test at ×1 on
+  the tiled ground tile, paints its zone magenta and writes a prompt that asks for the ground
+  tile's own texture and no shadow, outline or grass band; `cut` writes the piece at its own size,
+  agy's colours inside the zone only, its alpha kept, and refuses an image of another size than
+  the guide.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; arms are drawn on request.
 - `tiles.py` (`agy-tiles`, no agy call): cuts a generated grid into tiles; a gradient
