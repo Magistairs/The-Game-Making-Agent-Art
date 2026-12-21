@@ -112,8 +112,25 @@ One folder per process, `processes/<id>/`, holding:
 - the declaration (`process.json`, read by tgma and by the craft skills); its fields are
   defined in [docs/declaration.md](../declaration.md) and
   `processes/declaration.schema.json` (`formatVersion` 1);
-- the skill (`SKILL.md`, the recipe an agent follows);
+- the skill (`SKILL.md`, the recipe an agent follows), which may link to guides of its own
+  folder for parts of the work (`agy-sprite` has `sheet.md`, `objects.md`, `pixel.md`,
+  `redo.md`, `recolour.md` and `breathe.md`; the skill sends the agent to the one that matches
+  the task before step 1). Each skill's description starts with `Use when` and stays under 300
+  characters, which a unit test checks;
 - its scripts (post-processing, checks), owned by the process.
+
+tgma finds the scripts it may run in an unattended run in every `SKILL.md`, not in linked
+guides: `runnable-scripts.json`, at the plugin root, lists the scripts that a guide under
+`processes/` calls and no `SKILL.md` names, and a unit test keeps that list exact
+([docs/declaration.md](../declaration.md#scripts-for-unattended-runs)). When the host controls
+image generation, step 4 of `agy-sprite` runs the host's image command once per image instead
+of `agy -p` and `fetch_image.py`, and stops on a failure, a quota limit or anything other than
+one unambiguous image; the output path and the checks stay the process's.
+
+One skill is not a process: `skills/art/` (`tgma-art:art`, an optional guide for planning or
+reviewing art direction, animation, visual effects and an asset pipeline, with one page per
+topic). It has no declaration and makes no asset. The README mentions it under "Direction and
+review".
 
 The plugin manifest (`.claude-plugin/plugin.json`, plugin `tgma-art`, shown
 as "The Game Making Agent: Art", in the marketplace `the-game-making-agent-art` of
@@ -304,6 +321,19 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   file (the agent does, from the numbers it gave) nor a mirrored direction (the game flips the
   strip). A kind anchored at its centre, such as an icon, is left to `code-drawn`, as the script
   stands every subject on the bottom edge.
+  Native-size guides and cuts (PR #437): `scripts/scale_guide.py <spec.json> <guide.png>` draws, from
+  a committed JSON specification, a canvas (magenta by default) with empty frame boxes and
+  accepted sprites pasted at their own size, as a reference that gives agy the size of each
+  subject. `scripts/cut_sheet.py <image> <cut.json>` then cuts each box of the committed cut
+  specification out of agy's image: it removes the magenta background with `sheet.py`'s cut-out,
+  makes alpha all or nothing, limits the opaque colours to `colours` (64 by default, an
+  approximate reduction that does not take the palette's colours), trims the margins and places
+  the subject on a canvas of the given size, anchored `bottom-centre` or `centre`, never resampled.
+  Both refuse a path outside the project and a box outside the image, and the cut refuses a
+  subject larger than its canvas, an empty box and two parts with one output (exit 2, nothing
+  written then). The skill commits both specifications with the guide, the prompt, agy's image and
+  the sprites, checks each sprite with `check_asset.py`, and forbids writing a per-ticket script
+  for these steps.
   `scripts/steady.py` (#399) steadies a walk seen from the front or the back, from the strip of
   `sheet.py` or `pixel_grid.py` and its data: the head (the first rows, a number the agent gives) of
   one chosen frame replaces that of every frame. It moves by whole pixels with the upper body, found
@@ -629,6 +659,11 @@ See [tests.md](tests.md).
 - Choosing for the project: the choice belongs to tgma or the user; this plugin only
   declares.
 - Teaching art direction: that is tgma's `art` skill.
+  **Open choice for the human:** commit 313eb17 added a `tgma-art:art` skill to this plugin
+  (`skills/art/`, with an `art-direction.md` page), which this non-goal excludes, and no entry of
+  [decisions.md](decisions.md) records that choice. Either drop this non-goal and keep the skill as
+  optional guidance, or keep the non-goal and remove the skill (or its art-direction page).
+  Placeholder: the skill stays and so does this line, until the human decides.
 - Turning any image into pixel art: downscaling, blur and approximate conversion are left to
   dedicated tools (see [market.md](market.md)). Only an image drawn on a readable pixel grid is
   read, one pixel per drawn block.
