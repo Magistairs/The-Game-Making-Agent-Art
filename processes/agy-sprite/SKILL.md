@@ -82,6 +82,32 @@ other style keeps it.
 With `none`, agy draws a generic illustration that does not match the game: say so first. A
 character must not resemble a famous one: change the clothes or colours of `Subject` that do.
 
+### Native-size scale guides and sheet cuts
+
+For a native-size sprite or sheet, commit a JSON guide specification and draw it with
+`python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/scale_guide.py" guide.json guide.png`.
+The specification contains the canvas size, background, empty frame boxes (x, y, width, height),
+and optional reference image paths and positions (x, y), all at their native size. For example:
+
+```json
+{"size": [800, 480], "background": "#ff00ff", "frames": [{"box": [20, 20, 400, 400]}], "references": [{"image": "assets/sailor.png", "position": [500, 300]}]}
+```
+
+After the controlled generation, record the crop boxes in a JSON cut specification and run
+`python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/cut_sheet.py" sheet.jpg cut.json`.
+Use one crop per subject, including its background. The script removes the magenta background,
+limits visible colours, trims the transparent margins and places the result in its requested
+format without resampling. Create output directories first. For example:
+
+```json
+{"colours": 64, "parts": [{"box": [20, 20, 400, 400], "size": [512, 512], "anchor": "bottom-centre", "output": "assets/building.png"}]}
+```
+
+The anchor may be `centre` or `bottom-centre`. Paths are relative to the project root.
+Commit the specifications with the guide, prompt, source image and cut sprites. Check each
+sprite with `check_asset.py` as in step 5. Never write a per-ticket Python script for these steps.
+Python 3.11+ and Pillow are required.
+
 ## 4. Run agy headless
 
 If the host requires a controlled image command, run it once with the prompt file.
