@@ -129,7 +129,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   lighter than the ground (#447); `--ground` replaces the contract's ground for contrast, and a
   name off the palette exits 2; the outline check prints its width and fails a 1-pixel outline
   where the contract asks for 3, passes a 3-pixel one, and checks no width when `outline.width`
-  is 0; checks an animation sheet frame by frame, naming the
+  is 0; a kind's `joins` skips margin on those edges only and the margin line names them, and a
+  kind's `ground` replaces the contract's for contrast, with `--ground` still winning (#465);
+  checks an animation sheet frame by frame, naming the
   row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
   opaque; for each undecided field, skips only the checks that need it; warns, with the exit
   code unchanged, when a walk sheet's stored `groundPerFrame` is stale, and stays quiet when it
