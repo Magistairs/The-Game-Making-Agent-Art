@@ -30,7 +30,8 @@ palette, and that the game can load. The plugin does the work around the drawing
   [Antigravity](https://antigravity.google) (called through `agy`, its command-line tool), remove
   the background, cut the frames of an animation and align them on their feet; cutting out a single
   sprite, and scaling to the game's size, need the style contract. An image that fails a check is
-  neither committed nor retouched, and a new try uses quota again.
+  never committed nor edited; a new try, which a project may allow a few times per asset, uses
+  quota again.
 - **Animation.** Walk cycles and other movements, in the directions the game needs, are generated,
   drawn by code or, for a character seen from one side, posed from separate parts (a rig). Scripts
   check the frames, then Claude reviews the motion against a checklist, which generated walks do

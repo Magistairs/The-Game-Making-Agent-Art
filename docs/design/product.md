@@ -252,7 +252,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   its report (#312), reading the silhouette at 1x from the game-size preview. An item that does
   not hold, such as a two-pose walk, counts as a failed check: the user accepts or rejects the
   sheet, and with no user nothing is committed; no frame is edited, except by `steady.py` (below), and
-  agy is not run again unless the user asks. When the still sprite's head is not as wide as the walk's at game size, the
+  agy is run again only when the user asks or within the retouches per asset that the project's
+  `art-pipeline.md` allows, each from the previous image. When the still sprite's head is not as wide as the walk's at game size, the
   skill proposes a passing frame of the strip as the idle image (#370). `check_frames.py` is not run
   on these sheets, as an anti-aliased image cannot pass it; it is run on pixel art strips (below).
   Next to the strip, `sheet.py` writes
