@@ -243,6 +243,16 @@ class TestCheckAsset(unittest.TestCase):
     def test_outline(self):
         self.assertIn("100.0%", self.assert_verdict(sprite(), "outline", "ok"))
         self.assertIn("0.0%", self.assert_verdict(sprite(outline=LIGHT), "outline", "fail"))
+        self.assertIn("1 pixel wide", self.assert_verdict(sprite(), "outline", "ok"))
+        # The width: a 1-pixel border where the contract asks for 3 fails, a 3-pixel one passes.
+        self.contract["outline"] = {"colour": "ink", "width": 3}
+        detail = self.assert_verdict(sprite(), "outline", "fail")
+        self.assertIn("1 pixel wide, the contract asks for 3", detail)
+        thick = Image.new("RGBA", (24, 24))
+        ImageDraw.Draw(thick).rectangle((6, 3, 17, 23), fill=LIGHT, outline=INK, width=3)
+        self.assertIn("3 pixels wide", self.assert_verdict(thick, "outline", "ok"))
+        self.contract["outline"] = {"colour": "ink", "width": 0}
+        self.assertNotIn("wide", self.assert_verdict(sprite(), "outline", "ok"))
         self.contract["outline"] = {"colour": None, "width": 0}
         self.assertNotIn("outline", self.check(sprite(outline=LIGHT))[1])
 

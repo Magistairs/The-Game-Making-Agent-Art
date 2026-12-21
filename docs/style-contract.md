@@ -68,6 +68,15 @@ least 20)`. A subject made of a dark and a light part, or a red one on a green g
 brightness, passes; a flat subject a little lighter than the ground, in the same hue, fails. The
 measure uses only the asset and the ground colour: the same files give the same number.
 
+**Outline.** The check passes when at least `MIN_OUTLINE_SHARE` (50 %) of the edge pixels have the
+outline colour and, when `outline.width` is above 0, the measured width is within
+`WIDTH_TOLERANCE` (0.5 pixel) of it. The width is measured from every edge pixel of the outline
+colour that has exactly one side not opaque (a corner pixel has two and is left out): the run of
+outline-colour pixels going away from that side, and the width is the median run. The line prints
+it next to the share, such as `fail outline: 100.0% of the edge pixels (at least 50%), 1 pixel
+wide, the contract asks for 3`. With `outline.width` 0 or `outline.colour` `null`, no width is
+checked. Only the outline around the silhouette counts, not inner lines.
+
 A check that needs an [undecided field](#undecided-fields) is one line such as `skip size:
 kinds.house.size is undecided` (one for a whole animation sheet) and never fails. While
 `groundTile` is undecided, `opaque`, `margin`, `contrast` and `outline` are skipped, since it
@@ -145,8 +154,8 @@ list) and its `kind` (a kind name of the contract), and no other field:
 
 It prints one table row per asset it can measure: file, kind, size of the opaque box, pixels
 per game unit (height of that box divided by `heightUnits`, blank when the kind has none),
-outline share (blank when `outline.colour` is `null`) and palette share, both measured as by
-`check_asset.py`. Then come the failures:
+outline share and outline width in pixels (both blank when `outline.colour` is `null`) and palette
+share, all measured as by `check_asset.py`. Then come the failures:
 
 - `fail scale`: the pixels per game unit differ from `unit` by more than 10 %;
 - `fail palette`: the palette share is more than 10 points under the median of the kit;
