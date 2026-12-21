@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # the imports below would otherwise write __pycache__
@@ -34,8 +35,9 @@ BOTTOM_GAP = 1
 # Largest distance between the middle of the opaque box and that of the image, as a share of
 # the width (horizontally) or of the height (vertically).
 OFF_CENTRE = 0.10
-# Lowest WCAG contrast ratio between the mean colour of the subject and the ground.
-MIN_CONTRAST = 1.5
+# Lowest contrast with the ground: the mean colour difference (CIE76 delta E, in CIELAB) between
+# the edge pixels of the subject, those that touch what is around it, and the ground colour.
+MIN_CONTRAST = 20
 # Largest RGB (Euclidean) distance at which a pixel still has a given colour.
 COLOUR_DISTANCE = 32
 # Lowest share of the silhouette edge pixels that have the outline colour.
@@ -62,16 +64,44 @@ def rgb(value):
     return tuple(bytes.fromhex(value[1:7]))
 
 
+def linear(colour):
+    """The linear RGB of an sRGB colour, each channel from 0 to 1."""
+    return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+            for c in (channel / 255 for channel in colour)]
+
+
 def luminance(colour):
     """Relative luminance of an sRGB colour, as WCAG 2 defines it."""
-    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-              for c in (channel / 255 for channel in colour)]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    r, g, b = linear(colour)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
 def contrast_ratio(first, second):
     darker, lighter = sorted((luminance(first), luminance(second)))
     return (lighter + 0.05) / (darker + 0.05)
+
+
+def lab(colour):
+    """The CIELAB (L, a, b) of an sRGB colour, under the D65 white."""
+    r, g, b = linear(colour)
+    xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
+           0.2126 * r + 0.7152 * g + 0.0722 * b,
+           (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+    x, y, z = (t ** (1 / 3) if t > 216 / 24389 else (24389 / 27 * t + 16) / 116 for t in xyz)
+    return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+
+
+def edge_contrast(edge, ground):
+    """The mean CIE76 colour difference between the edge colours of a subject and the ground:
+    lightness and hue both count."""
+    ground = lab(ground)
+    return sum(math.dist(lab(colour), ground) * count
+               for colour, count in Counter(edge).items()) / len(edge)
+
+
+def contrast_detail(difference, ground):
+    """The detail of a contrast line, for a ground such as "the ground"."""
+    return f"{difference:.1f} delta E between its edge and {ground} (at least {MIN_CONTRAST})"
 
 
 def share_near(colours, targets):
@@ -109,10 +139,15 @@ def palette_share(opaque, palette):
     return share_near(opaque.values(), {rgb(value) for value in palette.values()}) if opaque else 0
 
 
+def edge_colours(opaque):
+    """The colours of the silhouette edge pixels: those with a side that is not opaque."""
+    return [value for (x, y), value in opaque.items()
+            if any(side not in opaque for side in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))]
+
+
 def outline_share(opaque, colour):
     """The share of the silhouette edge pixels that have this "#rrggbb" colour."""
-    edge = [value for (x, y), value in opaque.items()
-            if any(side not in opaque for side in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))]
+    edge = edge_colours(opaque)
     return share_near(edge, [rgb(colour)]) if edge else 0
 
 
@@ -192,10 +227,8 @@ def check(contract, palette, kind_name, image):
     elif contract["ground"] is None:
         skip("contrast", "ground")
     else:
-        mean = [sum(channel) / len(opaque) for channel in zip(*opaque.values())]
-        ratio = contrast_ratio(mean, rgb(palette[contract["ground"]]))
-        report(ratio >= MIN_CONTRAST, "contrast",
-               f"{ratio:.2f}:1 with the ground (at least {MIN_CONTRAST}:1)")
+        difference = edge_contrast(edge_colours(opaque), rgb(palette[contract["ground"]]))
+        report(difference >= MIN_CONTRAST, "contrast", contrast_detail(difference, "the ground"))
 
     share = palette_share(opaque, palette)
     report(True, "palette share", f"{share:.1%} of the opaque pixels (report only)")
