@@ -246,6 +246,26 @@ class TestCheckAsset(unittest.TestCase):
         self.assert_verdict(holed, "opaque", "fail", "tile")
         self.assert_verdict(Image.new("RGBA", (16, 15), GRASS), "size", "fail", "tile")
 
+    def test_joins_skip_margin_on_those_edges_only_and_say_so(self):
+        character = self.contract["kinds"]["character"]
+        wall = sprite((16, 24), (0, 4, 15, 23))  # reaches the left and right edges
+        self.assert_verdict(wall, "margin", "fail")
+        character["joins"] = ["left", "right"]
+        self.assertIn("left, right joined: skipped", self.assert_verdict(wall, "margin", "ok"))
+        touching_top = sprite((16, 24), (0, 0, 15, 23))
+        self.assertIn("top edge", self.assert_verdict(touching_top, "margin", "fail"))
+
+    def test_kind_ground_replaces_the_contract_ground_for_contrast(self):
+        character = self.contract["kinds"]["character"]
+        on_grass = sprite(fill=GRASS, outline=GRASS)
+        self.assert_verdict(on_grass, "contrast", "fail")  # the contract's ground is the grass
+        character["ground"] = "ink"  # a colour of the fixture palette, far from the grass
+        self.assertIn("its ground ink", self.assert_verdict(on_grass, "contrast", "ok"))
+        arguments = self.arguments(on_grass, "character") + ["--ground", "grass"]
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(checker.main(arguments), 1)
+        self.assertIn("fail contrast", output.getvalue())  # --ground wins over the kind's
+
     def test_undecided_fields_skip_only_the_checks_that_need_them(self):
         character = self.contract["kinds"]["character"]
         cases = [  # (where, field, checks it skips, its name)
