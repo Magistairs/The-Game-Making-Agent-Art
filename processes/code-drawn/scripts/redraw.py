@@ -14,11 +14,15 @@ A script that defines draw() without that line is listed as skipped and is never
 After the drawings, each transition set (a <name>-transitions.json with a "recipe", made by
 transitions.py) is built again from its two ground tiles, as they are after this run, and
 reports like a drawing. It writes no preview map. A set without a recipe is listed as skipped.
-Then each rigged strip (a <name>.json with "frames" and a "recipe", made by rig.py) is built
+Then each breathing loop (a <name>.json with "frames" and a recipe with a "still", made by
+breathe.py) is built again from its still, as it is after this run, with the recipe's rows and
+depth, and reports like a drawing. A still made by agy-sprite is read as it is: recolour it first.
+It applies breathe.py's limits and no frame check; a failure leaves the files. Each rigged strip
+(a <name>.json with "frames" and a "recipe", made by rig.py) is built
 again from its base drawing, rig, poses and palette, the base drawing as it is after this run,
 and reports like a drawing; its other keys are kept. A frame check that fails makes it failed
 and leaves its files. It writes no preview. A strip made without a recipe is not listed:
-make it again with rig.py.
+make it again with rig.py; a loop made without a recipe, with breathe.py.
 """
 import argparse
 import ast
@@ -37,6 +41,9 @@ import draw
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "transition-tiles" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "agy-tiles" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rig" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "setup" / "scripts"))
+import breathe
+import check_asset
 import rig
 import transitions
 from tiles import plain_name, square_tile
@@ -179,10 +186,34 @@ def rebuild(path, data, check, drawn):
     return "changed" if changed else "unchanged"
 
 
+def rebuild_loop(path, data, check, drawn):
+    """Builds a breathing loop again from its recipe: changed or unchanged. The still is the one
+    drawn in this run, else its file. The limits are breathe.py's, with no frame check of its own."""
+    recipe = data["recipe"]
+    if not (isinstance(recipe.get("still"), str) and recipe["still"]
+            and all(type(recipe.get(key)) is int for key in ("head", "chest", "depth"))):
+        raise ValueError("unusable recipe, make the loop again with breathe.py")
+    name = data["image"]
+    if not (isinstance(name, str) and plain_name(name) and name.endswith(".png")):
+        raise ValueError("unusable image name {!r}".format(name))
+    still_path = path.parent / recipe["still"]
+    still = drawn.get(still_path.resolve())
+    if still is None:
+        still = check_asset.read_asset(still_path).convert("RGBA")
+    rows = [(None, breathe.frames_of(still, recipe["head"], recipe["chest"], recipe["depth"]))]
+    strip = path.parent / name
+    text = draw.frame_data(strip, rows, breathe.FRAME_MS, {}, recipe)
+    changed = update(draw.paste_sheet(rows), strip, check)
+    changed |= update_text(text, path, check)
+    return "changed" if changed else "unchanged"
+
+
 def rebuild_strip(path, data, check, drawn):
     """Builds a rigged strip again from its recipe: changed or unchanged. Only the plugin's own
     rig code runs, on the paths of the recipe. Nothing is written when a step fails."""
     recipe = data["recipe"]
+    if isinstance(recipe, dict) and "still" in recipe:
+        return rebuild_loop(path, data, check, drawn)
     if not (isinstance(recipe, dict) and all(isinstance(recipe.get(key), str) and recipe[key]
                                              for key in rig.RECIPE_KEYS)):
         raise ValueError("unusable recipe, make the strip again with rig.py")

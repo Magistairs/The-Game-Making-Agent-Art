@@ -55,7 +55,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   its redrawn tiles (with `--check`, sees it go stale and writes nothing), fails one with a
   missing tile and skips one without a recipe; rebuilds a rigged strip after a palette change
   (with `--check`, sees it go stale and writes nothing; keeps the keys `asset_data.py` added) and
-  fails one with a missing input, leaving its files; the committed `examples/` PNGs
+  fails one with a missing input, leaving its files; rebuilds a breathing loop from its redrawn
+  still (with `--check`, sees it go stale and writes nothing; equals a direct `breathe.py` run;
+  `unchanged` on the second run; keeps `asset_data.py`'s keys), and from a still with no drawing
+  script whose PNG was recoloured; fails a loop with a missing still, an unusable recipe or rows
+  that no longer fit, leaving its files and the batch going; the committed `examples/` PNGs
   and frame data match their scripts (`examples/rig-walk/` included, by its `draw:` line and its
   strip's recipe), except `examples/kit/`, left out because `tests/test_kit.py` draws it.
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
@@ -91,8 +95,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `breathe.py` (`setup`): on a character drawn in the test, the head then the chest sink by the
   depth and come back in the same order; everything below the chest and the frame size are those
   of the still; no new colour or alpha, and `check_frames.py` passes; the same files on re-run; bad
-  rows or depth, an output over the still and an opaque image give one line, exit 2 and nothing
-  written.
+  rows or depth, an output over the still, an opaque image and a still and a strip on different
+  drives (simulated) give one line, exit 2 and nothing written; the data holds the still's relative
+  path and the head, chest and depth values.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
   `render.json`, a folder it does not know included, with the GIF frames of the committed previews;

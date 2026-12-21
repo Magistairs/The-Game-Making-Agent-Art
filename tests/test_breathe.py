@@ -1,7 +1,9 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image, ImageDraw
 
@@ -60,7 +62,9 @@ class TestBreathe(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads((self.folder / "idle.json").read_text(encoding="utf-8")), {
             "image": "idle.png", "frames": 4, "frameWidth": SIZE[0], "frameHeight": SIZE[1],
-            "frameMs": 320})
+            "frameMs": 320,
+            "recipe": {"still": "still.png", "head": HEAD, "chest": CHEST,
+                       "depth": int(options[1]) if options else 1}})
         with Image.open(self.folder / "idle.png") as strip:
             self.assertEqual(strip.size, (4 * SIZE[0], SIZE[1]))
             return [strip.crop((i * SIZE[0], 0, (i + 1) * SIZE[0], SIZE[1])) for i in range(4)]
@@ -121,6 +125,19 @@ class TestBreathe(unittest.TestCase):
         with self.subTest(case="no transparent background"):
             self.still.convert("RGB").save(self.folder / "still.png")
             self.assert_refused(self.breathe(*good))
+
+    def test_still_and_strip_on_different_drives_are_refused(self):
+        # Only Windows raises ValueError from relpath, so it is simulated.
+        sys.path.insert(0, str(SCRIPTS))
+        self.addCleanup(sys.path.remove, str(SCRIPTS))
+        import breathe
+        argv = ["breathe.py", str(self.folder / "still.png"), str(self.folder / "idle.png"),
+                "--head", str(HEAD), "--chest", str(CHEST)]
+        with mock.patch("os.path.relpath", side_effect=ValueError), mock.patch("sys.argv", argv):
+            with self.assertRaises(breathe.UsageError) as error:
+                breathe.main()
+        self.assertEqual(len(str(error.exception).splitlines()), 1)
+        self.assertEqual([path.name for path in self.folder.iterdir()], ["still.png"])
 
     def assert_refused(self, result):
         self.assertEqual((result.returncode, result.stdout), (2, ""), result.stderr)

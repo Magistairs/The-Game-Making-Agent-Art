@@ -10,6 +10,7 @@ from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 REDRAW = ROOT / "processes" / "code-drawn" / "scripts" / "redraw.py"
+BREATHE = ROOT / "processes" / "setup" / "scripts" / "breathe.py"
 TRANSITIONS = ROOT / "processes" / "transition-tiles" / "scripts" / "transitions.py"
 SCRIPT = '''"""A dot.
 
@@ -20,6 +21,18 @@ from PIL import Image
 
 def draw(palette):
     return Image.new("RGBA", (2, 2), palette["ink"])
+'''
+HERO = '''"""A still character.
+
+draw: palette=art/palette.json output=art/hero.png
+"""
+from PIL import Image, ImageDraw
+
+
+def draw(palette):
+    image = Image.new("RGBA", (6, 10), (0, 0, 0, 0))
+    ImageDraw.Draw(image).rectangle((1, 1, 4, 8), fill=palette["ink"])
+    return image
 '''
 UNMARKED = '''from pathlib import Path
 
@@ -279,6 +292,69 @@ class TestRedraw(unittest.TestCase):
         self.assertIn("poses.json", result.stdout)
         self.assertIn("1 unchanged, 1 failed", result.stdout)
         self.assertEqual({name: (walk / name).read_bytes() for name in files}, files)
+
+    def test_breathing_loop_is_rebuilt_from_its_new_still(self):
+        (self.art / "hero.py").write_text(HERO, encoding="utf-8")
+        other = tempfile.TemporaryDirectory()  # a direct run outside the project, so that the batch ignores it
+        self.addCleanup(other.cleanup)
+        hero, idle = self.art / "hero.png", self.art / "hero-idle.png"
+        direct = Path(other.name) / "direct.png"
+        rows = ("--head", 3, "--chest", 6)
+        self.assertEqual(redraw(self.project, real=True).returncode, 0)
+        self.assertEqual(run_script(BREATHE, hero, idle, *rows).returncode, 0)
+        data = json.loads(idle.with_suffix(".json").read_text(encoding="utf-8"))
+        data["footprint"] = {"columns": 1}  # asset_data.py's keys
+        idle.with_suffix(".json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+        before = {path.name: path.read_bytes() for path in (hero, idle, idle.with_suffix(".json"))}
+        self.assert_run(redraw(self.project, "--check"), 0, "unchanged art/dot.png", "unchanged art/hero.png",
+                        "unchanged art/hero-idle.json", "0 changed, 3 unchanged, 0 failed, 0 skipped")
+        self.set_colour("#00ff00")
+        stale = ("changed art/dot.png", "changed art/hero.png", "changed art/hero-idle.json",
+                 "3 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assert_run(redraw(self.project, "--check"), 1, *stale)
+        self.assertEqual(before["hero-idle.png"], idle.read_bytes())
+        self.assert_run(redraw(self.project), 0, *stale)
+        self.assertEqual(run_script(BREATHE, hero, direct, *rows).returncode, 0)
+        self.assertEqual(idle.read_bytes(), direct.read_bytes())
+        self.assertNotEqual(idle.read_bytes(), before["hero-idle.png"])
+        self.assertEqual(json.loads(idle.with_suffix(".json").read_text(encoding="utf-8"))["footprint"],
+                         {"columns": 1})
+        self.assert_run(redraw(self.project, "--check"), 0, "unchanged art/dot.png", "unchanged art/hero.png",
+                        "unchanged art/hero-idle.json", "0 changed, 3 unchanged, 0 failed, 0 skipped")
+        # A still with no drawing script, replaced by a recoloured PNG, is read from its file.
+        (self.art / "hero.py").unlink()
+        with Image.open(hero) as image:
+            image = image.convert("RGBA")
+        pixels = image.load()
+        for y in range(image.height):
+            for x in range(image.width):
+                if pixels[x, y][3]:
+                    pixels[x, y] = (0, 0, 255, 255)
+        image.save(hero)
+        self.assert_run(redraw(self.project), 0, "unchanged art/dot.png", "changed art/hero-idle.json",
+                        "1 changed, 1 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(run_script(BREATHE, hero, direct, *rows).returncode, 0)
+        self.assertEqual(idle.read_bytes(), direct.read_bytes())
+        # A missing still, an unusable recipe and rows that no longer fit fail the loop alone.
+        recipe = json.loads(idle.with_suffix(".json").read_text(encoding="utf-8"))["recipe"]
+        kept = hero.read_bytes()
+        hero.unlink()
+        for case, changes in (("missing still", None), ("unusable recipe", {"head": "3"}),
+                              ("rows that do not fit", {"chest": 30})):
+            with self.subTest(case=case):
+                if changes is not None:
+                    hero.write_bytes(kept)
+                    data["recipe"] = {**recipe, **changes}
+                    idle.with_suffix(".json").write_text(json.dumps(data), encoding="utf-8")
+                files = {path.name: path.read_bytes() for path in (idle, idle.with_suffix(".json"))}
+                result = redraw(self.project)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                failed = [line for line in result.stdout.splitlines() if line.startswith("failed")]
+                self.assertEqual(len(failed), 1, result.stdout)
+                self.assertTrue(failed[0].startswith("failed art/hero-idle.json: "), failed[0])
+                self.assertIn("1 failed", result.stdout)
+                self.assertEqual({path.name: path.read_bytes() for path in (idle, idle.with_suffix(".json"))},
+                                 files)
 
     def test_examples_match_their_scripts(self):
         examples = self.project / "examples"
