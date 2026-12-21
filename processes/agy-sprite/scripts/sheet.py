@@ -37,6 +37,7 @@ HEIGHT_LIMIT = 0.08  # (tallest - shortest) / tallest
 COLOUR_LIMIT = 25  # RGB distance between the mean colour of a third and that of frame 1
 FEET = 0.1  # height of the band measured for the foot spread, as a part of the frame
 FRAME_MS = 150
+GROUND = "groundPerFrame"  # written by setup/scripts/ground.py in the strip's data file
 MARGIN = 1  # check_asset.py refuses a bottom-centre subject that touches the other edges
 
 
@@ -258,15 +259,26 @@ def remove_earlier(folder, name):
                 path.unlink()
 
 
-def write(canvases, folder, name, height, ground, game=None):
-    """game: the frames at the kind's size, which the strip and the previews use when given."""
+def earlier_ground(folder, name):
+    """{"groundPerFrame": n} of the data file an earlier run wrote for this strip, else {}."""
+    try:
+        old = json.loads((folder / "{}-strip.json".format(name)).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {GROUND: old[GROUND]} if isinstance(old, dict) and GROUND in old else {}
+
+
+def write(canvases, folder, name, height, ground, game=None, kept=None):
+    """game: the frames at the kind's size, which the strip and the previews use when given.
+    kept: keys of the earlier data file to write again."""
     folder.mkdir(parents=True, exist_ok=True)
     for i, canvas in enumerate(canvases, 1):
         canvas.save(folder / "{}-frame{}.png".format(name, i))
     canvases = game or canvases
     strip(canvases).save(folder / "{}-strip.png".format(name))
     data = {"image": "{}-strip.png".format(name), "frames": len(canvases),
-            "frameWidth": canvases[0].width, "frameHeight": canvases[0].height, "frameMs": FRAME_MS}
+            "frameWidth": canvases[0].width, "frameHeight": canvases[0].height, "frameMs": FRAME_MS,
+            **(kept or {})}
     # "\n" on every system, so that the same sheet gives the same bytes.
     (folder / "{}-strip.json".format(name)).write_text(
         json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -290,7 +302,9 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), 
     with Image.open(sheet, formats=["PNG", "JPEG"]) as image:
         keyed = cut_out(image)
     folder, name = Path(folder), Path(sheet).stem
+    kept = {}  # strip name -> keys to keep, read before the earlier files are removed
     for prefix in [name] + ["{}-{}".format(name, row) for row in [*rows, *(new for new, _ in mirrors)]]:
+        kept[prefix] = earlier_ground(folder, prefix)
         remove_earlier(folder, prefix)
     pieces = split_rows(keyed) if rows else [keyed]
     if rows and len(pieces) != len(rows):
@@ -319,8 +333,8 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), 
     game = [scaled(canvas, *target) for canvas in canvases] if target else None
     for i, row in enumerate(written):
         part = slice(i * count, (i + 1) * count)
-        write(canvases[part], folder, "{}-{}".format(name, row) if row else name, height, ground,
-              game and game[part])
+        strip_name = "{}-{}".format(name, row) if row else name
+        write(canvases[part], folder, strip_name, height, ground, game and game[part], kept[strip_name])
     results = check_rows(drawn, walk) if rows else check(drawn[None], walk)
     for title, passed, detail in results:
         print("{} {}: {}".format("ok  " if passed else "FAIL", title, detail))
