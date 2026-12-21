@@ -42,7 +42,7 @@ palette, and that the game can load. The plugin does the work around the drawing
   colours, and a scene shows the assets together at their real size. Whether they look good stays
   a human decision ([verify your assets](#verify-your-assets)).
 - **Data for the game.** A small file next to an asset tells the game where its feet are and which
-  tiles it blocks, so these numbers are not hard-coded.
+  tiles it blocks, and for a walk how far it moves per frame, so these numbers are not hard-coded.
 - **Assets that can be made again.** The drawing scripts and prompts are committed with the images,
   so every scripted asset can be redrawn at once after a palette change. A script gives the same
   pixels with the same Pillow version; an Antigravity prompt gives the same style, not the same

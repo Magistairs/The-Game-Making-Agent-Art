@@ -188,7 +188,7 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   redrawing until each holds or reporting why one does not; an animation is not done before that
   (#265). For a walk, the report also gives the rules to play it without sliding feet, with their
   numbers (#368): the frame follows the distance covered, never a clock, and the speed comes from
-  the stride. No character gets a disc shadow unless the style document asks for one.
+  the stride. The ground per frame is measured by `ground.py` (below), never by eye. No character gets a disc shadow unless the style document asks for one.
   A script that defines `VARIANTS` (axis names to
   lists of values) is drawn once per combination into one sheet, one row each, with `rows`
   (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows.
@@ -245,9 +245,13 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   and runs `agy -p` headless, asking for one image and no shell command; agy writes it in
   its own folder (a transparent PNG or an opaque JPEG), and `scripts/fetch_image.py`
   (standard library only) copies the one image written since the run started to the asset
-  folder with its real extension; it fails when there is none; with several it lists them,
+  folder with its real extension, never one of agy's copies of the reference images (its
+  `.tempmediaStorage` folder); it fails when there is none; with several it lists them,
   and the agent keeps the one that matches the prompt or stops (`--newest` only when the user
-  states no other run was active). Unattended, subscription quota, optional (see
+  states no other run was active). With no image, it prints the error line agy recorded (any
+  account address hidden) and exits 3 for a capacity error (no quota used, retry later), 4 for an
+  exhausted quota and 5 for any other error, 1 when no such line was recorded (#444); the skill
+  reads the reason from it, never by searching agy's folder. Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
   no fallback when agy is missing, fails or writes no image. For a still sprite of a project
   with a style contract (#250), agy's image is kept as `<name>.agy.png` or `.jpg`, and
@@ -270,7 +274,10 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   not hold, such as a two-pose walk, counts as a failed check: the user accepts or rejects the
   sheet, and with no user nothing is committed; no frame is edited, except by `steady.py` (below), and
   agy is run again only when the user asks or within the retouches per asset that the project's
-  `art-pipeline.md` allows, each from the previous image. When the still sprite's head is not as wide as the walk's at game size, the
+  `docs/design/art-pipeline.md` allows (#453), each from the previous image named first among the
+  references, with only the failed point changed in the prompt; this holds for a still sprite too.
+  A retouch follows a failed check or review only, never a stop, and never a scale the style gives
+  as a guide: a door up to an eighth taller or shorter than the character is right (#462). When the still sprite's head is not as wide as the walk's at game size, the
   skill proposes a passing frame of the strip as the idle image (#370). `check_frames.py` is not run
   on these sheets, as an anti-aliased image cannot pass it; it is run on pixel art strips (below).
   Next to the strip, `sheet.py` writes
@@ -286,7 +293,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   sheet (`--rows right`): the user or the style document names the directions, the user is told the
   number of images and asked whether `left` may mirror `right` (never without an answer), the first
   accepted sheet is a reference for the next ones, and each direction passes every check and is
-  compared with the others at game size before agy runs again. The script opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
+  compared with the others at game size before agy runs again. Once the motion review of a walk
+  holds, the skill runs `ground.py` (below) on the side view's strip data and commits the changed
+  data file with the sheet; `sheet.py` keeps the `groundPerFrame` key of an earlier run. The script opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
   `pose.py` also draws arms (`--arms`); the skill's own rule uses a guide only for a 4-frame
@@ -322,10 +331,10 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   file (the agent does, from the numbers it gave) nor a mirrored direction (the game flips the
   strip). A kind anchored at its centre, such as an icon, is left to `code-drawn`, as the script
   stands every subject on the bottom edge.
-  Native-size guides and cuts (PR #437): `scripts/scale_guide.py <spec.json> <guide.png>` draws, from
-  a committed JSON specification, a canvas (magenta by default) with empty frame boxes and
+  Native-size guides and cuts (PR #437): `scripts/scale_guide.py <name>.guide.json <name>.guide.png`
+  draws, from a committed JSON specification in the asset folder, a canvas (magenta by default) with empty frame boxes and
   accepted sprites pasted at their own size, as a reference that gives agy the size of each
-  subject. `scripts/cut_sheet.py <image> <cut.json>` then cuts each box of the committed cut
+  subject. `scripts/cut_sheet.py <image> <name>.cut.json` then cuts each box of the committed cut
   specification out of agy's image: it removes the magenta background with `sheet.py`'s cut-out,
   makes alpha all or nothing, limits the opaque colours to `colours` (64 by default, an
   approximate reduction that does not take the palette's colours), trims the margins and places
@@ -404,16 +413,24 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
   with its field name. `processes/setup/scripts/check_asset.py` (#149) checks one PNG against
   the contract (size, alpha for pixel art, anchor, margin, contrast, outline, and a palette
-  share that is only reported) and exits 1 when a check fails, 2 on a usage error. For a
+  share that is only reported) and exits 1 when a check fails, 2 on a usage error. Contrast is the
+  mean CIE76 colour difference (delta E, hue included) between the asset's edge pixels and the
+  ground colour, at least 20 (#456): a figure in dark and light parts, or a red one on a green of
+  the same brightness, passes, a flat one a little lighter than the ground fails. The ground is the
+  contract's `ground`, or the palette colour given with `--ground` for an asset that stands on
+  another ground in the game (#446; a name off the palette is a usage error). The outline check
+  also measures the outline's width (the median run of outline pixels inward from the edge) and
+  fails it when it is more than half a pixel from a non-zero `outline.width` (#467). For a
   `groundTile` kind it checks the size and full opacity, and prints that contrast, outline and
   margin do not apply. A PNG whose `<asset>.json` holds `frames` is an animation sheet (#290):
   size, alpha and margin are checked on every frame, the other checks on the first frame of
   each row, so that a later pose may lean.
   `processes/setup/scripts/kit_check.py` (#150) measures a list of assets the same way (a sheet
   row by row, on the first frame of each), runs the checks of `check_asset.py` on each asset and
-  reports those off the contract's scale or far under the median palette share of the kit. It
-  also warns (`warn contrast`, no effect on the exit code) when an object is hard to see on a
-  ground tile of the list (#373). `processes/setup/scripts/asset_data.py` (#156)
+  reports those off the contract's scale or far under the median palette share of the kit; its
+  table also gives each asset's outline share and width. It
+  also warns (`warn contrast`, no effect on the exit code) when an object's edge is hard to see on
+  the mean colour of a ground tile of the list, with the same measure (#373). `processes/setup/scripts/asset_data.py` (#156)
   writes `<asset>.json` next to a PNG, the file a game loads instead of hard-coding numbers:
   size, anchor (from the kind's anchor in the contract), opaque box and, with `--footprint`,
   the tiles the object blocks in the contract's unit. For a strip it keeps the frame data and
@@ -466,6 +483,18 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   its motion as any other animation. `redraw.py` rebuilds the loop from the still as it draws it
   (or as its file is, for an agy still once recoloured), with `breathe.py`'s limits and no frame
   check; a loop without a recipe is not listed, and a changed shape needs a new motion review.
+- Ground per frame of a walk (#457): `processes/setup/scripts/ground.py <data.json> [--row
+  AXIS=VALUE]` measures one side-view row of a walk strip or sheet (`--row` picks the row of a sheet
+  of variants): in frame 1, a contact frame, the feet are the runs of opaque columns in the bottom
+  tenth of the tallest frame's height, and the ground per frame is 2 x the distance between the
+  middles of the outer two feet / the number of frames, rounded to 2 decimals. It prints it and
+  writes it as `groundPerFrame` in the data file, right after `frameMs`, the other keys kept and the
+  same bytes on re-run; the game reads the key instead of a number measured by eye. When it cannot
+  tell two feet apart (a front or back view, feet together) it writes nothing and exits 1; a usage
+  error exits 2. `draw.py`, `redraw.py`, `rig.py` and `sheet.py` keep the key as it is when they
+  write the strip again; it is not measured again after a redraw (#459 plans that). The walk guides
+  of `code-drawn` (the motion checklist), `agy-sprite` and `skills/art/` send the agent to it. The
+  walks of `examples/kit/`, `examples/courier/` and `examples/rig-walk/` hold the key.
 - Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
   `<name>-N` from a base colour and the project's own numbers (steps, lightness range, hue
   shift; no default), refuses shades whose WCAG relative luminance does not rise, and with

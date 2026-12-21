@@ -64,7 +64,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   that no longer fit, leaving its files and the batch going; the committed `examples/` PNGs
   and frame data match their scripts (`examples/rig-walk/` included, by its `draw:` line and its
   strip's recipe), except `examples/kit/`, left out because `tests/test_kit.py` draws it.
-- `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
+- `kit_check.py` (`setup`): passes a coherent kit, with each asset's outline share and width in
+  its table; fails a building at half scale, an asset
   without the contract's outline and one off the palette; also runs the checks of
   `check_asset.py`: names the one asset with too little contrast and counts it once, names the
   frame of a sheet that touches the top edge; gives one error line for a missing
@@ -100,6 +101,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   rows or depth, an output over the still, an opaque image and a still and a strip on different
   drives (simulated) give one line, exit 2 and nothing written; the data holds the still's relative
   path and the head, chest and depth values.
+- `ground.py` (`setup`): on the walks of `examples/kit/` (sailor), `examples/courier/` and
+  `examples/rig-walk/`, writes back exactly the committed data file, `groundPerFrame` included, the
+  same on a second run; on a strip whose feet are together, exits 1 and leaves the file as it is.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
   `render.json`, a folder it does not know included, with the GIF frames of the committed previews;
@@ -122,7 +126,10 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
   the test, and exits 2 on a usage error; passes the contrast of a figure in dark and light
   halves and of a red one on a green of the same brightness, and fails a flat figure a little
-  lighter than the ground (#447); checks an animation sheet frame by frame, naming the
+  lighter than the ground (#447); `--ground` replaces the contract's ground for contrast, and a
+  name off the palette exits 2; the outline check prints its width and fails a 1-pixel outline
+  where the contract asks for 3, passes a 3-pixel one, and checks no width when `outline.width`
+  is 0; checks an animation sheet frame by frame, naming the
   row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
   opaque; for each undecided field, skips only the checks that need it.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
@@ -142,7 +149,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   one frame size, checks across rows, wrong row count) and a one-row sheet with its mirror; with a contract and a kind, writes
   the strip at the kind's size with one ratio, feet on one baseline, in a form that
   `check_asset.py` passes, and exits 2 on a bad contract or kind, or an undecided field it needs,
-  without touching any file.
+  without touching any file. Its background cut-out survives a filter size of 1, which crashes
+  Pillow's `MaxFilter`.
   `sheet.py`, `tiles.py` and
   `contact_sheet.py` refuse an image of another format saved under a `.png` name.
 - `objects.py` (`agy-sprite`, no agy call): cuts a sheet drawn in the test, on magenta and on a
