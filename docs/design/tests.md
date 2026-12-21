@@ -220,7 +220,13 @@ An image a doc shows (the README examples) is committed with its script and pale
 an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
 finished it and are still in that game's repository; #397, #398 and #399 brought the same steps
 into the plugin, but these images were not made again with them; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
-that does not exist, and on a `plugin install` line that does not match the manifests.
+that does not exist (or a link to a heading a Markdown file does not have), and on a `plugin
+install` line that does not match the manifests. It also fails when a skill description of
+`processes/` or `skills/` does not start with `Use when` or is over 300 characters, and when
+`runnable-scripts.json` is not exactly the scripts that guides under `processes/` call and no
+`SKILL.md` names. `tests/test_native_size.py` checks that `scale_guide.py` pastes references
+unscaled and that `cut_sheet.py` keeps the native size, limits the colours and refuses a subject
+larger than its canvas.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
 code-drawn example comes with its `render.json`, so the run that adds it commits its images.

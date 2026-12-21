@@ -124,6 +124,13 @@ in explaining which steps use the plugin and which require game-specific work.
 
 This is guidance for choosing examples. The current milestone stays unchanged.
 
+## 2026-12-21 Optional art guide skill
+- **Decision:** the plugin keeps an optional art guide skill (`tgma-art:art`, `skills/art/`) for planning and reviewing art direction, animation, effects and asset pipelines. It makes no asset and has no declaration.
+- **Human's answer:** keep the skill as optional guidance (review of PR #440).
+- **Why:** commit 313eb17 added it; guidance on direction and review helps choose and check the processes without adding a process.
+- **Replaces:** the non-goal "Teaching art direction: that is tgma's `art` skill" in product.md.
+- **Refused:** removing the skill or its art-direction page.
+
 ## 2026-12-21 A project may allow agy retouches
 - **Decision:** `agy-sprite` runs agy again for the same asset when the user asks, or within a number of retouches per asset that the project's `docs/design/art-pipeline.md` sets; each retouch takes the previous image as its first reference and changes only what fixes the failed point. Without that setting, one run per asset, as before.
 - **Why:** in Sunquest the user chose unattended drawing tickets with a first draw and up to 2 retouches decided by the agent, as the first images were already very good; the skill's "only when the user asks" contradicted that project choice.
