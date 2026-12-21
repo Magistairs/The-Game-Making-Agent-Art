@@ -100,6 +100,17 @@ class TestAgySheet(unittest.TestCase):
         with Image.open(self.out / "glow-frame1.png") as frame:
             self.assertEqual(frame.getpixel((3, 3)), (255, 0, 255, 90))
 
+    def test_filter_size_of_one_does_not_crash_the_cut_out(self):
+        # Pillow's MaxFilter(1) kills the process with SIGFPE.
+        module = load_script()
+        image = Image.new("RGB", (20, 20), MAGENTA)
+        ImageDraw.Draw(image).rectangle((5, 5, 14, 14), fill=(20, 20, 20))
+        for name in ("SPILL", "EDGE"):
+            with mock.patch.object(module, name, 1):
+                result = module.cut_out(image)
+            self.assertEqual(result.getpixel((10, 10)), (20, 20, 20, 255))
+            self.assertEqual(result.getpixel((0, 0))[3], 0)
+
     def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
         # The content picks the parser, not the name.
         Image.new("RGB", (40, 40)).save(self.folder / "walk.png", "TIFF")

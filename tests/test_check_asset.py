@@ -189,6 +189,17 @@ class TestCheckAsset(unittest.TestCase):
         detail = self.assert_verdict(sprite(fill=GRASS, outline=GRASS), "contrast", "fail")
         self.assertIn("1.00:1", detail)
 
+    def test_ground_option_replaces_the_contract_ground(self):
+        # A grass-coloured sprite (outline failing too) fails contrast on the contract's grass, passes it on ink; an unknown name is a usage error.
+        arguments = self.arguments(sprite(fill=GRASS, outline=GRASS), "character")
+        for extra, code, contrast in (([], 1, "fail contrast"), (["--ground", "ink"], 1, "ok contrast"),
+                                      (["--ground", "pink"], 2, "")):
+            with self.subTest(extra=extra):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                    self.assertEqual(checker.main(arguments + extra), code, output.getvalue())
+                self.assertIn(contrast, output.getvalue())
+
     def test_palette_share_is_reported_and_never_fails(self):
         image = sprite(fill=GRASS)
         self.assertEqual(self.assert_verdict(image, "palette share", "ok").split()[0], "100.0%")
