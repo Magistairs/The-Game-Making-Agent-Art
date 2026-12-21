@@ -46,8 +46,12 @@ path.
 ## Check an asset
 
 ```
-python3 processes/setup/scripts/check_asset.py <contract.json> <asset.png> --kind <name>
+python3 processes/setup/scripts/check_asset.py <contract.json> <asset.png> --kind <name> [--ground <colour>]
 ```
+
+`--ground` names the palette colour of the ground the asset stands on in the game (a village prop on
+the grass, a deck object on the wood). The contrast check then uses it in place of the contract's
+`ground`. A name that is not in the palette is a usage error (exit 2).
 
 It prints one `ok` or `fail` line per check that applies (size, alpha, anchor, margin,
 contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error: unknown
