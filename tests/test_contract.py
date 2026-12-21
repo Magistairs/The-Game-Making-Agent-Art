@@ -125,6 +125,19 @@ class TestContract(unittest.TestCase):
         self.valid["kinds"]["character"]["groundTile"] = True  # 16x24
         self.assert_problems(self.run_text(json.dumps(self.valid)), "kinds.character.size")
 
+    def test_joins_and_kind_ground_fields(self):
+        character = self.valid["kinds"]["character"]
+        character.update(joins=["left", "right", "top"], ground="grass")
+        result = self.run_text(json.dumps(self.valid))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for value in (["bottom"], ["left", "left"], "left"):
+            character["joins"] = value
+            self.assert_problems(self.run_text(json.dumps(self.valid)), "kinds.character.joins")
+        character["joins"] = []
+        character["ground"] = "sand"
+        self.assert_problems(self.run_text(json.dumps(self.valid), real=True),
+                             "kinds.character.ground")
+
     def test_several_problems_give_one_line_each(self):
         self.valid["view"] = "isometric"
         self.valid["ground"] = "sand"

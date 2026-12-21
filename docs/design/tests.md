@@ -180,7 +180,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   or not square.
 - `contract.py`: accepts the fixture contract with one line per kind, lists the undecided
   (`null`) fields after them (a `null` outline colour is not one), and reports a missing
-  field (every one but `heightUnits` and `groundTile`), a wrong value, a ground tile that is
+  field (every one but `heightUnits`, `groundTile`, `joins` and a kind's `ground`), a wrong value, a ground tile that is
   not `unit` x `unit`, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field
   (or the path), exit 1.
