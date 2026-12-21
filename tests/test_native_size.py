@@ -36,7 +36,9 @@ class NativeSize(unittest.TestCase):
         part = {"box": [0, 0, 10, 10], "size": [8, 8]}
         result = cut(image, part, 1)
         self.assertEqual(result.getbbox(), (2, 4, 5, 8))
-        self.assertEqual(len({p[:3] for p in result.getdata() if p[3]}), 1)
+        pixels = result.load()
+        colours = {pixels[x, y][:3] for x in range(result.width) for y in range(result.height) if pixels[x, y][3]}
+        self.assertEqual(len(colours), 1)
         with self.assertRaises(ValueError):
             cut(image, {**part, "size": [2, 3]}, 1)
 
