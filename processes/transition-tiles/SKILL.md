@@ -24,10 +24,12 @@ Another `--seed` draws another border.
 
 The JSON file also holds a `recipe` (the two tile paths relative to it, the seed, the pixel-art
 option): after a palette change, the [code-drawn](../code-drawn/SKILL.md) batch command
-(`redraw.py`) builds the set again from its new tiles, with no preview map. Build a set made
-before this once more with this command to give it a recipe; until then the batch lists it as
-`skipped`. Keep the tiles and the output folder on one drive (Windows): the recipe needs a
-relative path.
+(`redraw.py`) builds the set again from its new tiles; it skips a set without a recipe until this
+command builds it again. Keep the tiles and the output folder on one drive (Windows): the recipe
+needs a relative path.
+
+With `--pixel-art`, every pixel comes from the two tiles, at their size: check those two with
+`check_asset.py`, never the 16 transitions one by one, and leave the sheet out of the kit list.
 
 Look at the preview map next to the project's style document. Commit the sheet and the JSON
 file with the two tiles and the command, not the preview.

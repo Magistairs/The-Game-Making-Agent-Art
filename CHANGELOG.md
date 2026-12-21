@@ -10,6 +10,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Shorter descriptions help select a process. `agy-sprite` now has separate guides for sheets, pixel art, redos and offline edits. TGMA can still run the [scripts in those guides](docs/declaration.md#scripts-for-unattended-runs) and manage image generation.
 - `agy-sprite` follows a number of retouches per asset set in the project's `docs/design/art-pipeline.md`: after a failed check or review it runs agy again from the previous image, up to that number. Without it, agy still runs again only when the user asks. The native-size guide and cut specifications are named `<name>.guide.json` and `<name>.cut.json`
 - `agy-sprite` spends no retouch on a scale the style gives as a guide: a door up to an eighth taller or shorter than the character is right
+- `transition-tiles` says what to check for a pixel-art set: its two tiles with `check_asset.py`, not its 16 transitions, and the sheet stays out of the kit list
 
 ### Style contract
 - A kind can declare `joins` (a list of `left`, `right`, `top`): the pieces of a cliff or wall join their neighbours there, so `check_asset.py` skips `margin` on those edges only and its line names them. A kind can also name its own `ground`, used by `contrast` in place of the contract's (`--ground` still wins)
