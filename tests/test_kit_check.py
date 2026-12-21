@@ -91,9 +91,9 @@ class TestKitCheck(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual([line.split() for line in result.stdout.splitlines()[1:]], [
-            ["hero.png", "character", "12x24", "16.0", "100.0%", "100.0%"],
-            ["house.png", "building", "44x64", "16.0", "100.0%", "100.0%"],
-            ["coin.png", "icon", "12x12", "100.0%", "100.0%"],  # no height, no pixels per unit
+            ["hero.png", "character", "12x24", "16.0", "100.0%", "1", "100.0%"],
+            ["house.png", "building", "44x64", "16.0", "100.0%", "1", "100.0%"],
+            ["coin.png", "icon", "12x12", "100.0%", "1", "100.0%"],  # no height, no pixels per unit
             "3 assets: 3 ok, 0 failed".split(),
         ])
 

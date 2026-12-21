@@ -34,7 +34,7 @@ SCALE_TOLERANCE = 0.10
 # Most percentage points a palette share may be under the median of the kit.
 PALETTE_GAP_POINTS = 10
 
-HEADER = ("file", "kind", "opaque box", "px per unit", "outline", "palette")
+HEADER = ("file", "kind", "opaque box", "px per unit", "outline", "width", "palette")
 
 
 def read_kit(path):
@@ -84,6 +84,8 @@ def measure(contract, palette, folder, file, kind):
             "scale": None if height_units is None else (bottom - top) / height_units,
             "outline": (None if outline is None
                         else check_asset.outline_share(opaque, palette[outline])),
+            "width": (None if outline is None
+                      else check_asset.outline_width(opaque, palette[outline])),
             "palette": check_asset.palette_share(opaque, palette),
             "mean": [sum(channel) / len(opaque) for channel in zip(*opaque.values())],
             "edge": check_asset.edge_colours(opaque),
@@ -136,10 +138,11 @@ def warnings(contract, assets):
 
 def row(asset):
     width, height = asset["box"]
-    scale, outline = asset["scale"], asset["outline"]
+    scale, outline, outline_width = asset["scale"], asset["outline"], asset["width"]
     return (asset["file"], style.shown(asset["kind"]), f"{width}x{height}",
             "" if scale is None else f"{scale:.1f}",
-            "" if outline is None else f"{outline:.1%}", f"{asset['palette']:.1%}")
+            "" if outline is None else f"{outline:.1%}",
+            "" if outline_width is None else f"{outline_width:g}", f"{asset['palette']:.1%}")
 
 
 def main(argv=None):
