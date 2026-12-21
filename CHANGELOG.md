@@ -9,6 +9,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Art skills
 - Shorter descriptions help select a process. `agy-sprite` now has separate guides for sheets, pixel art, redos and offline edits. TGMA can still run the [scripts in those guides](docs/declaration.md#scripts-for-unattended-runs) and manage image generation.
 - `agy-sprite` follows a number of retouches per asset set in the project's `docs/design/art-pipeline.md`: after a failed check or review it runs agy again from the previous image, up to that number. Without it, agy still runs again only when the user asks. The native-size guide and cut specifications are named `<name>.guide.json` and `<name>.cut.json`
+- `agy-sprite` spends no retouch on a scale the style gives as a guide: a door up to an eighth taller or shorter than the character is right
+
+### Style contract
+- A kind can declare `joins` (a list of `left`, `right`, `top`): the pieces of a cliff or wall join their neighbours there, so `check_asset.py` skips `margin` on those edges only and its line names them. A kind can also name its own `ground`, used by `contrast` in place of the contract's (`--ground` still wins)
 
 ### Animation
 - `ground.py` measures the ground a walk covers per frame on a side-view row (2 x the distance between the feet in a contact frame / the number of frames) and writes it as `groundPerFrame` in the sheet's `.json`; `draw.py`, `redraw.py`, `rig.py` and `sheet.py` keep the key. It says so, and writes nothing, when it cannot tell two feet apart. The walk guides tell the agent to run it instead of measuring by eye, and to run it again after any redraw or retouch of a walk row. `check_asset.py` prints a `warn groundPerFrame` line when the stored value matches no row `ground.py` can measure on the current image; it changes neither the checks nor the exit code.
