@@ -40,6 +40,14 @@ FRAME_MS = 150
 MARGIN = 1  # check_asset.py refuses a bottom-centre subject that touches the other edges
 
 
+def grow(mask, size):
+    """The mask grown by a filter of this size. Size 1 or less changes nothing, an even size
+    counts as the next odd one. Pillow's MaxFilter(1) kills the process with SIGFPE."""
+    if size <= 1:
+        return mask.copy()
+    return mask.filter(ImageFilter.MaxFilter(size | 1))
+
+
 def cut_out(image):
     """The sheet as RGBA: its own alpha if it has transparency, else keyed from magenta."""
     image = image.convert("RGBA")
@@ -48,8 +56,8 @@ def cut_out(image):
     red, green, blue, _ = image.split()
     magenta = ImageChops.subtract(ImageChops.darker(red, blue), green)
     background = magenta.point(lambda m: 255 if m >= KEYED else 0)
-    edge = background.filter(ImageFilter.MaxFilter(EDGE))
-    spill = background.filter(ImageFilter.MaxFilter(SPILL))
+    edge = grow(background, EDGE)
+    spill = grow(background, SPILL)
     pixels, keys, edges, spills = image.load(), magenta.load(), edge.load(), spill.load()
     for y in range(image.height):
         for x in range(image.width):
