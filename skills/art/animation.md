@@ -29,7 +29,7 @@ the game state.
   frame rate. A walk or run follows the distance covered instead, or the feet slide: ground
   per frame = ground covered by one full cycle / its number of frames. Read it from the
   `groundPerFrame` key of the sheet's `.json`, which the art agent writes with `ground.py`, never
-  measure it by eye. Set the moving speed from that and a natural cadence (about 10 to 12 frames per second), start on a frame with a foot
+  measure it by eye, and run `ground.py` again after any redraw or retouch of a walk row. Set the moving speed from that and a natural cadence (about 10 to 12 frames per second), start on a frame with a foot
   planted, and go back to idle when the character does not move, blocked by a wall included.
 - Idle and walk frames of one direction share one head width, not only one height, and one
   outline, or the character shrinks and flickers when it starts to walk. Generated sheets differ:
