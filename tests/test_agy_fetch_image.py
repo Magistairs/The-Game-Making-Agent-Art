@@ -95,6 +95,36 @@ class TestAgyFetchImage(unittest.TestCase):
         self.assertEqual(result.stdout.strip(), str(expected))
         self.assertEqual(expected.read_bytes(), b"fresh")
 
+    def test_reference_copies_are_not_results(self):
+        self.make_file("conv-1/.tempmediaStorage/ref.png", SINCE_EPOCH + 5, b"reference")
+        result = self.run_script("--brain", str(self.brain), "--since", SINCE_ISO, str(self.out))
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("ref.png", result.stdout + result.stderr)
+
+    def test_no_image_prints_agy_error_and_exits_by_class(self):
+        cases = {
+            3: "transport error (Unavailable, HTTP 503): No capacity available for model x",
+            4: "ResourceExhausted: quota exhausted (HTTP 429)",
+            5: "invalid prompt",
+        }
+        for code, reason in cases.items():
+            with self.subTest(code=code):
+                brain = self.root / f"brain{code}"
+                path = brain / "conv-1" / ".system_generated" / "steps" / "1.json"
+                path.parent.mkdir(parents=True)
+                path.write_text(
+                    f'{{"status":"ERROR","error":"{reason} for me@example.com"}}', encoding="utf-8"
+                )
+                os.utime(path, (SINCE_EPOCH + 5, SINCE_EPOCH + 5))
+                reference = brain / ".tempmediaStorage" / "ref.png"
+                reference.parent.mkdir()
+                reference.write_bytes(b"reference")
+                os.utime(reference, (SINCE_EPOCH + 5, SINCE_EPOCH + 5))
+                result = self.run_script("--brain", str(brain), "--since", SINCE_ISO, str(self.out))
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                self.assertIn(reason, result.stderr)
+                self.assertNotIn("example.com", result.stderr)
+
     def test_skill_uses_fetch_image_before_and_after_agy(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("scripts/fetch_image.py", skill)

@@ -3,15 +3,30 @@
 Usage:
   python fetch_image.py --print-now
   python fetch_image.py --since <ISO time or epoch seconds> <destination without extension> [--newest] [--brain <folder>]
+
+Exit codes: 0 image copied; 1 none or several images; 3 capacity error (503, retry later);
+4 quota exhausted; 5 other agy error. Codes 3 to 5 print agy's error line.
 """
 import argparse
 from datetime import datetime, timezone
 import math
 from pathlib import Path
+import re
 import shutil
 import sys
 
 EXTENSIONS = {".png", ".jpg", ".jpeg"}
+REFERENCE_FOLDER = ".tempmediaStorage"  # agy's copies of the reference images, not results
+ERROR_PATTERN = re.compile(r'"status"\s*:\s*"ERROR"\s*,\s*"error"\s*:\s*"((?:[^"\\]|\\.)*)"')
+EMAIL_PATTERN = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+QUOTA_PATTERN = re.compile(r"resource_?exhausted|quota|\b429\b")
+CAPACITY_PATTERN = re.compile(r"\b503\b|unavailable|no capacity")
+EXIT_CAPACITY, EXIT_QUOTA, EXIT_OTHER = 3, 4, 5
+ADVICE = {
+    EXIT_CAPACITY: "Capacity error: no image was made and no quota was used. Retry later.",
+    EXIT_QUOTA: "Quota exhausted: stop and report tool-quota.",
+    EXIT_OTHER: "Other agy error: stop and report it.",
+}
 
 
 def default_brain():
@@ -47,6 +62,8 @@ def find_images(brain, since):
     for path in brain.rglob("*"):
         if path.suffix.lower() not in EXTENSIONS or not path.is_file():
             continue
+        if REFERENCE_FOLDER in path.relative_to(brain).parts:
+            continue
         try:
             mtime = path.stat().st_mtime
         except FileNotFoundError:
@@ -57,11 +74,47 @@ def find_images(brain, since):
     return matches
 
 
+def find_errors(brain, since):
+    """Error reasons agy recorded in files written since `since`, one line each, without account detail."""
+    if not brain.exists():
+        return []
+    errors = []
+    for path in sorted(brain.rglob("*")):
+        try:
+            if not path.is_file() or path.stat().st_mtime < since:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for match in ERROR_PATTERN.finditer(text):
+            line = EMAIL_PATTERN.sub("<account>", " ".join(match.group(1).split()))
+            if line not in errors:
+                errors.append(line)
+    return errors
+
+
+def classify(errors):
+    """Exit code for the error lines: quota beats capacity beats other."""
+    text = " ".join(errors).lower()
+    if QUOTA_PATTERN.search(text):
+        return EXIT_QUOTA
+    if CAPACITY_PATTERN.search(text):
+        return EXIT_CAPACITY
+    return EXIT_OTHER
+
+
 def main(since, destination, brain, newest):
     matches = find_images(brain, since)
     if not matches:
         print(f"agy wrote no image since {format_time(since)}", file=sys.stderr)
-        return 1
+        errors = find_errors(brain, since)
+        if not errors:
+            return 1
+        for line in errors:
+            print(f"agy error: {line}", file=sys.stderr)
+        code = classify(errors)
+        print(ADVICE[code], file=sys.stderr)
+        return code
     if len(matches) > 1 and not newest:
         print(
             f"Multiple images found since {format_time(since)}; pass --newest only when no other run was active:",
