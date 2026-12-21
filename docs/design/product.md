@@ -378,7 +378,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   `groundTile` kind it checks the size and full opacity, and prints that contrast, outline and
   margin do not apply. A PNG whose `<asset>.json` holds `frames` is an animation sheet (#290):
   size, alpha and margin are checked on every frame, the other checks on the first frame of
-  each row, so that a later pose may lean.
+  each row, so that a later pose may lean. It also prints one `warn groundPerFrame` line (#459)
+  when the sheet's stored `groundPerFrame` matches no row `ground.py` can measure on the
+  current image; the warning changes neither the checks nor the exit code.
   `processes/setup/scripts/kit_check.py` (#150) measures a list of assets the same way (a sheet
   row by row, on the first frame of each), runs the checks of `check_asset.py` on each asset and
   reports those off the contract's scale or far under the median palette share of the kit. It

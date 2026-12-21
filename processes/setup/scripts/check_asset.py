@@ -311,11 +311,12 @@ def read_sheet(path):
 def ground_warning(path, rows):
     """A warning when the "groundPerFrame" of a sheet's data file matches no row of its image,
     as ground.py measures it, else None. A sheet without the key, or with no measurable row
-    (feet together, front view), has nothing to compare."""
+    (feet together, front view), has nothing to compare. The stored value may match any
+    measurable row, so a front or back row with apart feet can hide a stale side-view value."""
     stored = read_json(path.with_suffix(".json"), "the frame data").get(GROUND_KEY)
     if stored is None:
         return None
-    import ground  # here: it imports this module
+    import ground  # here: it imports this module (and sets sys.dont_write_bytecode)
     measured = [round(2 * distance / len(frames), 2) for _, frames in rows
                 if len(frames) > 1 and any(opaque_mask(frame).getbbox() for frame in frames)
                 and (distance := ground.measure(frames)) is not None]

@@ -55,7 +55,10 @@ the grass, a deck object on the wood). The contrast check then uses it in place 
 
 It prints one `ok` or `fail` line per check that applies (size, alpha, anchor, margin,
 contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error: unknown
-kind, invalid contract or unreadable file. Palette share is a report and never fails. It
+kind, invalid contract or unreadable file. Palette share is a report and never fails. On a
+walk sheet whose `.json` holds `groundPerFrame`, it also prints one `warn groundPerFrame` line
+when the stored value matches no row that `ground.py` can measure on the current image: run
+`ground.py` again. The warning changes neither the checks nor the exit code. It
 writes nothing. The thresholds are the constants at the top of the script.
 
 **Contrast.** What makes a subject readable on its ground is where the two meet: its edge, the
