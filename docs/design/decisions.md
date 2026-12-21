@@ -123,3 +123,10 @@ scene can show what is reusable. Follow the [Sunquest example](../../examples/su
 in explaining which steps use the plugin and which require game-specific work.
 
 This is guidance for choosing examples. The current milestone stays unchanged.
+
+## 2026-12-21 Optional art guide skill
+- **Decision:** the plugin keeps an optional art guide skill (`tgma-art:art`, `skills/art/`) for planning and reviewing art direction, animation, effects and asset pipelines. It makes no asset and has no declaration.
+- **Human's answer:** keep the skill as optional guidance (review of PR #440).
+- **Why:** commit 313eb17 added it; guidance on direction and review helps choose and check the processes without adding a process.
+- **Replaces:** the non-goal "Teaching art direction: that is tgma's `art` skill" in product.md.
+- **Refused:** removing the skill or its art-direction page.

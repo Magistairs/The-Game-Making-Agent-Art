@@ -662,12 +662,6 @@ See [tests.md](tests.md).
 
 - Choosing for the project: the choice belongs to tgma or the user; this plugin only
   declares.
-- Teaching art direction: that is tgma's `art` skill.
-  **Open choice for the human:** commit 313eb17 added a `tgma-art:art` skill to this plugin
-  (`skills/art/`, with an `art-direction.md` page), which this non-goal excludes, and no entry of
-  [decisions.md](decisions.md) records that choice. Either drop this non-goal and keep the skill as
-  optional guidance, or keep the non-goal and remove the skill (or its art-direction page).
-  Placeholder: the skill stays and so does this line, until the human decides.
 - Turning any image into pixel art: downscaling, blur and approximate conversion are left to
   dedicated tools (see [market.md](market.md)). Only an image drawn on a readable pixel grid is
   read, one pixel per drawn block.
