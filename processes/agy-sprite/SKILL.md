@@ -153,10 +153,20 @@ Stop, with no retry and no fallback, when:
 
 - `agy` is not on PATH;
 - the run fails, for quota or any other reason;
-- the run ends and there is no new image file under `~/.gemini/antigravity-cli/brain/`.
+- the run ends and the script finds no new image file under `~/.gemini/antigravity-cli/brain/`.
 
-Report which one, with agy's error message but no account detail, and that tgma (or the
-user) should pick another process, such as code-drawn. Commit no sprite.
+Never search the brain folder for the reason: when no image was made, the script reads the
+error line agy recorded and prints it without account detail. Its exit code says:
+
+- 3: capacity error (such as HTTP 503). No image was made and no quota was used: report that
+  the run can be retried later.
+- 4: quota exhausted (`tool-quota`): report it as such, with the reset time if the error
+  gives one.
+- 5: any other agy error.
+- 1: no image and no error line, or several images (see above).
+
+Report which one, with that error line, and that tgma (or the user) should pick another
+process, such as code-drawn. Commit no sprite.
 
 ## 5. Convert, check and commit
 
