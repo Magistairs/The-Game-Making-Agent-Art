@@ -10,6 +10,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Shorter descriptions help select a process. `agy-sprite` now has separate guides for sheets, pixel art, redos and offline edits. TGMA can still run the [scripts in those guides](docs/declaration.md#scripts-for-unattended-runs) and manage image generation.
 
 ### Animation
+- `ground.py` measures the ground a walk covers per frame on a side-view row (2 x the distance between the feet in a contact frame / the number of frames) and writes it as `groundPerFrame` in the sheet's `.json`; `draw.py`, `redraw.py`, `rig.py` and `sheet.py` keep the key. It says so, and writes nothing, when it cannot tell two feet apart. The walk guides tell the agent to run it instead of measuring by eye.
 - `breathe.py` writes a `recipe` in the strip's `.json` (the still's path relative to it, and the head, chest and depth values), and `redraw.py` rebuilds each breathing loop from its still after a palette change or an `agy` recolour, with no extra step. A loop made before has no recipe: run `breathe.py` on it once more. A still and a strip on different Windows drives are refused
 
 ### Style contract and setup

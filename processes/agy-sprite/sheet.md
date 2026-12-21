@@ -150,6 +150,21 @@ When every item holds, commit the sheet, its prompt, the pose guide if there is 
 `<asset folder>/<name>/` folder. If `steady.py` ran, commit its command with the project too (for
 instance in its README): its `--head` and `--frame` values are written nowhere else.
 
+### Measure the ground of a walk
+
+For a walk, once the motion review holds, run `ground.py` on the side view's data file, never
+measure it by eye (`python` on Windows; add `--row` only for a sheet of variants):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/ground.py" <asset folder>/<name>-strip.json
+```
+
+It prints the ground per frame and writes it as `groundPerFrame` in that `.json`; `sheet.py`
+keeps the key when it runs again, so measure again after a new sheet. With several directions,
+use the `right` or `left` strip, then report the number: the game reads it from the key. On exit 1
+(it cannot tell two feet apart: front or back view, feet together) write no number, report the line.
+Commit the changed `.json` with the sheet.
+
 ### A walk in several directions
 
 A character seen from above or at three-quarter often walks down, up, left and right. Make one

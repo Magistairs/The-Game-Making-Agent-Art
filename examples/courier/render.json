@@ -1,6 +1,7 @@
 {
   "commands": [
     ["processes/code-drawn/scripts/draw.py", "courier-walk.py", "palette.json", "courier-walk.png",
-     "--palette-only", "--preview", "courier-walk.gif", "--scale", "4", "--ground", "#8fc15c"]
+     "--palette-only", "--preview", "courier-walk.gif", "--scale", "4", "--ground", "#8fc15c"],
+    ["processes/setup/scripts/ground.py", "courier-walk.json", "--row", "direction=right"]
   ]
 }
