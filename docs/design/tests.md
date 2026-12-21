@@ -178,6 +178,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   pixel, at a waist between two wider parts included, and a strip that `check_frames.py` passes, and
   refuses a colour that is not opaque; compares the head of an idle image at and over the limit;
   refuses an empty frame with nothing written.
+- `join_repaint.py` (`agy-sprite`, no agy call): `guide` places a piece drawn in the test at ×1 on
+  the tiled ground tile, paints its zone magenta and writes a prompt that asks for the ground
+  tile's own texture and no shadow, outline or grass band; `cut` writes the piece at its own size,
+  agy's colours inside the zone only, its alpha kept, and refuses an image of another size than
+  the guide.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; arms are drawn on request.
 - `tiles.py` (`agy-tiles`, no agy call): cuts a generated grid into tiles; a gradient
