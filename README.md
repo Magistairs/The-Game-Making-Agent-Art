@@ -197,7 +197,7 @@ reads the committed image, each drawn block becoming exactly one pixel, never sc
 | `code-drawn` | yes | yes | |
 | `rig` | yes | yes | a drawing of the character's parts. One way to animate, not the default: see [when to choose it](processes/rig/SKILL.md#rig-or-frame-by-frame) |
 | `transition-tiles` | yes | no | two seamless square ground tiles of one size |
-| `agy-sprite` | Python always; Pillow for an animation sheet, for a sheet of several objects, for pixel art, and for a still sprite of a project with a style contract | yes | Antigravity |
+| `agy-sprite` | Python always; Pillow for an animation sheet, for a sheet of several objects, for pixel art, for a still sprite of a project with a style contract, and for a native-size scale guide or cut | yes | Antigravity |
 | `agy-tiles` | yes | yes | Antigravity |
 
 Without Antigravity, use `code-drawn`. To add it:

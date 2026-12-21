@@ -14,6 +14,7 @@ Exit codes:
 import argparse
 import json
 import math
+import statistics
 import sys
 from collections import Counter
 from pathlib import Path
@@ -42,6 +43,8 @@ MIN_CONTRAST = 20
 COLOUR_DISTANCE = 32
 # Lowest share of the silhouette edge pixels that have the outline colour.
 MIN_OUTLINE_SHARE = 0.5
+# Largest gap, in pixels, between the measured outline width and outline.width.
+WIDTH_TOLERANCE = 0.5
 # The checks of a frame of an animation sheet that apply to every frame, not the first of a row.
 SHEET_CHECKS = ("size", "alpha", "margin")
 
@@ -151,6 +154,36 @@ def outline_share(opaque, colour):
     return share_near(edge, [rgb(colour)]) if edge else 0
 
 
+def outline_width(opaque, colour):
+    """The usual width, in pixels, of the outline of this "#rrggbb" colour, or None.
+
+    From each edge pixel with exactly one side that is not opaque (a corner has two and would
+    run along the outline), the run of pixels with the outline colour going away from that side.
+    The width is the median run."""
+    target = rgb(colour)
+
+    def has_colour(position):
+        return position in opaque and math.dist(opaque[position], target) <= COLOUR_DISTANCE
+
+    runs = []
+    for (x, y) in opaque:
+        open_sides = [(dx, dy) for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))
+                      if (x + dx, y + dy) not in opaque]
+        if len(open_sides) != 1 or not has_colour((x, y)):
+            continue
+        dx, dy = -open_sides[0][0], -open_sides[0][1]
+        run = 1
+        while has_colour((x + dx * run, y + dy * run)):
+            run += 1
+        runs.append(run)
+    return statistics.median(runs) if runs else None
+
+
+def width_detail(measured, expected):
+    """The detail of an outline width: "1 pixel wide, the contract asks for 3"."""
+    return f"{measured:g} pixel{'' if measured == 1 else 's'} wide, the contract asks for {expected}"
+
+
 def check(contract, palette, kind_name, image):
     """One (passed, check name, detail) per check that applies to this contract and kind.
 
@@ -250,8 +283,13 @@ def check(contract, palette, kind_name, image):
         skip("outline", tile_field)
     elif outline["colour"] is not None:
         share = outline_share(opaque, palette[outline["colour"]])
-        report(share >= MIN_OUTLINE_SHARE, "outline",
-               f"{share:.1%} of the edge pixels (at least {MIN_OUTLINE_SHARE:.0%})")
+        detail = f"{share:.1%} of the edge pixels (at least {MIN_OUTLINE_SHARE:.0%})"
+        measured = outline_width(opaque, palette[outline["colour"]]) if outline["width"] else None
+        if measured is None:
+            report(share >= MIN_OUTLINE_SHARE, "outline", detail)
+        else:
+            report(share >= MIN_OUTLINE_SHARE and abs(measured - outline["width"]) <= WIDTH_TOLERANCE,
+                   "outline", f"{detail}, {width_detail(measured, outline['width'])}")
     return results
 
 
