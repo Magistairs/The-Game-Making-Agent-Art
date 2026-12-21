@@ -4,11 +4,14 @@ All notable changes to this plugin are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## v0.5.0 (2026-12-21)
+
+The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.4.0...v0.5.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.4.0...v0.5.0).
 
 ### Art skills
 - Shorter descriptions help select a process. `agy-sprite` now has separate guides for sheets, pixel art, redos and offline edits. TGMA can still run the [scripts in those guides](docs/declaration.md#scripts-for-unattended-runs) and manage image generation.
 - `agy-sprite` follows a number of retouches per asset set in the project's `docs/design/art-pipeline.md`: after a failed check or review it runs agy again from the previous image, up to that number. Without it, agy still runs again only when the user asks. The native-size guide and cut specifications are named `<name>.guide.json` and `<name>.cut.json`
+- `join_repaint.py` (`agy-sprite`) builds a masked guide from the pieces already placed (cliff or wall pieces that join their neighbours), so agy repaints only the joins, then cuts the repainted joins back into the pieces
 - `agy-sprite` spends no retouch on a scale the style gives as a guide: a door up to an eighth taller or shorter than the character is right
 - `transition-tiles` says what to check for a pixel-art set: its two tiles with `check_asset.py`, not its 16 transitions, and the sheet stays out of the kit list
 
@@ -19,9 +22,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `ground.py` measures the ground a walk covers per frame on a side-view row (2 x the distance between the feet in a contact frame / the number of frames) and writes it as `groundPerFrame` in the sheet's `.json`; `draw.py`, `redraw.py`, `rig.py` and `sheet.py` keep the key. It says so, and writes nothing, when it cannot tell two feet apart. The walk guides tell the agent to run it instead of measuring by eye, and to run it again after any redraw or retouch of a walk row. `check_asset.py` prints a `warn groundPerFrame` line when the stored value matches no row `ground.py` can measure on the current image; it changes neither the checks nor the exit code.
 - `breathe.py` writes a `recipe` in the strip's `.json` (the still's path relative to it, and the head, chest and depth values), and `redraw.py` rebuilds each breathing loop from its still after a palette change or an `agy` recolour, with no extra step. A loop made before has no recipe: run `breathe.py` on it once more. A still and a strip on different Windows drives are refused
 
-### Style contract and setup
+### Checking assets
+- `check_asset.py` measures the width of the asset's outline and compares it with `outline.width` of the style contract, and says so when it differs
 - The contrast check of `check_asset.py`, and the `warn contrast` lines of `kit_check.py`, now measure the colour difference (CIE76 delta E, hue included) between the asset's edge and the ground, at least 20, instead of the brightness ratio of the asset's mean colour. A figure with dark and light parts, or a red one on a green of the same brightness, now passes; a flat figure a little lighter than the ground, in its hue, fails
 - `kit_check.py` also compares each asset of a kind with `heightUnits` with each ground tile of the kit list (the asset's edge against the tile's mean colour, with the `check_asset.py` contrast measure) and prints a `warn contrast <asset> on <tile>` line when one is hard to see on a ground the contract's `ground` does not name. A warning changes neither the exit code nor the counts; `setup` and `code-drawn` give it to the user and change no asset unless asked
+
+### Style contract and setup
 - `setup` accepts "not decided yet" as the answer to any question and writes `null` in the style contract instead of a guess. It asks first only what the first asset needs (the game and its references, the view, pixel art or not, the colours, and the size and anchor of the first asset's kind), shows what is still open, and asks each open field when an asset needs it. A kit plan gives `?` as the size of a kind whose size is open
 - `setup` says that the ground colour is only the reference of the contrast check, and that the `three-quarter` view includes a top-down view whose buildings are seen strictly from the front
 
