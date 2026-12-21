@@ -12,6 +12,8 @@
 
 One bullet per script or doc. To add coverage, add a bullet or extend that script's own
 bullet, never another one: parallel PRs then change different lines and do not conflict.
+Compare a text file a script writes with a committed one by `read_text`, as `tests/test_kit.py`
+does: a Windows checkout has CRLF line endings, so `read_bytes` fails there (#457).
 
 To run a script in a test, use `run_script` of `tests/script_runner.py`: it runs the script's
 `__main__` block without starting an interpreter, which keeps the suite fast. Pass `real=True`
