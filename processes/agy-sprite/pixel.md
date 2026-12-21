@@ -131,7 +131,7 @@ mirrored one: when the user accepts a mirror, the game flips the strip as it dra
 
 When `pixel_grid.py` refuses (exit 1, one `FAIL` line, nothing written), first correct its
 options, which is free: the canvas, the block size, the column. If the image itself is at fault,
-commit nothing, report the line and propose a change, but run agy again only when the user asks:
+commit nothing, report the line and propose a change; run agy again only as a [retouch](SKILL.md#retouches):
 
 | Failed check | Change to propose |
 |---|---|
