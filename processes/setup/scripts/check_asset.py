@@ -217,18 +217,28 @@ def check(contract, palette, kind_name, image):
     if anchor != "centre" and (tile_field or anchor is None):
         skip("margin", tile_field or style.kind_field(kind_name, "anchor"))
     elif anchor == "bottom-centre":
-        cut = sum(x in (0, width - 1) or y == 0 for x, y in opaque)
-        report(not cut, "margin", f"{cut} opaque pixels on the left, right or top edge")
+        joins = kind.get("joins", [])
+        edges = {"left": lambda x, y: x == 0, "right": lambda x, y: x == width - 1,
+                 "top": lambda x, y: y == 0}
+        checked = [edge for edge in edges if edge not in joins]
+        cut = sum(any(edges[edge](x, y) for edge in checked) for x, y in opaque)
+        detail = f"{cut} opaque pixels on the {', '.join(checked) or 'no'} edge"
+        if joins:
+            detail += f" ({', '.join(joins)} joined: skipped)"
+        report(not cut, "margin", detail)
 
     if tile_field:
         skip("contrast", tile_field)
     elif not opaque:
         report(False, "contrast", "no opaque pixel")
-    elif contract["ground"] is None:
+    elif kind.get("ground") is None and contract["ground"] is None:
         skip("contrast", "ground")
     else:
-        difference = edge_contrast(edge_colours(opaque), rgb(palette[contract["ground"]]))
-        report(difference >= MIN_CONTRAST, "contrast", contrast_detail(difference, "the ground"))
+        ground = kind.get("ground") or contract["ground"]
+        difference = edge_contrast(edge_colours(opaque), rgb(palette[ground]))
+        report(difference >= MIN_CONTRAST, "contrast",
+               contrast_detail(difference, f"its ground {ground}" if kind.get("ground")
+                               else "the ground"))
 
     share = palette_share(opaque, palette)
     report(True, "palette share", f"{share:.1%} of the opaque pixels (report only)")
@@ -342,7 +352,10 @@ def main(argv=None):
         if arguments.ground is not None:
             if arguments.ground not in palette:
                 raise UsageError(f"--ground {arguments.ground}: not a colour of the palette")
-            contract = {**contract, "ground": arguments.ground}
+            kind = {key: value for key, value in kind_of(contract, arguments.kind).items()
+                    if key != "ground"}  # the option wins over the kind's ground
+            contract = {**contract, "ground": arguments.ground,
+                        "kinds": {**contract["kinds"], arguments.kind: kind}}
         kind_of(contract, arguments.kind)  # refuses an unknown kind
         image = read_asset(arguments.asset)
         rows = read_sheet(arguments.asset)

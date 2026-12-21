@@ -51,7 +51,9 @@ python3 processes/setup/scripts/check_asset.py <contract.json> <asset.png> --kin
 
 `--ground` names the palette colour of the ground the asset stands on in the game (a village prop on
 the grass, a deck object on the wood). The contrast check then uses it in place of the contract's
-`ground`. A name that is not in the palette is a usage error (exit 2).
+`ground`. A name that is not in the palette is a usage error (exit 2). A kind can also name its
+own ground with `ground`, and the edges it joins its neighbours on with `joins` (see the
+[kind fields](#fields)); `--ground` wins over the kind's `ground`.
 
 It prints one `ok` or `fail` line per check that applies (size, alpha, anchor, margin,
 contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error: unknown
@@ -239,6 +241,8 @@ outside the sheet, a tile of another size, an unknown kind or a cell outside the
 | `kinds.<name>.size` | `[width, height]` | Size of the asset in pixels, two positive whole numbers. |
 | `kinds.<name>.anchor` | string | Point of the image placed on the game position: `bottom-centre` or `centre`. |
 | `kinds.<name>.heightUnits` | positive number, optional | Height of the drawn subject, in game units. |
+| `kinds.<name>.joins` | list of `left`, `right`, `top`, optional | The edges of a `bottom-centre` kind whose pieces join their neighbours (a cliff or wall segment, a straight piece that repeats), so that the subject must reach them. `check_asset.py` skips `margin` on those edges only, and its `margin` line says which edges it skipped. |
+| `kinds.<name>.ground` | palette colour name, optional | The ground this kind sits on, used by `contrast` in place of the contract's `ground` (a cliff on grass); the `--ground` option still wins. Its `contrast` line says it used the kind's ground. |
 | `kinds.<name>.groundTile` | true or false, optional | Whether the kind is a ground tile that repeats (absent: no). Its `size` must be `unit` x `unit`. `check_asset.py` then checks `size` and that every pixel is fully opaque, and skips `contrast`, `outline` and `margin` (it prints that they do not apply): a tile has the colour of the ground and no silhouette. Seams are checked by `tiles.py check`. |
 
 ## Example

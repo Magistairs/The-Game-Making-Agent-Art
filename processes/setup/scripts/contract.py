@@ -20,6 +20,8 @@ from draw import DrawError, load_palette
 FIELDS = ("palette", "view", "pixelArt", "unit", "ground", "outline", "kinds")
 VIEWS = ("side", "top-down", "three-quarter")
 ANCHORS = ("bottom-centre", "centre")
+# The edges of an asset that the margin check looks at, and that a kind may join on.
+JOIN_EDGES = ("left", "right", "top")
 # The fields that may be null: not decided yet.
 UNDECIDABLE = ("view", "pixelArt", "unit", "ground", "outline")
 KIND_UNDECIDABLE = ("size", "anchor", "heightUnits", "groundTile")
@@ -106,8 +108,16 @@ def check(contract, folder):
         return problems
     for name, kind in kinds.items():
         where = f"kinds.{shown(name)}"
-        if not has_fields(kind, where, ("size", "anchor"), ("heightUnits", "groundTile")):
+        if not has_fields(kind, where, ("size", "anchor"), ("heightUnits", "groundTile", "joins", "ground")):
             continue
+        if "ground" in kind:
+            check_colour(kind["ground"], f"{where}.ground")
+        if "joins" in kind:
+            joins = kind["joins"]
+            if not (isinstance(joins, list) and len(set(map(str, joins))) == len(joins)
+                    and all(edge in JOIN_EDGES for edge in joins)):
+                problems.append(f"{where}.joins: must be a list without repeats of "
+                                f"{', '.join(JOIN_EDGES)}")
         if kind.get("size") is not None:
             size = kind["size"]
             if not (isinstance(size, list) and len(size) == 2 and all(whole(n, 1) for n in size)):
