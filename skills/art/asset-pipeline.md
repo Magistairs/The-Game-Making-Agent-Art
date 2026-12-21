@@ -29,8 +29,12 @@ imported, named and licensed. The project's choices are in `docs/design/art-pipe
 - For pixel art, fix the character's size first, from the pixel size its source really has, and
   use one pixel size for everything on screen: a shape drawn in blocks of several pixels looks
   coarser than its neighbours, even on the same grid. Another size means redrawing the scenery,
-  never scaling a finished sprite; a building's door is about as tall as the character. Before the
-  human picks a size, show each option at full size in a game view, and say what detail it loses.
+  never scaling a finished sprite. Before the human picks a size, show each option at full size
+  in a game view, and say what detail it loses.
+- Plan and review a building or a large object from the accepted character: a building is
+  scaled by its door, about as tall as the character. This is a guide, not a check: a door up
+  to about an eighth taller or shorter than the character is fine when it suits the building,
+  and is never on its own a reason to redraw.
 
 ## Process plugins
 
