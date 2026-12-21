@@ -301,9 +301,15 @@ def main(argv=None):
     parser.add_argument("contract", type=Path)
     parser.add_argument("asset", type=Path)
     parser.add_argument("--kind", required=True, help="a kind name of the contract")
+    parser.add_argument("--ground", help="a palette colour name: the ground this asset stands on "
+                        "in the game, in place of the contract's ground for the contrast check")
     arguments = parser.parse_args(argv)
     try:
         contract, palette = read_contract(arguments.contract)
+        if arguments.ground is not None:
+            if arguments.ground not in palette:
+                raise UsageError(f"--ground {arguments.ground}: not a colour of the palette")
+            contract = {**contract, "ground": arguments.ground}
         kind_of(contract, arguments.kind)  # refuses an unknown kind
         image = read_asset(arguments.asset)
         rows = read_sheet(arguments.asset)
