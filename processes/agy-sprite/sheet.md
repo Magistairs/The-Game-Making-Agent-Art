@@ -108,9 +108,9 @@ accept them.
 
 ### Failed checks
 
-Stop and commit nothing. Run agy again only when the user asks. Each run uses quota.
-Look at the sheet and any previews, then report the printed line,
-what you see and the change to the prompt you propose.
+Commit nothing, and stop unless a [retouch](SKILL.md#retouches) is left. Look at the sheet and
+any previews, then report the printed line, what you see and the change to the prompt you
+propose (or made, for a retouch).
 
 | Failed check | Meaning | Change to propose |
 |---|---|---|

@@ -119,15 +119,33 @@ def update_text(text, path, check):
     return not same
 
 
+def image_name(data):
+    name = data["image"]
+    if not (isinstance(name, str) and plain_name(name) and name.endswith(".png")):
+        raise ValueError("unusable image name {!r}".format(name))
+    return name
+
+
+def require_frames(checks):
+    if not all(passed for _, passed, _ in checks):
+        raise draw.DrawError("frame check failed, " + "; ".join(
+            "{}: {}".format(name, detail) for name, passed, detail in checks if not passed))
+
+
+def write_strip(path, name, rows, frame_ms, recipe, check):
+    strip = path.parent / name  # writes it and its data: changed or unchanged
+    text = draw.frame_data(strip, rows, frame_ms, {}, recipe)
+    changed = update(draw.paste_sheet(rows), strip, check) | update_text(text, path, check)
+    return "changed" if changed else "unchanged"
+
+
 def redraw(project, script, line, check, drawn):
     """Draws one asset: (changed or unchanged, its output path). Keeps the image in `drawn`, by
     resolved output path, so that a transition set sees the tile even when --check writes none."""
     values = parse(line)
     scale = draw.positive(values.get("scale", "8"))
     image, rows, frame_ms, checks, limits = draw.render(script, project / values["palette"])
-    if image is None:
-        failed = "; ".join("{}: {}".format(name, detail) for name, passed, detail in checks if not passed)
-        raise draw.DrawError("frame check failed, " + failed)
+    require_frames(checks)
     if len(rows[0][1]) > 1 and Path(values.get("preview", "")).suffix.lower() == ".gif":
         raise draw.DrawError("a GIF preview is written by draw.py --preview, not by the draw: line")
     if "palette-only" in values:
@@ -173,16 +191,13 @@ def rebuild(path, data, check, drawn):
             and isinstance(recipe.get("upper"), str) and type(recipe.get("seed")) is int
             and isinstance(recipe.get("pixelArt"), bool)):
         raise ValueError("unusable recipe, rebuild the set with transitions.py")
-    name = data["image"]
-    if not (isinstance(name, str) and plain_name(name) and name.endswith(".png")):
-        raise ValueError("unusable image name {!r}".format(name))
+    name = image_name(data)
     lower, upper = (tile_of(path.parent / recipe[key], drawn) for key in ("lower", "upper"))
     if lower.size != upper.size:
         raise ValueError("tiles of different sizes: {}x{} and {}x{}".format(*lower.size, *upper.size))
     sheet, _ = transitions.make(lower, upper, recipe["pixelArt"], recipe["seed"])
     text = transitions.set_json(name, lower.width, recipe)
-    changed = update(sheet, path.parent / name, check)
-    changed |= update_text(text, path, check)
+    changed = update(sheet, path.parent / name, check) | update_text(text, path, check)
     return "changed" if changed else "unchanged"
 
 
@@ -193,46 +208,29 @@ def rebuild_loop(path, data, check, drawn):
     if not (isinstance(recipe.get("still"), str) and recipe["still"]
             and all(type(recipe.get(key)) is int for key in ("head", "chest", "depth"))):
         raise ValueError("unusable recipe, make the loop again with breathe.py")
-    name = data["image"]
-    if not (isinstance(name, str) and plain_name(name) and name.endswith(".png")):
-        raise ValueError("unusable image name {!r}".format(name))
+    name = image_name(data)
     still_path = path.parent / recipe["still"]
     still = drawn.get(still_path.resolve())
     if still is None:
         still = check_asset.read_asset(still_path).convert("RGBA")
     rows = [(None, breathe.frames_of(still, recipe["head"], recipe["chest"], recipe["depth"]))]
-    strip = path.parent / name
-    text = draw.frame_data(strip, rows, breathe.FRAME_MS, {}, recipe)
-    changed = update(draw.paste_sheet(rows), strip, check)
-    changed |= update_text(text, path, check)
-    return "changed" if changed else "unchanged"
+    return write_strip(path, name, rows, breathe.FRAME_MS, recipe, check)
 
 
 def rebuild_strip(path, data, check, drawn):
     """Builds a rigged strip again from its recipe: changed or unchanged. Only the plugin's own
     rig code runs, on the paths of the recipe. Nothing is written when a step fails."""
     recipe = data["recipe"]
-    if isinstance(recipe, dict) and "still" in recipe:
-        return rebuild_loop(path, data, check, drawn)
     if not (isinstance(recipe, dict) and all(isinstance(recipe.get(key), str) and recipe[key]
                                              for key in rig.RECIPE_KEYS)):
         raise ValueError("unusable recipe, make the strip again with rig.py")
-    name = data["image"]
-    if not (isinstance(name, str) and plain_name(name) and name.endswith(".png")):
-        raise ValueError("unusable image name {!r}".format(name))
+    name = image_name(data)
     paths = {key: path.parent / recipe[key] for key in rig.RECIPE_KEYS}
     base = drawn.get(paths["base"].resolve())  # the base drawing as this run draws it
     frames, frame_ms = rig.render(paths["base"], paths["rig"], paths["poses"], paths["palette"], base)
     rows = [(None, frames)]
-    checks = draw.check_rows(rows, False, {})
-    if not all(passed for _, passed, _ in checks):
-        raise draw.DrawError("frame check failed, " + "; ".join(
-            "{}: {}".format(check_name, detail) for check_name, passed, detail in checks if not passed))
-    strip = path.parent / name
-    text = draw.frame_data(strip, rows, frame_ms, {}, recipe)
-    changed = update(draw.paste_sheet(rows), strip, check)
-    changed |= update_text(text, path, check)
-    return "changed" if changed else "unchanged"
+    require_frames(draw.check_rows(rows, False, {}))
+    return write_strip(path, name, rows, frame_ms, recipe, check)
 
 
 def main(project, check=False):
@@ -268,7 +266,8 @@ def main(project, check=False):
             continue  # neither a transition set nor a rigged strip
         try:
             if strip:
-                status, text = rebuild_strip(path, data, check, drawn), name
+                loop = isinstance(data["recipe"], dict) and "still" in data["recipe"]
+                status, text = (rebuild_loop if loop else rebuild_strip)(path, data, check, drawn), name
             elif "recipe" not in data:
                 status = "skipped"
                 text = ("{}: no recipe, build the set again with transitions.py to add one "
