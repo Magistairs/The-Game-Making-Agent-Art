@@ -7,8 +7,9 @@ The kit list is a JSON array of {"file": ..., "kind": ...} objects, the paths re
 list (docs/style-contract.md). An animation sheet gives one table row per row of the sheet,
 measured on its first frame; its frames are checked one by one. A check that needs a field the
 contract leaves undecided is skipped, with one "skip" line for the whole kit. Each asset of a kind
-with heightUnits is also compared, by mean colour, with each ground tile of the list (kind with
-groundTile): a ratio under check_asset.MIN_CONTRAST prints a "warn" line, which changes neither
+with heightUnits is also compared, by the colours of its edge, with the mean colour of each ground
+tile of the list (kind with groundTile): a difference under check_asset.MIN_CONTRAST prints a
+"warn" line, which changes neither
 the exit code nor the counts. Reads the contract,
 its palette, the list and the assets; writes nothing.
 
@@ -85,6 +86,7 @@ def measure(contract, palette, folder, file, kind):
                         else check_asset.outline_share(opaque, palette[outline])),
             "palette": check_asset.palette_share(opaque, palette),
             "mean": [sum(channel) / len(opaque) for channel in zip(*opaque.values())],
+            "edge": check_asset.edge_colours(opaque),
         })
     return measures, own, skipped
 
@@ -111,7 +113,8 @@ def failures(unit, assets):
 
 def warnings(contract, assets):
     """One "contrast <asset> on <tile>: ..." per object that is hard to see on a ground tile of
-    the kit. The mean colours are compared, as check_asset.py does with the contract's ground."""
+    the kit. The object's edge is compared with the mean colour of the tile, as check_asset.py
+    compares it with the contract's ground."""
     kinds = contract["kinds"]
     tiles = {}  # one per tile file: the first row of a sheet
     objects = []
@@ -124,10 +127,10 @@ def warnings(contract, assets):
     found = []
     for asset in objects:
         for tile in tiles.values():
-            ratio = check_asset.contrast_ratio(asset["mean"], tile["mean"])
-            if ratio < check_asset.MIN_CONTRAST:
-                found.append(f"contrast {asset['file']} on {tile['file']}: {ratio:.2f}:1 "
-                             f"(at least {check_asset.MIN_CONTRAST}:1)")
+            difference = check_asset.edge_contrast(asset["edge"], tile["mean"])
+            if difference < check_asset.MIN_CONTRAST:
+                found.append(f"contrast {asset['file']} on {tile['file']}: "
+                             + check_asset.contrast_detail(difference, "the tile"))
     return found
 
 

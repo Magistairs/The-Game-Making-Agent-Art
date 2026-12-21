@@ -183,11 +183,21 @@ class TestCheckAsset(unittest.TestCase):
                 self.assert_verdict(sprite(box=box), "margin", "fail")
         self.assertNotIn("margin", self.check(sprite((16, 16), (0, 0, 15, 15)), "icon")[1])
 
-    def test_contrast_with_the_ground(self):
-        detail = self.assert_verdict(sprite(fill="#ffffff", outline="#ffffff"), "contrast", "ok")
-        self.assertIn("3.87:1", detail)  # white against the grass colour
-        detail = self.assert_verdict(sprite(fill=GRASS, outline=GRASS), "contrast", "fail")
-        self.assertIn("1.00:1", detail)
+    def test_contrast_follows_the_edge_hue_included_not_the_mean_brightness(self):
+        # Issue #447: an 8x14 figure standing on a mid green. Dark and light halves, or a red of
+        # the ground's brightness, stand out; a flat figure a little lighter than the green does not.
+        (self.folder / "palette.json").write_text('{"ground": "#6e8c46"}', encoding="utf-8")
+        self.contract.update(ground="ground", outline=None,
+                             kinds={"character": {"size": [16, 16], "anchor": "bottom-centre"}})
+        cases = (("two-tone", "#141414", "#f0f0f0", "ok"), ("red", "#c83c3c", "#c83c3c", "ok"),
+                 ("near-ground", "#96af69", "#96af69", "fail"))
+        for name, left, right, verdict in cases:
+            with self.subTest(name):
+                image = sprite((16, 16), (4, 2, 7, 15), left, left)
+                ImageDraw.Draw(image).rectangle((8, 2, 11, 15), fill=right)
+                detail = self.assert_verdict(image, "contrast", verdict)
+                self.assertRegex(detail, r"^\d+\.\d delta E between its edge and the ground "
+                                         rf"\(at least {checker.MIN_CONTRAST}\)$")
 
     def test_ground_option_replaces_the_contract_ground(self):
         # A grass-coloured sprite (outline failing too) fails contrast on the contract's grass, passes it on ink; an unknown name is a usage error.
