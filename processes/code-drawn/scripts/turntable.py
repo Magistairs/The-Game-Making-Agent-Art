@@ -26,7 +26,11 @@ with a face's colour for its edges) and `ground_shadow` ("#rrggbbaa", the cast s
 Parts are drawn from the farthest to the nearest. Two parts that do not cross are split by the
 plane of a face of one of them, and the side of that plane the camera is on says which is in
 front. Parts that cross have no right order: keep each volume outside the others (touching is
-fine), and split a concave shape into convex parts. The guide is ../turntable.md.
+fine), and split a concave shape into convex parts.
+
+A part that turns on its own (a turret on its hull) is another model on another sheet, rendered
+with the same origin and without cast shadow, which the game draws over the first.
+The guide is ../turntable.md.
 """
 import math
 
@@ -152,6 +156,20 @@ class Model:
         else:
             sections.append((z1, circle(x, y, radius, sides)))
         return self.stack(sections, material)
+
+    def rod(self, start, end, radius, material, sides=8):
+        """A cylinder from one (x, y, z) point to another: a gun barrel, a pipe, a mast."""
+        axis = unit(sub(end, start))
+        across = unit((-axis[1], axis[0], 0.0)) if abs(axis[2]) < 0.9 else (1.0, 0.0, 0.0)
+        up = (axis[1] * across[2] - axis[2] * across[1], axis[2] * across[0] - axis[0] * across[2],
+              axis[0] * across[1] - axis[1] * across[0])
+        turns = [(math.cos(2 * math.pi * i / sides), math.sin(2 * math.pi * i / sides))
+                 for i in range(sides)]
+
+        def ring(centre):
+            return [tuple(centre[k] + radius * (c * across[k] + s * up[k]) for k in range(3))
+                    for c, s in turns]
+        return self.rings([ring(start), ring(end)], material)
 
 
 def rect(x0, x1, y0, y1):
@@ -295,6 +313,19 @@ def order(parts, view, outlines):
     return result
 
 
+def offset(point, angle, pitch=55.0):
+    """Where a point (x, y, z) of the model lands on the screen, from the origin, at this angle.
+
+    For a part drawn on its own sheet whose pivot is not the origin of the subject (a turret at
+    the back of a hull): the game draws the part at the place of the subject plus this offset of
+    the pivot, rounded.
+    """
+    a, p = math.radians(angle), math.radians(pitch)
+    x, y, z = point
+    return (-x * math.sin(a) + y * math.cos(a),
+            (x * math.cos(a) + y * math.sin(a)) * math.sin(p) - z * math.cos(p))
+
+
 def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0.78), sample=4,
            shadow=0.6, ink=1.1, line=0.45):
     """The model as an RGBA image of this size, turned by `angle` degrees.
@@ -305,7 +336,8 @@ def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0
     of the cast shadow as a share of the true one, 0 for none. ink: the width of the silhouette
     outline in pixels, 0 for none. line: the width of the edges of the faces.
 
-    Raises ValueError when the drawing reaches the edge of the image: it would be cut.
+    Raises ValueError when the drawing reaches the edge of the image (it would be cut) or lies
+    entirely outside it.
     """
     a, p = math.radians(angle), math.radians(pitch)
     forward, right = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
@@ -375,6 +407,9 @@ def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0
     result = result.resize(size, Image.Resampling.LANCZOS)
     # Reducing leaves a trace of alpha a few pixels around the drawing: it does not count.
     box = result.getchannel("A").point(lambda value: 255 if value >= 16 else 0).getbbox()
+    if model.parts and not box:
+        raise ValueError("the drawing is outside the {}x{} image at angle {:g}: make the image larger "
+                         "or move the origin".format(size[0], size[1], angle))
     if box and (box[0] == 0 or box[1] == 0 or box[2] == size[0] or box[3] == size[1]):
         raise ValueError("the drawing reaches the edge of the {}x{} image at angle {:g}: make the image "
                          "larger or move the origin".format(size[0], size[1], angle))
