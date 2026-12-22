@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "setup",
-  "name": "Project setup: style document, palette, prerequisites and asset kit plan",
+  "name": "Project setup: style document, palette, style contract, prerequisites and asset kit plan",
   "assetKinds": [],
   "styles": ["any 2D style the user describes"],
   "mode": "human-step",
@@ -9,6 +9,6 @@
   "cost": "free",
   "keys": [],
   "outputLicence": "The documents belong to the project: written from the user's own answers and design. The first asset follows its process's licence.",
-  "verification": "The user reads and confirms the style document, the palette file (a JSON object of colour names to hex strings) and the asset kit plan; the first asset is checked as its process says.",
-  "replay": "The style document, the palette file and the asset kit plan, committed in the project; the first asset is replayed by its process."
+  "verification": "The user reads and confirms the style document, the palette file (a JSON object of colour names to hex strings), the style contract and the asset kit plan. scripts/contract.py checks the style contract and scripts/plan.py check compares the plan with it; the first asset is checked as its process says.",
+  "replay": "The style document, the palette file, the style contract and the asset kit plan, committed in the project; the first asset is replayed by its process."
 }
