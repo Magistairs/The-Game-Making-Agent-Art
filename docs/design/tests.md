@@ -173,7 +173,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   without touching any file. Its background cut-out survives a filter size of 1, which crashes
   Pillow's `MaxFilter`.
   `sheet.py`, `tiles.py` and
-  `contact_sheet.py` refuse an image of another format saved under a `.png` name.
+  `contact_sheet.py` refuse an image of another format saved under a `.png` name; for the first two,
+  as for a missing or unreadable sheet, with one line, exit 2 and no file written or removed.
 - `objects.py` (`agy-sprite`, no agy call): cuts a sheet drawn in the test, on magenta and on a
   transparent background, into objects named in reading order, with their detached parts and without
   the pixels of a neighbour; gives every object one ratio; refuses to scale for a pixel art contract,
@@ -201,7 +202,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   agy's colours inside the zone only, its alpha kept, and refuses an image of another size than
   the guide.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
-  its height in heads, byte-identical on re-run; arms are drawn on request.
+  its height in heads, byte-identical on re-run; arms are drawn on request; the guide's folder is
+  created, and a guide that cannot be written gives one line and exit 2.
 - `tiles.py` (`agy-tiles`, no agy call): cuts a generated grid into tiles; a gradient
   square fails its seam score before and passes after but still fails on evenness; a
   brightness ramp passes the seam score but fails on evenness; bad arguments are refused
@@ -218,6 +220,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   not `unit` x `unit`, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field
   (or the path), exit 1.
+- Art guide (`skills/art/`, `tests/test_art_guides.py`): says that image generation is a human step
+  or a process the user chose, as the declarations do, and names a tgma configuration key only as
+  "in a tgma project".
 - Functional run: compares outputs by pixel content and reports a missing or damaged one.
 - `CHANGELOG.md`: the newest version section matches the version in
   `.claude-plugin/plugin.json`.

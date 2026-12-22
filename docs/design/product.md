@@ -156,7 +156,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   grid allows (#324). `draw.py` does every step itself, so the skill needs no inline Python
   (`python3 -c`, refused in unattended runs): `--preview <file>` also writes the
   nearest-neighbour enlarged copy (8x, or `--scale N`), and `--version` prints the Python
-  and Pillow versions and fails when Pillow is missing. It creates missing output folders,
+  and Pillow versions, or, when Pillow is missing, one line that names `setup`'s `check.py`, which
+  prints the install line (exit 1). It creates missing output folders,
   prints one success line (file name and size), and reports a bad palette file, a missing
   colour, a missing `draw()` or a result that is not an image as one line with exit code 2
   (1 for an error inside the drawing script). When a colour is missing and no human can
@@ -201,7 +202,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   takes one of five flat tones computed from the light, so this is not pixel art and `--palette-only`
   fails. It refuses a drawing that reaches the edge of the image or lies outside it. The guide
   `turntable.md` keeps it away from characters, animals and anything seen from the front or the side,
-  and has every direction reviewed.
+  and has every direction reviewed. A part that moves on its own (a turret on its hull, a barrel that
+  recoils) is a second sheet, without cast shadow and wholly above the subject, which the game draws
+  over the first; a third script reviews the two together (#492).
   In the directions of a character, what it wears on one side stays on that side of its body and
   shows its back from behind, mirrored views included. In a session with the user, the skill shows
   one still at game size before drawing the animation or the other views (#497).
@@ -229,8 +232,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), a
   16x16 pixel-art potion with its 8x preview, and a pixel-art meadow scene with its 5x preview
-  (`examples/pixel-meadow/`, below), and a truck described once as volumes, in 16 directions seen
-  from above and 8 in isometric view (`examples/truck/`, #489). Each example folder has a README that says how the example
+  (`examples/pixel-meadow/`, below), a truck described once as volumes, in 16 directions seen
+  from above and 8 in isometric view (`examples/truck/`, #489), and a tank whose turret turns and
+  fires on its own sheet (`examples/tank/`, #492). Each example folder has a README that says how the example
   was made (#385).
 - An army, `examples/army/` (#517, #529): six vehicles, three aircraft and nine buildings
   drawn by `code-drawn` with `turntable.py`, with one camera, palette, light and outline, shown in
@@ -315,7 +319,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   compared with the others at game size before agy runs again (something worn on one side that changes
   shoulder is a failed check, except in a mirror the user accepted). Once the motion review of a walk
   holds, the skill runs `ground.py` (below) on the side view's strip data and commits the changed
-  data file with the sheet; `sheet.py` keeps the `groundPerFrame` key of an earlier run. The script opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
+  data file with the sheet; `sheet.py` keeps the `groundPerFrame` key of an earlier run. The script opens a sheet only as PNG or JPEG (#236); one that is missing or
+  unreadable gives one line and exit 2, before any earlier file is removed (#511). For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
   `pose.py` also draws arms (`--arms`); the skill's own rule uses a guide only for a 4-frame
@@ -401,7 +406,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   an evenness (brightness gap between the parts of a 4 x 4 grid) above 16, a value to tune.
   It refuses bad arguments (rows, columns or size under 1, more names than cells, a name
   that is not a plain file name) before writing anything, accepts fewer names than cells,
-  and fails a cell whose square is under 1.5 times the tile size, writing no file for it.
+  and fails a cell whose square is under 1.5 times the tile size, writing no file for it. A missing
+  or unreadable sheet gives one line and exit 2, with nothing written (#511).
   `tiles.py check <tile.png>...` (#154) measures any finished square PNG or JPEG tile (the
   only formats `tiles.py` opens, #236), whatever made it (pixel art included), against the same two limits without changing it, and with
   `--preview-folder` writes its 3x3 repeat as `<name>-3x3.png` (a tile under 64 pixels
@@ -412,8 +418,12 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   included), `scripts/transitions.py` builds the 16 tiles of a corner-based set in a 4x4 image,
   a JSON file that says which corners each tile has and a preview map. It calls no backend
   (not agy), so it runs without it. The border is irregular, drawn from a seed, the same
-  on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
-  which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
+  on any edge with the same two corners, and blended over about 4 pixels, even on a large tile, unless
+  `--pixel-art`, which takes every pixel from one of the two tiles. Between large or detailed tiles
+  it can read as a clean cut, and another seed only moves the line: the skill shows the preview map
+  to the user before the game uses the set and, in that case, proposes small objects of the upper
+  ground, drawn apart and placed by the game over the border (#520). Free, and the same bytes on
+  re-run.
   The JSON file also holds the `recipe` of the set (#315): the two tile paths relative to it, the
   seed and the pixel-art option, from which `code-drawn`'s `redraw.py` builds the set again after
   a palette change. Tiles and output folder on different Windows drives are refused, since the
@@ -605,7 +615,8 @@ undecided fields that entry needs, and no other, writes the answers in the contr
 plan, and runs `contract.py` and `plan.py check` again. The assistant then checks which backends are available (agy installed or not)
 and says what each process needs (`setup/scripts/check.py`: standard library only, it prints
 whether Python 3.11+, Pillow and agy are present, how to install what is missing on Linux or
-Windows, and which processes can run; exit 1 when Python or Pillow is missing, agy being
+Windows, how to activate the folder's `.venv` when Pillow is missing and that environment is not
+active (#509), and which processes can run; exit 1 when Python or Pillow is missing, agy being
 optional), plans a coherent asset kit from the game design (each asset with its process), then
 produces a first asset. Cost: longer than a
 zero-config first asset; it lands after M1 (M1 proves the processes first). The skill is
