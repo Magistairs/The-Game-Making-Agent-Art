@@ -119,7 +119,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   `examples/rig-walk/`, writes back exactly the committed data file, `groundPerFrame` included, the
   same on a second run; on a strip whose feet are together, exits 1 and leaves the file as it is.
 - `tools/icon.py`: the plugin icon matches what it draws.
-- `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
+- `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above) and `army/`
+  (its 29 sheets are redrawn by `tests/test_code_drawn_redraw.py`), writes the outputs of each folder's
   `render.json`, a folder it does not know included, with the GIF frames of the committed previews;
   exits non-zero when a command fails, and refuses an agy process before running anything.
 - Environment (`tests/test_env.py`): the installed Pillow is the one `requirements.txt` pins.
@@ -260,8 +261,8 @@ An image a doc shows (the README examples) is committed with its script and pale
 an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
 finished it and are still in that game's repository; #397, #398 and #399 brought the same steps
 into the plugin, but these images were not made again with them; its boat has no prompt; and except
-`examples/army/`, previews without their scripts, so no test redraws them until #529
-publishes the scripts): `tests/test_plugin.py` fails on a local link or image
+the three previews of `examples/army/`, whose assembly scripts no longer exist: only its sheets are
+redrawn by a test): `tests/test_plugin.py` fails on a local link or image
 that does not exist (or a link to a heading a Markdown file does not have), and on a `plugin
 install` line that does not match the manifests. It also fails when a skill description of
 `processes/` or `skills/` does not start with `Use when` or is over 300 characters, and when

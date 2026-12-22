@@ -70,7 +70,8 @@ returns it:
   joined by flat faces. A bonnet or a roof is a box whose last outline is smaller.
 - `drum(x, y, z0, z1, radius, material, sides=10, chamfer=0)`: an upright cylinder (a barrel, a
   chimney), its top edge cut with `chamfer`.
-- `wheel(x0, x1, y, z, radius, material)`: a wheel on an axle along `x`.
+- `wheel(x0, x1, y, z, radius, material, sides=14, bevel=1.2)`: a wheel on an axle along `x`, its
+  rim cut with `bevel` (less for a thin disc).
 - `rod(start, end, radius, material, sides=8)`: a cylinder from one `(x, y, z)` point to another
   (a gun barrel, a pipe, a mast).
 - `rings(rings, material)`: any volume through rings of `(x, y, z)` points.

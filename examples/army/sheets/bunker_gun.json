@@ -1,0 +1,105 @@
+{
+  "image": "bunker_gun.png",
+  "frames": 4,
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "frameMs": 60,
+  "rows": [
+    {
+      "variant": {
+        "direction": 0.0
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "direction": 22.5
+      },
+      "y": 96
+    },
+    {
+      "variant": {
+        "direction": 45.0
+      },
+      "y": 192
+    },
+    {
+      "variant": {
+        "direction": 67.5
+      },
+      "y": 288
+    },
+    {
+      "variant": {
+        "direction": 90.0
+      },
+      "y": 384
+    },
+    {
+      "variant": {
+        "direction": 112.5
+      },
+      "y": 480
+    },
+    {
+      "variant": {
+        "direction": 135.0
+      },
+      "y": 576
+    },
+    {
+      "variant": {
+        "direction": 157.5
+      },
+      "y": 672
+    },
+    {
+      "variant": {
+        "direction": 180.0
+      },
+      "y": 768
+    },
+    {
+      "variant": {
+        "direction": 202.5
+      },
+      "y": 864
+    },
+    {
+      "variant": {
+        "direction": 225.0
+      },
+      "y": 960
+    },
+    {
+      "variant": {
+        "direction": 247.5
+      },
+      "y": 1056
+    },
+    {
+      "variant": {
+        "direction": 270.0
+      },
+      "y": 1152
+    },
+    {
+      "variant": {
+        "direction": 292.5
+      },
+      "y": 1248
+    },
+    {
+      "variant": {
+        "direction": 315.0
+      },
+      "y": 1344
+    },
+    {
+      "variant": {
+        "direction": 337.5
+      },
+      "y": 1440
+    }
+  ]
+}

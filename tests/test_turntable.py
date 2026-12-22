@@ -148,6 +148,14 @@ class TestTurntable(unittest.TestCase):
             turntable.render(model, PALETTE, SIZE, (300, 300), 0)
         self.assertIsNone(render(turntable.Model(), 0).getbbox())  # an empty model has nothing to cut
 
+    def test_a_wheel_takes_its_sides_and_its_bevel(self):
+        wheel = turntable.Model().wheel(0, 4, 0, 10, 6, "red", sides=8, bevel=0.5)
+        self.assertEqual(len(wheel.faces), 8 * 3 + 2)
+        points = [point for face in wheel.faces for point in face]
+        radii = {round(math.hypot(y, z - 10), 6) for _, y, z in points}
+        self.assertEqual(radii, {5.5, 6})
+        self.assertEqual({round(x, 6) for x, _, _ in points}, {0, 0.5, 3.5, 4})
+
     def test_a_rod_is_a_cylinder_between_its_two_points(self):
         model = turntable.Model()
         model.rod((0, -4, 10), (0, 18, 10), 2, "red")
