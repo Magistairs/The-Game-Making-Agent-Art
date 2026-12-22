@@ -1,0 +1,39 @@
+{
+  "image": "sandbags.png",
+  "frames": 1,
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "frameMs": 120,
+  "rows": [
+    {
+      "variant": {
+        "piece": "east"
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "piece": "south"
+      },
+      "y": 64
+    },
+    {
+      "variant": {
+        "piece": "down"
+      },
+      "y": 128
+    },
+    {
+      "variant": {
+        "piece": "up"
+      },
+      "y": 192
+    },
+    {
+      "variant": {
+        "piece": "corner"
+      },
+      "y": 256
+    }
+  ]
+}

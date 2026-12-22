@@ -238,14 +238,13 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   from above and 8 in isometric view (`examples/truck/`, #489), and a tank whose turret turns and
   fires on its own sheet (`examples/tank/`, #492). Each example folder has a README that says how the example
   was made (#385).
-- Previews of an army, `examples/army/` (#517): six vehicles, three aircraft and nine buildings
+- An army, `examples/army/` (#517, #529): six vehicles, three aircraft and nine buildings
   drawn by `code-drawn` with `turntable.py`, with one camera, palette, light and outline, shown in
   the README as one animated scene. The buildings are drawn smaller than the scale of the vehicles,
-  on purpose. Only the previews are committed, not the scripts, palette or sheets, so nobody can
-  make them again from this repository.
-  Planned, not built yet (#529): pillar 2 asks for the script next to every asset, so the scripts
-  and palettes will be published here, as the owner chose on 2026-12-22. Until then the previews
-  stay, and their README says that the scripts are missing.
+  on purpose. The shadow of an aircraft is a sheet of its own, so that the game can raise the
+  machine above the ground. The scripts, two palettes and the sheets are committed: the sheets use
+  `sand.json`, and `slate.json` gives the same names other colours, for a second army from the same
+  scripts. Only the scripts that put the sheets together in the three preview images no longer exist.
 - Images from a real game, `examples/sunquest/` (#386, #388): a character walking in four
   directions and seven characters breathing open the README, and a boat opens its examples
   section. Antigravity drew them and the game's own scripts finished them: they show the level of

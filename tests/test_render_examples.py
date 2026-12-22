@@ -24,8 +24,8 @@ class RenderExamplesTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             examples = Path(folder) / "examples"
-            # The kit is checked by test_kit.py.
-            shutil.copytree(ROOT / "examples", examples, ignore=shutil.ignore_patterns("kit"))
+            # The kit is checked by test_kit.py, the many sheets of the army by test_code_drawn_redraw.py.
+            shutil.copytree(ROOT / "examples", examples, ignore=shutil.ignore_patterns("kit", "army"))
             outputs = [examples / name for name in (
                 "courier/courier-walk.png", "courier/courier-walk.json", "courier/courier-walk.gif",
                 "explosion/explosion.png", "explosion/explosion.json", "explosion/explosion.gif",

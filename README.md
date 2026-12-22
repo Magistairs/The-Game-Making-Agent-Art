@@ -81,8 +81,7 @@ The same need, a walk cycle, made by two processes of the plugin:
 ### Free art that a script can redraw
 
 Each one is a Python script and a palette file, with no generator, account or key. Run the script
-again to redraw it, for example after a palette change. Only the army, at the end, is shown as
-previews without its scripts.
+again to redraw it, for example after a palette change.
 
 <a href="examples/pixel-meadow/README.md"><img src="examples/pixel-meadow/meadow-preview.png" alt="A pixel-art herb gatherer with a straw hat, an auburn braid and a purple jacket holds flowers on a dirt path across a meadow, between bushes, stones and flowers" width="600"></a>
 
@@ -110,7 +109,7 @@ A [walk made with a rig](examples/rig-walk/README.md) is also in the examples.
 <a href="examples/army/README.md"><img src="examples/army/army-base.gif" alt="A military base seen from above: a tank circles a defence turret, a helicopter hovers over its pad, a fighter and a bomber fly over the buildings" width="600"></a>
 
 A whole army in one look, vehicles, aircraft and buildings, all drawn by code
-([about these previews](examples/army/README.md)).
+([its scripts and palettes](examples/army/README.md)).
 
 ## Install
 

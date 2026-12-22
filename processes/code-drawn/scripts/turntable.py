@@ -40,8 +40,8 @@ from PIL import Image, ImageColor, ImageDraw, ImageFilter
 TONE_CUTS = (0.15, 0.42, 0.62, 0.9)
 SAMPLE = 4  # the drawing is made this many times larger, then reduced
 EDGE_WIDTH = 0.45  # of the edges of the faces, in pixels of the final image
-WHEEL_SIDES = 14
-WHEEL_BEVEL = 1.2  # pixels cut from the rim of a wheel, on both sides
+WHEEL_SIDES = 14  # unless a wheel says otherwise
+WHEEL_BEVEL = 1.2  # pixels cut from the rim of a wheel, on both sides, unless it says otherwise
 
 
 def sub(a, b):
@@ -143,12 +143,12 @@ class Model:
             sections.append((z1, rect(x0, x1, y0, y1)))
         return self.stack(sections, material)
 
-    def wheel(self, x0, x1, y, z, radius, material):
-        """A wheel on an axle along x, from x0 to x1, its centre at (y, z)."""
+    def wheel(self, x0, x1, y, z, radius, material, sides=WHEEL_SIDES, bevel=WHEEL_BEVEL):
+        """A wheel on an axle along x, from x0 to x1, its centre at (y, z), its rim cut with `bevel`."""
         def ring(x, r):
-            return [(x, ry, rz) for ry, rz in circle(y, z, r, WHEEL_SIDES)]
-        return self.rings([ring(x0, radius - WHEEL_BEVEL), ring(x0 + WHEEL_BEVEL, radius),
-                           ring(x1 - WHEEL_BEVEL, radius), ring(x1, radius - WHEEL_BEVEL)], material)
+            return [(x, ry, rz) for ry, rz in circle(y, z, r, sides)]
+        return self.rings([ring(x0, radius - bevel), ring(x0 + bevel, radius),
+                           ring(x1 - bevel, radius), ring(x1, radius - bevel)], material)
 
     def drum(self, x, y, z0, z1, radius, material, sides=10, chamfer=0.0):
         """An upright cylinder: a barrel, a turret, a chimney."""

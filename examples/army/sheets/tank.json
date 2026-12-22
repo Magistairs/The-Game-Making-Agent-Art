@@ -1,0 +1,105 @@
+{
+  "image": "tank.png",
+  "frames": 1,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frameMs": 120,
+  "rows": [
+    {
+      "variant": {
+        "direction": 0.0
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "direction": 22.5
+      },
+      "y": 128
+    },
+    {
+      "variant": {
+        "direction": 45.0
+      },
+      "y": 256
+    },
+    {
+      "variant": {
+        "direction": 67.5
+      },
+      "y": 384
+    },
+    {
+      "variant": {
+        "direction": 90.0
+      },
+      "y": 512
+    },
+    {
+      "variant": {
+        "direction": 112.5
+      },
+      "y": 640
+    },
+    {
+      "variant": {
+        "direction": 135.0
+      },
+      "y": 768
+    },
+    {
+      "variant": {
+        "direction": 157.5
+      },
+      "y": 896
+    },
+    {
+      "variant": {
+        "direction": 180.0
+      },
+      "y": 1024
+    },
+    {
+      "variant": {
+        "direction": 202.5
+      },
+      "y": 1152
+    },
+    {
+      "variant": {
+        "direction": 225.0
+      },
+      "y": 1280
+    },
+    {
+      "variant": {
+        "direction": 247.5
+      },
+      "y": 1408
+    },
+    {
+      "variant": {
+        "direction": 270.0
+      },
+      "y": 1536
+    },
+    {
+      "variant": {
+        "direction": 292.5
+      },
+      "y": 1664
+    },
+    {
+      "variant": {
+        "direction": 315.0
+      },
+      "y": 1792
+    },
+    {
+      "variant": {
+        "direction": 337.5
+      },
+      "y": 1920
+    }
+  ]
+}
