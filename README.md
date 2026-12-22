@@ -92,6 +92,13 @@ A character and the meadow around it, 120x84 pixels shown at 5x: every pixel com
 |---|---|---|
 | <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="96"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="96"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="64"> |
 
+<a href="examples/truck/README.md"><img src="examples/truck/truck.gif" alt="A red truck seen from above, loaded with crates, a barrel and a sack, turning through 16 directions" width="192"></a>
+<a href="examples/truck/README.md"><img src="examples/truck/truck-isometric-preview.png" alt="The same truck in isometric view, in 8 directions" width="384"></a>
+
+A truck described once as volumes, then drawn in 16 directions seen from above and 8 in isometric
+view, with the same light ([how it was made](examples/truck/README.md)). For things with hard
+edges that turn: vehicles, turrets, crates.
+
 A [walk made with a rig](examples/rig-walk/README.md) is also in the examples.
 
 ## Install

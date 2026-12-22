@@ -368,8 +368,10 @@ class TestRedraw(unittest.TestCase):
                         "unchanged pixel-potion/pixel-potion.png",
                         "unchanged potion/potion.png",
                         "unchanged rig-walk/base.png",
+                        "unchanged truck/truck-isometric.png",
+                        "unchanged truck/truck.png",
                         "unchanged rig-walk/walk.json",
-                        "0 changed, 7 unchanged, 0 failed, 0 skipped")
+                        "0 changed, 9 unchanged, 0 failed, 0 skipped")
 
 
 if __name__ == "__main__":

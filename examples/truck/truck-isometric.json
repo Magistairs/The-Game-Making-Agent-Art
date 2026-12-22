@@ -1,0 +1,57 @@
+{
+  "image": "truck-isometric.png",
+  "frames": 1,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frameMs": 100,
+  "rows": [
+    {
+      "variant": {
+        "direction": 0
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "direction": 45
+      },
+      "y": 128
+    },
+    {
+      "variant": {
+        "direction": 90
+      },
+      "y": 256
+    },
+    {
+      "variant": {
+        "direction": 135
+      },
+      "y": 384
+    },
+    {
+      "variant": {
+        "direction": 180
+      },
+      "y": 512
+    },
+    {
+      "variant": {
+        "direction": 225
+      },
+      "y": 640
+    },
+    {
+      "variant": {
+        "direction": 270
+      },
+      "y": 768
+    },
+    {
+      "variant": {
+        "direction": 315
+      },
+      "y": 896
+    }
+  ]
+}
