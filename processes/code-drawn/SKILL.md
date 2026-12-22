@@ -26,9 +26,10 @@ gives the same file.
    chimneys sink in or stand out, within the style document's shading rules.
 5. When a reference image is given, list its details (clothes, straps, face, materials) and draw
    each one the grid can hold: do not simplify the subject unless the style document asks.
-6. A pixel-art sprite (a character, a building) can be made in two ways: here, exact, free and
-   replayed from a script; or by [agy-sprite](../agy-sprite/pixel.md), with a richer
-   look, agy quota and a committed image. When the project has not chosen, give the user both and
+6. A character or a building seen from the front or the side can be made in two ways: here, exact,
+   free and replayed from a script; or by [agy-sprite](../agy-sprite/SKILL.md) ([pixel
+   art](../agy-sprite/pixel.md) included), with a richer look, agy quota and a committed image.
+   When the project has not chosen, give the user both, recommend agy-sprite if agy is installed, and
    let them choose; with no user to ask, go on here.
 
 The palette file is a JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings:
@@ -82,12 +83,15 @@ Rules:
 ## Techniques
 
 For an outlined, shaded sprite, one hand-placed shade and the same line width everywhere
-look unfinished. Draw each part as a mask and compute its lines and shading from that mask:
-it costs no more per part. The values below are for the 64x64 example, in drawing pixels (`SCALE` times the
+look unfinished. Draw each part as a mask and compute its lines and shading from that mask.
+The values below are for the 64x64 example, in drawing pixels (`SCALE` times the
 output); adapt them to the asset and the style document, which wins over these techniques.
 
 - **Parts as masks.** One `L` image per part (head, arm, boot), filled with 255 by
   `ImageDraw`. List the parts from back to front, then paint each through its mask.
+- **Cut contours.** A character made of balls and capsules, or shaded by blurring its masks, looks
+  like a plastic toy. Mix corners and curves in each contour (jaw, elbow, hem, boot, fist), taper
+  the limbs, and let a sleeve grow out of the torso with no line at the shoulder.
 - **Two line widths.** The silhouette outline is thicker than the inner lines. Compute it
   from the union of the masks (`ImageChops.lighter`), grown with `ImageFilter.MaxFilter`,
   and paint it first. The inner line of a part is its mask minus `MinFilter` of it. Leave a
@@ -387,6 +391,12 @@ def draw(palette, direction, sail):
     ...
 ```
 
+In the directions of a character, what it wears on one side (a shoulder plate, a bag, a scar) stays
+on that side of its body: its right shoulder is on the left of the image from the front, on the
+right from behind. A mirrored view moves it to the other side: draw it again on its own side. From
+behind, draw its back, not its front. Check every direction, mirrored ones and special poses
+included.
+
 `draw.py` writes one sheet, one row per combination (the last axis changes fastest), and
 `<output>.json` with the keys of an animation (`frames` is 1 without `FRAMES`) and `rows`
 (`variant` and `y` of each row). Every image must have the size of the first one. To look at
@@ -405,6 +415,10 @@ After each run, look at the copy that `--preview` writes, enlarged with nearest-
 missing details, lines, shading, colours, differences from the style document), fix the script
 and run again. Do at least two such rounds, and go on until it matches, before committing the
 script and the PNG together, without the enlarged copy.
+
+In a session with the user, show them one still at game size before drawing its animation, its
+other views or anything that depends on it. When they name a fault, fix that fault and keep the rest
+of the drawing.
 
 When the project has a style contract, check the asset after the last fix round, before
 committing (`python` on Windows):

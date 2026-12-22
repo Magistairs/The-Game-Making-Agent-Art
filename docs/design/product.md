@@ -678,8 +678,9 @@ See [tests.md](tests.md).
   available and pixel-identical on re-run with the same Pillow version; `agy-sprite` aims at
   the better render, costs subscription quota and is optional; both cover pixel art. Each must
   win in its own situation: a project without agy, or needing exact replays, picks `code-drawn`;
-  a project with agy that wants richer sprites picks `agy-sprite`. For pixel art, the skills give
-  the user both; with no user to ask, `code-drawn` goes on, and `agy-sprite` only when the ticket
+  a project with agy that wants richer sprites picks `agy-sprite`. For a character or a building seen
+  from the front or the side, `code-drawn` gives the user both and recommends `agy-sprite` when agy
+  is installed; with no user to ask, `code-drawn` goes on, and `agy-sprite` only when the ticket
   or the plan names it (#347).
 - **Metric**: open choice for the human. Placeholder: for the same sprite brief, the human
   or the playtester judges whether each output matches the project's style document at
