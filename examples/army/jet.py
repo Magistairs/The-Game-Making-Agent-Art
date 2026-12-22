@@ -7,26 +7,19 @@ of the jet is the model's origin.
 Batch re-run, paths relative to examples/:
 draw: palette=army/sand.json output=army/sheets/jet.png
 """
+import sys
+from pathlib import Path
+
 from turntable import Model, circle, inset, point_on, render
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from army import face, section
 
 SIZE = (128, 128)
 ORIGIN = (64, 64)  # the middle of the image
 PITCH = 55
 VARIANTS = {"direction": [360 * i / 16 for i in range(16)]}
 FRAME_MS = 120
-
-
-def section(y, half, low, high):
-    """The outline of the body at this y: eight (x, y, z) points, from the belly and around."""
-    cut = 0.3 * half
-    return [(x, y, z) for x, z in ((-half + cut, low), (half - cut, low), (half, low + cut), (half, high - cut),
-                                   (half - cut, high), (-half + cut, high), (-half, high - cut), (-half, low + cut))]
-
-
-def face(a, b, j):
-    """The face between two outlines that starts at their point j."""
-    k = (j + 1) % 8
-    return [a[j], a[k], b[k], b[j]]
 
 
 def ridge(y):

@@ -39,7 +39,7 @@ def transport():
         model.box(x0, x1, -5.5, 8, 8, 12.4, "stow", chamfer=0.8)  # the fuel tanks
 
     # Bumper, bonnet with its wings, and the cab.
-    bumper = model.box(-15, 15, 38, 40.4, 8.4, 12.4, "frame", chamfer=0.6)
+    model.box(-15, 15, 38, 40.4, 8.4, 12.4, "frame", chamfer=0.6)
     low, high = rect(-10.5, 10.5, 24, 38), rect(-9, 9, 24, 36.4)
     bonnet = model.stack([(13, low), (19.4, low), (21, high)], "hull")
     nose = [(-10.5, 38, 13), (10.5, 38, 13), (10.5, 38, 19.4), (-10.5, 38, 19.4)]

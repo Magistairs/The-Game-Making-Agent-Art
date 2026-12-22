@@ -8,7 +8,13 @@ Units are pixels of the final image: x to the right, y forwards, z up.
 Batch re-run, paths relative to examples/:
 draw: palette=army/sand.json output=army/sheets/helicopter.png
 """
+import sys
+from pathlib import Path
+
 from turntable import Model, circle, inset, point_on, render
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from army import face, section
 
 SIZE = (128, 128)
 ORIGIN = (64, 64)  # the mast of the rotor, in the middle of the image
@@ -19,19 +25,6 @@ FRAME_MS = 120
 ROOF = 18  # the top of the body
 MAST = 25  # the height the rotor sits at: nothing of the helicopter in its reach is higher
 BOOM = 15  # the top of the tail boom
-
-
-def section(y, half, low, high):
-    """The outline of the body at this y: eight (x, y, z) points, from the belly and around."""
-    cut = 0.3 * half
-    return [(x, y, z) for x, z in ((-half + cut, low), (half - cut, low), (half, low + cut), (half, high - cut),
-                                   (half - cut, high), (-half + cut, high), (-half, high - cut), (-half, low + cut))]
-
-
-def face(a, b, j):
-    """The face between two outlines that starts at their point j."""
-    k = (j + 1) % 8
-    return [a[j], a[k], b[k], b[j]]
 
 
 def helicopter():
