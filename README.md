@@ -81,7 +81,8 @@ The same need, a walk cycle, made by two processes of the plugin:
 ### Free art that a script can redraw
 
 Each one is a Python script and a palette file, with no generator, account or key. Run the script
-again to redraw it, for example after a palette change.
+again to redraw it, for example after a palette change. Only the army, at the end, is shown as
+previews without its scripts.
 
 <a href="examples/pixel-meadow/README.md"><img src="examples/pixel-meadow/meadow-preview.png" alt="A pixel-art herb gatherer with a straw hat, an auburn braid and a purple jacket holds flowers on a dirt path across a meadow, between bushes, stones and flowers" width="600"></a>
 

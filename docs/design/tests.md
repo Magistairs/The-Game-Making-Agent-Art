@@ -248,7 +248,9 @@ no reference there yet: only their exit code is checked.
 An image a doc shows (the README examples) is committed with its script and palette, or, for
 an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
 finished it and are still in that game's repository; #397, #398 and #399 brought the same steps
-into the plugin, but these images were not made again with them; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
+into the plugin, but these images were not made again with them; its boat has no prompt; and except
+`examples/army/`, previews without their scripts, so no test redraws them: an open choice in
+[product.md](product.md)): `tests/test_plugin.py` fails on a local link or image
 that does not exist (or a link to a heading a Markdown file does not have), and on a `plugin
 install` line that does not match the manifests. It also fails when a skill description of
 `processes/` or `skills/` does not start with `Use when` or is over 300 characters, and when
