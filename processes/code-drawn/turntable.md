@@ -154,7 +154,7 @@ directions would be 16 x 16 images. Draw two sheets, and let the game draw one o
 - **A turn of the part is a row of its sheet.** The row is the direction of the part on the
   screen, not its angle to the subject: a turret turned 30 degrees clockwise on a hull that
   heads 90 uses the row of 120.
-- **A movement of the part is its `FRAMES`** (a recoil, a hatch that opens): build one model per
+- **A movement of the part is its `FRAMES`** (a recoil, a hatch that slides): build one model per
   frame, outside `draw`, and `draw(palette, direction, frame)` renders the one of its frame.
   Volumes must not cross in any frame: a barrel that recoils gets shorter in front of a sleeve
   that stays, it does not enter the turret.
@@ -179,7 +179,7 @@ def draw(palette, step):
     turn = 22.5 * (step % 16)
     body, aim = (0, turn) if step < 16 else (turn, 0)  # the turret turns, then the hull under it
     image = HULL["draw"](palette, body)
-    image.alpha_composite(TURRET["draw"](palette, aim, 0))
+    image.alpha_composite(TURRET["draw"](palette, aim, 0))  # frame 0; no third argument without FRAMES
     return image
 ```
 

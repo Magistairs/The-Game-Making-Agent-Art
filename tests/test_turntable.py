@@ -165,6 +165,14 @@ class TestTurntable(unittest.TestCase):
         box = render(model, 0, pitch=90, ink=0, shadow=0).getchannel("A").point(
             lambda value: 255 * (value > 127)).getbbox()
         self.assertEqual(box, (26, 34, 38, 46))
+        # Steep but leaning: its ends stay round and square to its axis.
+        start, end = (0, 0, 0), (8, 0, 19)
+        ends = turntable.Model().rod(start, end, 3, "red").faces[:2]
+        for centre, ring in zip((start, end), ends):
+            for point in ring:
+                spoke = turntable.sub(point, centre)
+                self.assertAlmostEqual(turntable.dot(spoke, spoke), 9)
+                self.assertAlmostEqual(turntable.dot(spoke, end), 0)
 
     def test_offset_gives_the_pixel_a_point_of_the_model_is_drawn_at(self):
         point = (9, -6, 12)

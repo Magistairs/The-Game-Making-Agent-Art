@@ -163,7 +163,7 @@ class Model:
     def rod(self, start, end, radius, material, sides=8):
         """A cylinder from one (x, y, z) point to another: a gun barrel, a pipe, a mast."""
         axis = unit(sub(end, start))
-        across = unit((-axis[1], axis[0], 0.0)) if abs(axis[2]) < 0.9 else (1.0, 0.0, 0.0)
+        across = unit((-axis[1], axis[0], 0.0)) if axis[0] or axis[1] else (1.0, 0.0, 0.0)
         up = (axis[1] * across[2] - axis[2] * across[1], axis[2] * across[0] - axis[0] * across[2],
               axis[0] * across[1] - axis[1] * across[0])
         turns = [(math.cos(2 * math.pi * i / sides), math.sin(2 * math.pi * i / sides))
