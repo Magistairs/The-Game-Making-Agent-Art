@@ -79,6 +79,17 @@ class TestTurntable(unittest.TestCase):
             dominant = max(range(3), key=lambda channel: pixel[channel])
             self.assertEqual(dominant, 2 if nearer == "blue" else 0, (angle, pixel))
 
+    def test_parts_at_the_same_depth_keep_the_order_of_the_model(self):
+        # Two parts that cover no common area, their centres at the same depth but for the last
+        # digit of a sum, which changes with the Python version: the order must not follow it.
+        def part(depth):
+            return {"faces": [], "normals": [], "centre": (0.0, depth, 0.0)}
+        apart = [[(0, 0), (4, 0), (4, 4), (0, 4)], [(10, 0), (14, 0), (14, 4), (10, 4)]]
+        view = (0.0, 1.0, 0.0)
+        for first, second in ((3.0, 3.0 - 1e-13), (3.0 - 1e-13, 3.0)):
+            self.assertEqual(turntable.order([part(first), part(second)], view, apart), [0, 1])
+        self.assertEqual(turntable.order([part(3.0), part(2.0)], view, apart), [1, 0])
+
     def test_the_light_stays_on_the_same_side_of_the_image_while_the_subject_turns(self):
         model = turntable.Model()
         model.box(-6, 6, -10, 10, 0, 14, "red")

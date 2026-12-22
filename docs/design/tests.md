@@ -51,7 +51,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   one line, and `redraw.py` fails a GIF preview of such a sheet.
 - `turntable.py` (`tests/test_turntable.py`): a box seen from above is its top in one lit tone;
   the part nearer the camera is drawn last in 16 directions and three pitches, whatever the
-  order of the model; the light stays on the same side of the image while the subject turns; a
+  order of the model, and parts at the same depth keep that order whatever the last digit of
+  the sums; the light stays on the same side of the image while the subject turns; a
   mark shows only when its face does, and keeps its palette colour when flat; the outline and
   the cast shadow can be turned off; a drawing that reaches the edge of the image is refused,
   and so is one that lies outside it; a rod is a cylinder between its two points in every

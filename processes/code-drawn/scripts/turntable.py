@@ -302,7 +302,9 @@ def order(parts, view, outlines):
             elif found < 0:
                 later[j].add(i)
                 waits[i] += 1
-    depth = [dot(part["centre"], view) for part in parts]
+    # Rounded: two parts at the same depth (a symmetric pair, two rods end to end seen from the
+    # side) keep the order of the model, whatever the last digit of the sums.
+    depth = [round(dot(part["centre"], view), 6) for part in parts]
     left, result = set(range(count)), []
     while left:
         chosen = min(left, key=lambda i: (max(waits[i], 0), depth[i], i))
