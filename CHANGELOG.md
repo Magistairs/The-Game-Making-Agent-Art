@@ -6,7 +6,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
-- New example: previews of [an army](examples/army/README.md), eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look
+- New example: [an army](examples/army/README.md), eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look, with their scripts, their sheets and two palettes
 - `cut_sheet.py` (`agy-sprite`) takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before.
 - The art guide says that image generation is a human step or a process the user chose (it said a human step only), and names the project's capture command where it named a tgma configuration key alone.
 - The declaration of `setup` names the style contract among the files it writes, and the two scripts that check them (`contract.py`, `plan.py check`).
@@ -19,6 +19,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - New example: [a truck](examples/truck/README.md) in 16 directions seen from above and 8 in isometric view, from one model
 - A part that moves on its own on such a subject (a turret that turns on its hull, a barrel that recoils) is a second sheet the game draws over the first, at the same place: the guide says how to build the two so that drawing the part last is always right, and how to review them together. `turntable.py` gains `Model.rod` (a cylinder between two points: a gun barrel, a pipe) and `offset` (where a pivot away from the origin lands on the screen), and `render` now refuses a subject that lies entirely outside the image instead of giving a blank one
 - New example: [a tank](examples/tank/README.md), its hull in 16 directions and its turret in 16 directions and 4 frames of a shot
+- `Model.wheel` of `turntable.py` takes the number of sides and the bevel of the rim, for a small wheel or a thin disc
 
 ## v0.5.0 (2026-12-21)
 

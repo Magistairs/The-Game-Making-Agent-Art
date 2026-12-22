@@ -1,0 +1,33 @@
+{
+  "image": "headquarters.png",
+  "frames": 1,
+  "frameWidth": 176,
+  "frameHeight": 176,
+  "frameMs": 120,
+  "rows": [
+    {
+      "variant": {
+        "direction": 0
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "direction": 90
+      },
+      "y": 176
+    },
+    {
+      "variant": {
+        "direction": 180
+      },
+      "y": 352
+    },
+    {
+      "variant": {
+        "direction": 270
+      },
+      "y": 528
+    }
+  ]
+}

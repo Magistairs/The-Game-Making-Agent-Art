@@ -232,14 +232,11 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   (`examples/pixel-meadow/`, below), and a truck described once as volumes, in 16 directions seen
   from above and 8 in isometric view (`examples/truck/`, #489). Each example folder has a README that says how the example
   was made (#385).
-- Previews of an army, `examples/army/` (#517): six vehicles, three aircraft and nine buildings
+- An army, `examples/army/` (#517, #529): six vehicles, three aircraft and nine buildings
   drawn by `code-drawn` with `turntable.py`, with one camera, palette, light and outline, shown in
   the README as one animated scene. The buildings are drawn smaller than the scale of the vehicles,
-  on purpose. Only the previews are committed, not the scripts, palette or sheets, so nobody can
-  make them again from this repository.
-  **Open choice for the human**: pillar 2 asks for the script next to every asset, and no decision
-  exempts this folder. Either commit the scripts and palette, or record an exception. Placeholder:
-  the previews stay, and their README says that the scripts are missing.
+  on purpose. Its scripts, two palettes and sheets are committed. Only the scripts that put the
+  sheets together in the three preview images no longer exist.
 - Images from a real game, `examples/sunquest/` (#386, #388): a character walking in four
   directions and seven characters breathing open the README, and a boat opens its examples
   section. Antigravity drew them and the game's own scripts finished them: they show the level of

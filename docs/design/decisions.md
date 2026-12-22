@@ -136,3 +136,9 @@ This is guidance for choosing examples. The current milestone stays unchanged.
 - **Why:** in Sunquest the user chose unattended drawing tickets with a first draw and up to 2 retouches decided by the agent, as the first images were already very good; the skill's "only when the user asks" contradicted that project choice.
 - **Replaces:** "agy is not run again unless the user asks" in product.md and the three skill lines that said it.
 - **Refused:** a retouch limit set by the plugin itself (each project decides how to spend its quota); retouching after a quota or run failure.
+
+## 2026-12-22 The army example is published with its scripts
+- **Decision:** `examples/army/` holds the scripts, palettes and sheets of its vehicles, aircraft and buildings, copied from the owner's game. The rest of that game's art stays out.
+- **Why:** pillar 2 asks for the script next to every asset, and the folder showed previews nobody could make again (#529).
+- **Replaces:** the open choice in product.md about this folder.
+- **Refused:** a recorded exception that keeps the previews alone.
