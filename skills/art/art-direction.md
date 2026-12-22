@@ -11,6 +11,9 @@ coherence contract every asset follows.
   background, UI).
 - **Readability**: the player, enemies, hazards and pickups stand out from the
   background by value (light against dark) before hue, and by silhouette.
+- **Density of the scenery**: how full a map is. One ground tile with units on it looks empty:
+  plan the ground variants, borders and props (trees, fences, houses, clutter) with the first
+  units, and judge a full screen of the game, not single assets.
 - **Coherence contract**: camera perspective, outline weight and colour, shading and
   lighting model, contrast rules. The look serves the design doc's tone line, which the
   audio direction also cites.
