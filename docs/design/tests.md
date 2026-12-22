@@ -55,8 +55,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   the sums; the light stays on the same side of the image while the subject turns; a
   mark shows only when its face does, and keeps its palette colour when flat; the outline and
   the cast shadow can be turned off; a drawing that reaches the edge of the image is refused,
-  and so is one that lies outside it; a rod is a cylinder between its two points in every
-  direction; `offset` gives the pixel a point of the model is drawn at; a part drawn on its own
+  and so is one that lies outside it; a wheel takes its number of sides and its bevel; a rod is a
+  cylinder between its two points in every direction; `offset` gives the pixel a point of the model is drawn at; a part drawn on its own
   sheet without shadow, laid over the sheet of the subject, covers it where it stands;
   the script of `turntable.md` runs through `draw.py` and `redraw.py` in a new interpreter, and
   gives the same pixels again.

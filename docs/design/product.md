@@ -241,8 +241,10 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
 - An army, `examples/army/` (#517, #529): six vehicles, three aircraft and nine buildings
   drawn by `code-drawn` with `turntable.py`, with one camera, palette, light and outline, shown in
   the README as one animated scene. The buildings are drawn smaller than the scale of the vehicles,
-  on purpose. Its scripts, two palettes and sheets are committed. Only the scripts that put the
-  sheets together in the three preview images no longer exist.
+  on purpose. The shadow of an aircraft is a sheet of its own, so that the game can raise the
+  machine above the ground. The scripts, two palettes and the sheets are committed: the sheets use
+  `sand.json`, and `slate.json` gives the same names other colours, for a second army from the same
+  scripts. Only the scripts that put the sheets together in the three preview images no longer exist.
 - Images from a real game, `examples/sunquest/` (#386, #388): a character walking in four
   directions and seven characters breathing open the README, and a boat opens its examples
   section. Antigravity drew them and the game's own scripts finished them: they show the level of
