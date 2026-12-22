@@ -26,8 +26,13 @@ def render(model, angle, **options):
     return turntable.render(model, PALETTE, SIZE, ORIGIN, angle, **options)
 
 
+def pixels_of(image):
+    pixels = image.load()
+    return [pixels[x, y] for y in range(image.height) for x in range(image.width)]
+
+
 def colours(image):
-    return {pixel[:3] for pixel in image.get_flattened_data() if pixel[3] == 255}
+    return {pixel[:3] for pixel in pixels_of(image) if pixel[3] == 255}
 
 
 def brightness(pixel):
@@ -113,7 +118,7 @@ class TestTurntable(unittest.TestCase):
         both = render(model, 30)
         self.assertIn((0, 0, 0), colours(both))
         def cast(image):  # the ground shadow: blue, half transparent
-            return [pixel for pixel in image.get_flattened_data() if near(pixel, (10, 10, 100, 128))]
+            return [pixel for pixel in pixels_of(image) if near(pixel, (10, 10, 100, 128))]
         self.assertGreater(len(cast(both)), 20)
         bare = render(model, 30, ink=0, shadow=0)
         self.assertNotIn((0, 0, 0), colours(bare))
@@ -128,6 +133,8 @@ class TestTurntable(unittest.TestCase):
             turntable.render(model, PALETTE, SIZE, (32, 32), 0)
         self.assertIn("64x64 image at angle 0", str(raised.exception))
         turntable.render(model, PALETTE, SIZE, (32, 32), 90)  # upright, it is shorter on the screen
+        with self.assertRaises(ValueError):  # wholly outside: a blank image otherwise
+            turntable.render(model, PALETTE, SIZE, (300, 300), 0)
 
     def test_the_script_of_the_guide_runs_through_draw_and_redraw(self):
         guide = (ROOT / "processes" / "code-drawn" / "turntable.md").read_text(encoding="utf-8")

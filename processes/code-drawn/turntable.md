@@ -68,7 +68,8 @@ returns it:
 - `box(x0, x1, y0, y1, z0, z1, material, chamfer=0)`: a box, its top edges cut with `chamfer`.
 - `stack([(z, outline), ...], material)`: outlines of `(x, y)` points from the bottom to the top,
   joined by flat faces. A bonnet or a roof is a box whose last outline is smaller.
-- `drum(x, y, z0, z1, radius, material, sides=10)`: an upright cylinder (a barrel, a chimney).
+- `drum(x, y, z0, z1, radius, material, sides=10, chamfer=0)`: an upright cylinder (a barrel, a
+  chimney), its top edge cut with `chamfer`.
 - `wheel(x0, x1, y, z, radius, material)`: a wheel on an axle along `x`.
 - `rings(rings, material)`: any volume through rings of `(x, y, z)` points.
 
@@ -127,8 +128,8 @@ another or wholly behind it. So:
 
 ## Review
 
-`render` refuses an image whose drawing reaches the edge (it would be cut): make the image larger
-or move the origin. Then look at every direction, not at one:
+`render` refuses an image whose drawing reaches the edge or lies outside it (it would be cut): make
+the image larger or move the origin. Then look at every direction, not at one:
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.png --scale 3 --columns 4 --ground "#rrggbb"

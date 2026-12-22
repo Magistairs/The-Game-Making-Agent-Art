@@ -434,7 +434,7 @@ def write_outputs(image, rows, frame_ms, limits, output_path, preview, scale, gi
 def positive(text):
     value = int(text)
     if value < 1:
-        raise argparse.ArgumentTypeError("the scale must be 1 or more")
+        raise argparse.ArgumentTypeError("the value must be 1 or more")
     return value
 
 
@@ -459,7 +459,8 @@ if __name__ == "__main__":
     parser.add_argument("palette")
     parser.add_argument("output")
     parser.add_argument("--preview", help="also write the image enlarged with nearest-neighbour; "
-                                          "a .gif file animates the frames of an animation")
+                                          "a .gif file animates the frames of an animation, or "
+                                          "the rows of VARIANTS without FRAMES")
     parser.add_argument("--scale", type=positive, default=8, help="enlargement of the preview (8)")
     parser.add_argument("--ground", type=ground_colour,
                         help='background of the preview, "#rrggbb" (required for a GIF)')

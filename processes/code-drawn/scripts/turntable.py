@@ -34,6 +34,10 @@ from PIL import Image, ImageColor, ImageDraw, ImageFilter
 
 # The light a face receives (-1 to 1) from which each of the four lighter tones starts.
 TONE_CUTS = (0.15, 0.42, 0.62, 0.9)
+SAMPLE = 4  # the drawing is made this many times larger, then reduced
+EDGE_WIDTH = 0.45  # of the edges of the faces, in pixels of the final image
+WHEEL_SIDES = 14
+WHEEL_BEVEL = 1.2  # pixels cut from the rim of a wheel, on both sides
 
 
 def sub(a, b):
@@ -135,13 +139,12 @@ class Model:
             sections.append((z1, rect(x0, x1, y0, y1)))
         return self.stack(sections, material)
 
-    def wheel(self, x0, x1, y, z, radius, material, sides=14, bevel=1.2):
+    def wheel(self, x0, x1, y, z, radius, material):
         """A wheel on an axle along x, from x0 to x1, its centre at (y, z)."""
         def ring(x, r):
-            return [(x, y + r * math.cos(2 * math.pi * i / sides), z + r * math.sin(2 * math.pi * i / sides))
-                    for i in range(sides)]
-        return self.rings([ring(x0, radius - bevel), ring(x0 + bevel, radius),
-                           ring(x1 - bevel, radius), ring(x1, radius - bevel)], material)
+            return [(x, ry, rz) for ry, rz in circle(y, z, r, WHEEL_SIDES)]
+        return self.rings([ring(x0, radius - WHEEL_BEVEL), ring(x0 + WHEEL_BEVEL, radius),
+                           ring(x1 - WHEEL_BEVEL, radius), ring(x1, radius - WHEEL_BEVEL)], material)
 
     def drum(self, x, y, z0, z1, radius, material, sides=10, chamfer=0.0):
         """An upright cylinder: a barrel, a turret, a chimney."""
@@ -295,17 +298,17 @@ def order(parts, view, outlines):
     return result
 
 
-def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0.78), sample=4,
-           shadow=0.6, ink=1.1, line=0.45):
+def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0.78),
+           shadow=0.6, ink=1.1):
     """The model as an RGBA image of this size, turned by `angle` degrees.
 
     origin: the pixel where the model's (0, 0, 0) lands, the same in every direction: the point
     the game places and turns the subject by. light: the direction towards the light in ground
-    space. sample: the drawing is made this many times larger, then reduced. shadow: the length
-    of the cast shadow as a share of the true one, 0 for none. ink: the width of the silhouette
-    outline in pixels, 0 for none. line: the width of the edges of the faces.
+    space. shadow: the length of the cast shadow as a share of the true one, 0 for none. ink: the
+    width of the silhouette outline in pixels, 0 for none.
 
-    Raises ValueError when the drawing reaches the edge of the image: it would be cut.
+    Raises ValueError when the drawing reaches the edge of the image, or lies outside it: it would
+    be cut.
     """
     a, p = math.radians(angle), math.radians(pitch)
     forward, right = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
@@ -318,8 +321,8 @@ def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0
 
     def screen(point):
         # Whole numbers: the same pixels whatever the platform's rounding of the last digit.
-        return (round((origin[0] + point[0]) * sample),
-                round((origin[1] + point[1] * math.sin(p) - point[2] * math.cos(p)) * sample))
+        return (round((origin[0] + point[0]) * SAMPLE),
+                round((origin[1] + point[1] * math.sin(p) - point[2] * math.cos(p)) * SAMPLE))
 
     parts, outlines = [], []
     for part in model.parts:
@@ -328,12 +331,12 @@ def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0
         parts.append({"faces": faces, "normals": [ground(normal) for normal in part.normals],
                       "centre": ground(part.centre), "part": part})
 
-    width, height = size[0] * sample, size[1] * sample
+    width, height = size[0] * SAMPLE, size[1] * SAMPLE
     picture = Image.new("RGBA", (width, height))
     pen = ImageDraw.Draw(picture)
     cast = Image.new("L", (width, height))
     cast_pen = ImageDraw.Draw(cast)
-    edge = max(1, round(line * sample))
+    edge = max(1, round(EDGE_WIDTH * SAMPLE))
     edge_tint = rgb(palette["ink_tint"])
     for index in order(parts, view, outlines):
         item = parts[index]
@@ -359,7 +362,7 @@ def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0
                 fill = tint if option else toned(tint, dot(normal, light), palette)
                 pen.polygon(flat, fill=fill + (255,))
             else:
-                pen.line(flat, fill=rgb(palette[colour]) + (255,), width=max(1, round(option * sample)),
+                pen.line(flat, fill=rgb(palette[colour]) + (255,), width=max(1, round(option * SAMPLE)),
                          joint="curve")
 
     result = Image.new("RGBA", (width, height))
@@ -369,13 +372,14 @@ def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0
         result = Image.new("RGBA", (width, height), tint[:3] + (0,))
         result.putalpha(cast.point(lambda value: value * alpha // 255))
     if ink:
-        grown = picture.getchannel("A").filter(ImageFilter.MaxFilter(2 * round(ink * sample) + 1))
+        grown = picture.getchannel("A").filter(ImageFilter.MaxFilter(2 * round(ink * SAMPLE) + 1))
         result.paste(rgb(palette["ink"]) + (255,), mask=grown)
     result.alpha_composite(picture)
     result = result.resize(size, Image.Resampling.LANCZOS)
     # Reducing leaves a trace of alpha a few pixels around the drawing: it does not count.
     box = result.getchannel("A").point(lambda value: 255 if value >= 16 else 0).getbbox()
-    if box and (box[0] == 0 or box[1] == 0 or box[2] == size[0] or box[3] == size[1]):
-        raise ValueError("the drawing reaches the edge of the {}x{} image at angle {:g}: make the image "
+    outside = box is None and model.parts
+    if outside or box and (box[0] == 0 or box[1] == 0 or box[2] == size[0] or box[3] == size[1]):
+        raise ValueError("the drawing reaches or passes the edge of the {}x{} image at angle {:g}: make the image "
                          "larger or move the origin".format(size[0], size[1], angle))
     return result
