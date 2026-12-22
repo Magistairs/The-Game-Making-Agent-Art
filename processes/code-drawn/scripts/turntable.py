@@ -26,7 +26,11 @@ with a face's colour for its edges) and `ground_shadow` ("#rrggbbaa", the cast s
 Parts are drawn from the farthest to the nearest. Two parts that do not cross are split by the
 plane of a face of one of them, and the side of that plane the camera is on says which is in
 front. Parts that cross have no right order: keep each volume outside the others (touching is
-fine), and split a concave shape into convex parts. The guide is ../turntable.md.
+fine), and split a concave shape into convex parts.
+
+A part that turns on its own (a turret on its hull) is another model on another sheet, rendered
+with the same origin and without cast shadow, which the game draws over the first.
+The guide is ../turntable.md.
 """
 import math
 
@@ -155,6 +159,20 @@ class Model:
         else:
             sections.append((z1, circle(x, y, radius, sides)))
         return self.stack(sections, material)
+
+    def rod(self, start, end, radius, material, sides=8):
+        """A cylinder from one (x, y, z) point to another: a gun barrel, a pipe, a mast."""
+        axis = unit(sub(end, start))
+        across = unit((-axis[1], axis[0], 0.0)) if axis[0] or axis[1] else (1.0, 0.0, 0.0)
+        up = (axis[1] * across[2] - axis[2] * across[1], axis[2] * across[0] - axis[0] * across[2],
+              axis[0] * across[1] - axis[1] * across[0])
+        turns = [(math.cos(2 * math.pi * i / sides), math.sin(2 * math.pi * i / sides))
+                 for i in range(sides)]
+
+        def ring(centre):
+            return [tuple(centre[k] + radius * (c * across[k] + s * up[k]) for k in range(3))
+                    for c, s in turns]
+        return self.rings([ring(start), ring(end)], material)
 
 
 def rect(x0, x1, y0, y1):
@@ -287,7 +305,9 @@ def order(parts, view, outlines):
             elif found < 0:
                 later[j].add(i)
                 waits[i] += 1
-    depth = [dot(part["centre"], view) for part in parts]
+    # Rounded: two parts at the same depth (a symmetric pair, two rods end to end seen from the
+    # side) keep the order of the model, whatever the last digit of the sums.
+    depth = [round(dot(part["centre"], view), 6) for part in parts]
     left, result = set(range(count)), []
     while left:
         chosen = min(left, key=lambda i: (max(waits[i], 0), depth[i], i))
@@ -296,6 +316,19 @@ def order(parts, view, outlines):
         for j in later[chosen]:
             waits[j] -= 1
     return result
+
+
+def offset(point, angle, pitch=55.0):
+    """Where a point (x, y, z) of the model lands on the screen, from the origin, at this angle.
+
+    For a part drawn on its own sheet whose pivot is not the origin of the subject (a turret at
+    the back of a hull): the game draws the part at the place of the subject plus this offset of
+    the pivot, rounded.
+    """
+    a, p = math.radians(angle), math.radians(pitch)
+    x, y, z = point
+    return (-x * math.sin(a) + y * math.cos(a),
+            (x * math.cos(a) + y * math.sin(a)) * math.sin(p) - z * math.cos(p))
 
 
 def render(model, palette, size, origin, angle, pitch=55.0, light=(-0.5, 0.38, 0.78),

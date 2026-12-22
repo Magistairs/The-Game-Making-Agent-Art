@@ -201,7 +201,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   takes one of five flat tones computed from the light, so this is not pixel art and `--palette-only`
   fails. It refuses a drawing that reaches the edge of the image or lies outside it. The guide
   `turntable.md` keeps it away from characters, animals and anything seen from the front or the side,
-  and has every direction reviewed.
+  and has every direction reviewed. A part that moves on its own (a turret on its hull, a barrel that
+  recoils) is a second sheet, without cast shadow and wholly above the subject, which the game draws
+  over the first; a third script reviews the two together (#492).
   In the directions of a character, what it wears on one side stays on that side of its body and
   shows its back from behind, mirrored views included. In a session with the user, the skill shows
   one still at game size before drawing the animation or the other views (#497).
@@ -229,8 +231,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), a
   16x16 pixel-art potion with its 8x preview, and a pixel-art meadow scene with its 5x preview
-  (`examples/pixel-meadow/`, below), and a truck described once as volumes, in 16 directions seen
-  from above and 8 in isometric view (`examples/truck/`, #489). Each example folder has a README that says how the example
+  (`examples/pixel-meadow/`, below), a truck described once as volumes, in 16 directions seen
+  from above and 8 in isometric view (`examples/truck/`, #489), and a tank whose turret turns and
+  fires on its own sheet (`examples/tank/`, #492). Each example folder has a README that says how the example
   was made (#385).
 - Previews of an army, `examples/army/` (#517): six vehicles, three aircraft and nine buildings
   drawn by `code-drawn` with `turntable.py`, with one camera, palette, light and outline, shown in
