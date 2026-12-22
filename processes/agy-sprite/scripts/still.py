@@ -20,9 +20,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # the imports below would otherwise write __pycache__
 
-from PIL import Image
-
-from sheet import cut_out, read_kind, scaled, solid
+from sheet import read_cut_out, read_kind, scaled, solid
 
 
 def main(argv=None):
@@ -33,12 +31,7 @@ def main(argv=None):
     parser.add_argument("--kind", required=True, help="a kind name of the contract")
     arguments = parser.parse_args(argv)
     kind, unit = read_kind(arguments.contract, arguments.kind)
-    try:
-        with Image.open(arguments.image, formats=["PNG", "JPEG"]) as image:
-            keyed = cut_out(image)
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-        print(f"{arguments.image}: cannot read the image ({error})", file=sys.stderr)
-        return 2
+    keyed = read_cut_out(arguments.image)
     mask = solid(keyed)
     right, bottom = mask.width - 1, mask.height - 1
     box = mask.getbbox()
