@@ -54,9 +54,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   order of the model; the light stays on the same side of the image while the subject turns; a
   mark shows only when its face does, and keeps its palette colour when flat; the outline and
   the cast shadow can be turned off; a drawing that reaches the edge of the image is refused;
-  the same model gives the same pixels; the script of `turntable.md` runs through `draw.py`
-  and `redraw.py` in a new interpreter; the isometric truck of `examples/truck/` builds no
-  model of its own.
+  the script of `turntable.md` runs through `draw.py` and `redraw.py` in a new interpreter, and
+  gives the same pixels again.
 - `draw.py --palette-only`: accepts palette colours and full transparency, and writes
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local

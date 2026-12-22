@@ -86,7 +86,6 @@ class Part:
         """A flat shape on a face (a window, a stripe): it shows when that side of the part does.
 
         It takes the tone of the face, or keeps its palette colour with `flat` (a lamp, a glint).
-        Give its points just outside the face (0.01), or the face may hide it.
         """
         points = list(points)
         self.marks.append(("fill", points, colour, flat, away(points, self.centre)))

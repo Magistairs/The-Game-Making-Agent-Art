@@ -33,8 +33,8 @@ gives the same file.
 7. A hard-edged subject that turns in a game seen from above or in isometric view (a vehicle, a
    turret, a crate) is described once as volumes and drawn in every direction: read
    [One subject in many directions](turntable.md) and follow it in place of the Techniques below.
-   A character or an animal in several directions is not for this process: use
-   [agy-sprite](../agy-sprite/SKILL.md).
+   Do not describe a character or an animal as volumes: use [agy-sprite](../agy-sprite/SKILL.md),
+   or for pixel art choose as in point 6.
 
 The palette file is a JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings:
 

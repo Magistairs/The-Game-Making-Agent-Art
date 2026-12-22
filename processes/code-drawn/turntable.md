@@ -10,9 +10,8 @@ directions cost one description.
   cart, or a crate, a machine or a building shown from several sides.
 - The subject has hard edges and flat faces. A truck, a tank or a house is made of boxes; a
   character, an animal, a tree or a piece of cloth is not, and comes out as a toy made of blocks.
-  For those, use [agy-sprite](../agy-sprite/SKILL.md), or draw each direction by hand.
-- Not for a front or a side view: with one direction to draw, the usual techniques of
-  [the skill](SKILL.md#techniques) give a better drawing.
+  For those, use [agy-sprite](../agy-sprite/SKILL.md).
+- Not for anything seen from the front or the side: use [agy-sprite](../agy-sprite/SKILL.md) too.
 - Not for pixel art: the edges are smoothed and the tones are computed, so `palette-only` fails.
 
 ## The drawing script
@@ -57,7 +56,7 @@ the ground at `z = 0`. Put (0, 0, 0) where the game turns the subject: the middl
 
 `direction` turns clockwise on the screen and 0 faces east, as `atan2(dy, dx)` of a move in
 degrees. The game picks the row `round(angle / step) % count`. Take the pitch, the light
-(`light=`, towards the light, x east, y south, z up) and the outline width (`ink=`) from the style
+(`light=`, towards the light, x east, y south, z up and above 0) and the outline width (`ink=`) from the style
 document: one camera and one light for every subject of the project. Never mirror a direction to
 save a row: the light would change sides.
 

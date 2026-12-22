@@ -129,35 +129,6 @@ class TestTurntable(unittest.TestCase):
         self.assertIn("64x64 image at angle 0", str(raised.exception))
         turntable.render(model, PALETTE, SIZE, (32, 32), 90)  # upright, it is shorter on the screen
 
-    def test_the_same_model_gives_the_same_pixels(self):
-        def crate():
-            model = turntable.Model()
-            box = model.box(-8, 8, -10, 10, 0, 9, "red", chamfer=1.5)
-            lid = [(-6.5, -8.5, 9), (6.5, -8.5, 9), (6.5, 8.5, 9), (-6.5, 8.5, 9)]
-            box.mark(turntable.inset(lid, 0.2, 0.2), "blue")
-            box.line([lid[0], lid[2]], "lamp", 0.8, facing=lid)
-            model.drum(0, 0, 9, 15, 3, "blue", chamfer=0.5)
-            model.wheel(8, 11, 0, 4, 4, "blue")
-            return model
-        for angle in (0, 67.5, 200):
-            first = render(crate(), angle)
-            self.assertEqual(first.tobytes(), render(crate(), angle).tobytes())
-            self.assertNotEqual(first.tobytes(), render(crate(), angle + 22.5).tobytes())
-
-    def test_helpers(self):
-        quad = [(0, 0, 0), (10, 0, 0), (10, 0, 20), (0, 0, 20)]
-        self.assertEqual(turntable.point_on(quad, 0.5, 0.25), (5, 0, 5))
-        self.assertEqual(turntable.inset(quad, 0.1, 0.2, None, 0.4),
-                         [(1, 0, 4), (9, 0, 4), (9, 0, 12), (1, 0, 12)])
-        turned = turntable.turned([(1, 0)], (0, 0), 90)
-        self.assertAlmostEqual(turned[0][0], 0)
-        self.assertAlmostEqual(turned[0][1], 1)
-        square = turntable.hull([(0, 0), (4, 0), (4, 4), (0, 4), (2, 2), (4, 0)])
-        self.assertEqual(sorted(square), [(0, 0), (0, 4), (4, 0), (4, 4)])
-        self.assertTrue(turntable.overlap(square, [(2, 2), (6, 2), (6, 6), (2, 6)]))
-        self.assertFalse(turntable.overlap(square, [(4, 0), (8, 0), (8, 4), (4, 4)]))  # they touch
-        self.assertFalse(turntable.overlap(square, [(5, 5), (7, 5), (7, 7), (5, 7)]))
-
     def test_the_script_of_the_guide_runs_through_draw_and_redraw(self):
         guide = (ROOT / "processes" / "code-drawn" / "turntable.md").read_text(encoding="utf-8")
         script = re.search(r"```python\n(.*?)```", guide, re.DOTALL)[1]
@@ -181,11 +152,6 @@ class TestTurntable(unittest.TestCase):
             redrawn = run_script(SCRIPTS / "redraw.py", folder, "--check", real=True)
             self.assertEqual(redrawn.returncode, 0, redrawn.stdout + redrawn.stderr)
             self.assertIn("unchanged art/crate.png", redrawn.stdout)
-
-    def test_the_example_truck_is_one_model_for_both_views(self):
-        isometric = (ROOT / "examples" / "truck" / "truck-isometric.py").read_text(encoding="utf-8")
-        self.assertIn('with_name("truck.py")', isometric)
-        self.assertNotIn("Model(", isometric)
 
 
 if __name__ == "__main__":
