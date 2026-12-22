@@ -78,6 +78,16 @@ def cut_out(image):
     return image
 
 
+def read_cut_out(path):
+    """cut_out() of a PNG or JPEG file. An unreadable one prints one line on stderr and exits 2."""
+    try:
+        with Image.open(path, formats=["PNG", "JPEG"]) as image:
+            return cut_out(image)
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        print("{}: cannot read the image ({})".format(path, error), file=sys.stderr)
+        raise SystemExit(2) from None
+
+
 def solid(image):
     return image.getchannel("A").point(lambda a: 255 if a > SOLID else 0)
 
@@ -299,12 +309,7 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), 
     target = read_kind(contract, kind)  # before anything is removed or written
     if target:
         height = target[0]["size"][1]
-    try:
-        with Image.open(sheet, formats=["PNG", "JPEG"]) as image:
-            keyed = cut_out(image)
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-        print("{}: cannot read the image ({})".format(sheet, error), file=sys.stderr)
-        return 2
+    keyed = read_cut_out(sheet)
     folder, name = Path(folder), Path(sheet).stem
     kept = {}  # strip name -> keys to keep, read before the earlier files are removed
     for prefix in [name] + ["{}-{}".format(name, row) for row in [*rows, *(new for new, _ in mirrors)]]:

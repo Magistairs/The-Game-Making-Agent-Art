@@ -29,7 +29,7 @@ sys.dont_write_bytecode = True  # the imports below would otherwise write __pyca
 
 from PIL import Image, ImageChops, ImageDraw
 
-from sheet import EDGE, MARGIN, cut_out, grow, positive, solid
+from sheet import EDGE, MARGIN, grow, positive, read_cut_out, solid
 
 NEAR = 0.03  # gap under which a small part belongs to its neighbour, as a part of the sheet's longer side
 SMALL = 0.2  # area under which a part is small, as a part of the largest one near it
@@ -192,12 +192,7 @@ def main():
         print("--height: pixel art is never scaled, cut without it and read each object with pixel_grid.py",
               file=sys.stderr)
         return 2
-    try:
-        with Image.open(arguments.sheet, formats=["PNG", "JPEG"]) as image:
-            image = cut_out(image)
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-        print(f"{arguments.sheet}: cannot read the image ({error})", file=sys.stderr)
-        return 2
+    image = read_cut_out(arguments.sheet)
     mask = solid(image)
     shapes = find_objects(mask)
     problems = [] if len(shapes) == len(names) else [f"asked {len(names)}"]
