@@ -110,6 +110,9 @@ class TestAgyPose(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
         self.assertIn("guide.png: cannot write", result.stderr)
+        # A name without extension is no error: the guide is a PNG whatever its name is.
+        with Image.open(self.draw("guide")) as image:
+            self.assertEqual(image.format, "PNG")
 
     def test_skill_gives_the_guide_to_agy_for_layout_and_poses_only(self):
         skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")

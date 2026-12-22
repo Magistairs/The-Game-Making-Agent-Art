@@ -103,10 +103,9 @@ def seamless(cell, size):
 
 def main(sheet, rows, columns, size, folder, names):
     try:
-        with Image.open(sheet, formats=["PNG", "JPEG"]) as opened:
-            image = opened.convert("RGB")
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
-        print(f"tiles.py: error: not a readable image: {sheet!r}", file=sys.stderr)
+        image = read_image(sheet, "RGB")
+    except ValueError as error:
+        print(f"tiles.py: error: {error}", file=sys.stderr)
         return 2
     Path(folder).mkdir(parents=True, exist_ok=True)
     failed = False
@@ -139,13 +138,18 @@ def verdict(value, limit):
     return f"FAIL, above {limit}" if value > limit else "ok"
 
 
-def square_tile(path, mode):
-    """The tile of a file in this mode, or a ValueError that says why it cannot be used."""
+def read_image(path, mode):
+    """The PNG or JPEG image of a file in this mode, or a ValueError that names the file."""
     try:
         with Image.open(path, formats=["PNG", "JPEG"]) as opened:
-            tile = opened.convert(mode)
+            return opened.convert(mode)
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
         raise ValueError(f"not a readable image: {path!r}") from None
+
+
+def square_tile(path, mode):
+    """The tile of a file in this mode, or a ValueError that says why it cannot be used."""
+    tile = read_image(path, mode)
     width, height = tile.size
     if width != height or width < 2:  # one pixel has no neighbour to compare with
         raise ValueError(f"not square, or under 2 pixels: {path!r} is {width}x{height}")

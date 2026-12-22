@@ -127,7 +127,7 @@ if __name__ == "__main__":
     guide = Path(arguments.guide)
     try:
         guide.parent.mkdir(parents=True, exist_ok=True)
-        draw(*arguments.size, arguments.frames, arguments.heads, arguments.arms).save(guide)
+        draw(*arguments.size, arguments.frames, arguments.heads, arguments.arms).save(guide, "PNG")
     except OSError as error:
         print(f"{guide}: cannot write ({error})", file=sys.stderr)
         sys.exit(2)
