@@ -115,9 +115,23 @@ class TestAgySheet(unittest.TestCase):
         # The content picks the parser, not the name.
         Image.new("RGB", (40, 40)).save(self.folder / "walk.png", "TIFF")
         result = self.run_script(self.folder / "walk.png", real=True)
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("UnidentifiedImageError", result.stderr)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+        self.assertIn("walk.png: cannot read the image", result.stderr)
         self.assertFalse(self.out.exists())
+
+    def test_missing_or_unreadable_sheet_gives_one_line_and_touches_nothing(self):
+        self.run_sheet(GOOD)
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        self.assertTrue(before)
+        (self.folder / "walk.png").write_text("not an image", encoding="utf-8")
+        for name in ("walk.png", "missing.png"):
+            result = self.run_script(self.folder / name)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+            self.assertIn(name + ": cannot read the image", result.stderr)
+            self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
 
     def test_good_sheet_passes_and_is_aligned(self):
         sheet(self.folder / "walk.png", GOOD)
