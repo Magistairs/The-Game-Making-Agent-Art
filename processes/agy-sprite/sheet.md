@@ -226,7 +226,9 @@ sheet per direction, each as described above, with what follows.
    mirrored one included.
 4. Compare the directions: open the `<asset folder>/<name>/<name>-<direction>-x1.png` of every
    direction made so far. No script does it, as each sheet has its own scale. A difference in
-   height, head width, proportions, clothes or colours is a failed check. A side walk smaller than
+   height, head width, proportions, clothes or colours is a failed check, and so is something worn on
+   one side that changes shoulder, or shows its front from behind, except in a mirror the user
+   accepted. A side walk smaller than
    the others often means that its stride is wider than the kind: report the kind as too narrow.
 5. Only when all this passes, commit the direction (its folder and its files in
    `<asset folder>/<name>/`), then go on to the next one. On a failed check, stop as above: the
