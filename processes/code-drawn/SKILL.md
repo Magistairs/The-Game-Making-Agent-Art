@@ -1,6 +1,6 @@
 ---
 name: code-drawn
-description: Use when drawing replayable PNG sprites, icons, UI, effects or backgrounds in Python with Pillow, including pixel art. Free, unattended, no agy. Not for SVG.
+description: Use when drawing replayable PNG sprites, icons, UI, effects or backgrounds in Python with Pillow, including pixel art, or one vehicle or object in many directions (seen from above, isometric). Free, unattended, no agy. Not for SVG.
 ---
 
 # Code-drawn art
@@ -30,6 +30,11 @@ gives the same file.
    replayed from a script; or by [agy-sprite](../agy-sprite/pixel.md), with a richer
    look, agy quota and a committed image. When the project has not chosen, give the user both and
    let them choose; with no user to ask, go on here.
+7. A hard-edged subject that turns in a game seen from above or in isometric view (a vehicle, a
+   turret, a crate) is described once as volumes and drawn in every direction: read
+   [One subject in many directions](turntable.md) and follow it in place of the Techniques below.
+   A character or an animal in several directions is not for this process: use
+   [agy-sprite](../agy-sprite/SKILL.md).
 
 The palette file is a JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings:
 
@@ -70,8 +75,9 @@ Rules:
   report the missing names when unattended.
 - Same inputs, same pixels: no clock, network or environment value. For randomness, use
   `random.Random(<constant>)`, never the unseeded `random` functions.
-- Import only the standard library and Pillow. Use `pathlib` for paths and no shell call,
-  so that the script runs on Linux and Windows.
+- Import only the standard library and Pillow (and `turntable`, for
+  [many directions](turntable.md)). Use `pathlib` for paths and no shell call, so that the
+  script runs on Linux and Windows.
 - In the docstring, keep the re-run command and the Pillow version (`draw.py --version`).
 - Also in the docstring, one line that the batch command reads, with paths relative to the
   project root: `draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]`.
@@ -390,7 +396,10 @@ def draw(palette, direction, sail):
 `draw.py` writes one sheet, one row per combination (the last axis changes fastest), and
 `<output>.json` with the keys of an animation (`frames` is 1 without `FRAMES`) and `rows`
 (`variant` and `y` of each row). Every image must have the size of the first one. To look at
-one version, add `--preview <temporary>.png --only direction=left` (repeatable).
+one version, add `--preview <temporary>.png --only direction=left` (repeatable). `--columns N`
+lays the rows of that preview in N columns, and `--ground "#rrggbb"` puts them on the ground
+colour. Without `FRAMES`, `--preview <temporary>.gif --ground "#rrggbb"` shows the rows one after
+the other, `FRAME_MS` each.
 
 ## Run and re-run
 
@@ -439,7 +448,7 @@ add the line. An asset is `changed` when its PNG or its `preview` differs. `--ch
 scripts but writes nothing, and exits with 1 when an asset would change: a project can use it as
 a test. An asset with an off-palette pixel (`palette-only`) or a failed frame check is `failed`
 and not written. For an animation it rewrites the strip and its `.json`, but no GIF (a
-`preview=<file>.gif` is `failed`): use `draw.py --preview`. When the project has a kit list,
+`preview=<file>.gif` is `failed`, for a sheet of variants too): use `draw.py --preview`. When the project has a kit list,
 run `kit_check.py` on it after the batch command: it checks every asset against the style
 contract (see [setup](../setup/SKILL.md)), so what a change of style broke shows at once. Give the
 user its `warn` lines too (an object hard to see on a ground tile) and change no asset unless the

@@ -4,6 +4,13 @@ All notable changes to this plugin are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Code-drawn art
+- `code-drawn` draws one subject in many directions, for a game seen from above or in isometric view: a vehicle, a turret or a crate is described once as volumes with marks on their faces, and the new `turntable.py` draws it at any angle with the same light, its hidden faces removed, an outline and a cast shadow. A drawing script imports it (`from turntable import Model, render`) and gives its directions as `VARIANTS`: one row per direction. The guide [One subject in many directions](processes/code-drawn/turntable.md) says what it suits (hard-edged things) and what it does not (characters, animals, pixel art), and how to review every direction
+- `draw.py --preview <file.gif>` on a sheet of variants without frames shows its rows one after the other (a subject that turns), `--columns N` lays the rows of a `.png` preview in a grid, and `--ground` now also fills a `.png` preview (`rig.py` too)
+- New example: [a truck](examples/truck/README.md) in 16 directions seen from above and 8 in isometric view, from one model
+
 ## v0.5.0 (2026-12-21)
 
 The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.4.0...v0.5.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.4.0...v0.5.0).

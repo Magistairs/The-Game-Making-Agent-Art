@@ -45,7 +45,18 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   check (size, visible, grounded, integrity) and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
   without `--ground` gives one line. A script with `VARIANTS` writes one row per combination
   and its `rows` data (byte-identical on re-run); a failing row is named and writes nothing;
-  `--only` limits the preview.
+  `--only` limits the preview. Without `FRAMES`, `--columns` lays the rows of the preview in a
+  grid, on the `--ground` colour when given, and a GIF preview shows the rows one after the
+  other, `FRAME_MS` each; `--columns` without a preview, with a GIF or without `VARIANTS` gives
+  one line, and `redraw.py` fails a GIF preview of such a sheet.
+- `turntable.py` (`tests/test_turntable.py`): a box seen from above is its top in one lit tone;
+  the part nearer the camera is drawn last in 16 directions and three pitches, whatever the
+  order of the model; the light stays on the same side of the image while the subject turns; a
+  mark shows only when its face does, and keeps its palette colour when flat; the outline and
+  the cast shadow can be turned off; a drawing that reaches the edge of the image is refused;
+  the same model gives the same pixels; the script of `turntable.md` runs through `draw.py`
+  and `redraw.py` in a new interpreter; the isometric truck of `examples/truck/` builds no
+  model of its own.
 - `draw.py --palette-only`: accepts palette colours and full transparency, and writes
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local

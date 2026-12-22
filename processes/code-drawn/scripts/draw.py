@@ -2,11 +2,13 @@
 
 Usage: python draw.py <drawing-script.py> <palette.json> <output.png> [--preview <file.png|gif>]
                       [--scale N] [--ground "#rrggbb"] [--palette-only] [--only <axis>=<value>]...
+                      [--columns N]
        python draw.py --version
 
 The drawing script defines draw(palette), which returns a PIL image. The palette file is a
 JSON object of colour names to "#rrggbb" or "#rrggbbaa" strings. --preview also writes the
-image enlarged N times (8 by default) with nearest-neighbour, so that every pixel shows.
+image enlarged N times (8 by default) with nearest-neighbour, so that every pixel shows, on the
+--ground colour when one is given.
 --palette-only, for pixel art, writes nothing unless every pixel that is not fully transparent
 has a palette colour: the RGB of a "#rrggbb" entry, or the RGBA of a "#rrggbbaa" one.
 --version prints the Python and Pillow versions; it fails when Pillow is missing.
@@ -27,7 +29,11 @@ an object: draw is called once per combination with the values as keyword argume
 frame= with FRAMES). The output is a sheet of one row per combination, the last axis changing
 fastest, and <output>.json also gets rows: the variant and the y of each row. Every image must
 have the size of the first one; the frame checks run per row. --only <axis>=<value>
-(repeatable) keeps only the matching rows in the preview, not in the sheet.
+(repeatable) keeps only the matching rows in the preview, not in the sheet. --columns N lays the
+rows of a .png preview in N columns, from left to right then down. Without FRAMES, --preview
+<file.gif> shows the rows one after the other, FRAME_MS each: a subject that turns.
+
+A drawing script can import the modules of this folder, such as turntable.py.
 
 Exit codes:
   0  image written
@@ -251,6 +257,9 @@ def render(script, palette):
     Raises DrawError.
     """
     colours = load_palette(palette)
+    folder = str(Path(__file__).resolve().parent)
+    if folder not in sys.path:  # this file imported from elsewhere: a script may import turntable
+        sys.path.append(folder)
     namespace = runpy.run_path(str(script))
     draw = namespace.get("draw")
     if not callable(draw):
@@ -337,27 +346,45 @@ def keep_rows(sheet, indexes, height):
     return kept
 
 
+def in_columns(sheet, height, columns):
+    """The rows of the sheet laid in this many columns, from left to right then down."""
+    count = sheet.height // height
+    laid = Image.new("RGBA", (sheet.width * min(columns, count), height * -(-count // columns)))
+    for row in range(count):
+        laid.paste(sheet.crop((0, row * height, sheet.width, (row + 1) * height)),
+                   (row % columns * sheet.width, row // columns * height))
+    return laid
+
+
 def enlarge(image, scale):
     return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
 
 
+def on_ground(image, ground):
+    canvas = Image.new("RGBA", image.size, ground)
+    canvas.alpha_composite(image)
+    return canvas
+
+
 def write_gif(frames, path, scale, ground, frame_ms):
-    shown = []
-    for frame in frames:
-        canvas = Image.new("RGBA", frame.size, ground)
-        canvas.alpha_composite(frame)
-        shown.append(enlarge(canvas, scale).convert("RGB"))
+    shown = [enlarge(on_ground(frame, ground), scale).convert("RGB") for frame in frames]
     shown[0].save(path, "GIF", save_all=True, append_images=shown[1:], duration=frame_ms, loop=0)
 
 
-def main(script, palette, output, preview=None, scale=8, palette_only=False, ground=None, only=()):
+def main(script, palette, output, preview=None, scale=8, palette_only=False, ground=None, only=(),
+         columns=None):
     if only and not preview:
         raise DrawError("--only chooses the rows of the preview: give --preview too")
+    if columns and not preview:
+        raise DrawError("--columns lays out the rows of the preview: give --preview too")
     image, rows, frame_ms, checks, limits = render(script, palette)
-    count = len(rows[0][1])
-    gif = count > 1 and preview is not None and Path(preview).suffix.lower() == ".gif"
+    # A GIF shows the frames of an animation, or the rows of a sheet of variants without frames.
+    gif = (len(rows[0][1]) > 1 or len(rows) > 1) and preview is not None \
+        and Path(preview).suffix.lower() == ".gif"
     if gif and ground is None:
         raise DrawError('--ground "#rrggbb" is required with a GIF preview')
+    if columns and (gif or rows[0][0] is None):
+        raise DrawError(f"{script}: --columns needs a script with VARIANTS and a .png preview")
     kept = selected_rows(script, rows, only) if only else None
     for name, passed, detail in checks:
         print("{} {}: {}".format("ok  " if passed else "FAIL", name, detail))
@@ -369,11 +396,12 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False, gro
             report_off_palette(found)
             sys.exit(1)
     checked = ", palette check passed" if palette_only else ""
-    write_outputs(image, rows, frame_ms, limits, Path(output), preview, scale, gif, ground, kept, checked)
+    write_outputs(image, rows, frame_ms, limits, Path(output), preview, scale, gif, ground, kept, checked,
+                  columns=columns)
 
 
 def write_outputs(image, rows, frame_ms, limits, output_path, preview, scale, gif, ground,
-                  kept=None, checked="", recipe=None):
+                  kept=None, checked="", recipe=None, columns=None):
     """Writes the sheet, its .json file (when frame_ms is set) and the preview, then says so."""
     count = len(rows[0][1])
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -385,12 +413,20 @@ def write_outputs(image, rows, frame_ms, limits, output_path, preview, scale, gi
     if preview:
         preview_path = Path(preview)
         preview_path.parent.mkdir(parents=True, exist_ok=True)
-        shown = image if kept is None else keep_rows(image, kept, rows[0][1][0].height)
-        if gif:
+        height = rows[0][1][0].height
+        shown = image if kept is None else keep_rows(image, kept, height)
+        if gif and count > 1:
             width = shown.width // count
             write_gif([shown.crop((i * width, 0, (i + 1) * width, shown.height)) for i in range(count)],
                       preview_path, scale, ground, frame_ms)
+        elif gif:
+            write_gif([shown.crop((0, top, shown.width, top + height))
+                       for top in range(0, shown.height, height)], preview_path, scale, ground, frame_ms)
         else:
+            if columns:
+                shown = in_columns(shown, height, columns)
+            if ground:
+                shown = on_ground(shown, ground)
             enlarge(shown, scale).save(preview_path, "PNG")
     print(f"{output_path.name} written ({image.width}x{image.height}){checked}")
 
@@ -426,15 +462,17 @@ if __name__ == "__main__":
                                           "a .gif file animates the frames of an animation")
     parser.add_argument("--scale", type=positive, default=8, help="enlargement of the preview (8)")
     parser.add_argument("--ground", type=ground_colour,
-                        help='background of a GIF preview, "#rrggbb"')
+                        help='background of the preview, "#rrggbb" (required for a GIF)')
     parser.add_argument("--palette-only", action="store_true",
                         help="write nothing if a pixel is not a palette colour (pixel art)")
     parser.add_argument("--only", action="append", type=axis_value, default=[], metavar="AXIS=VALUE",
                         help="keep only these rows of VARIANTS in the preview (repeatable)")
+    parser.add_argument("--columns", type=positive, metavar="N",
+                        help="lay the rows of VARIANTS in N columns in a .png preview")
     arguments = parser.parse_args()
     try:
         main(arguments.script, arguments.palette, arguments.output, arguments.preview, arguments.scale,
-             arguments.palette_only, arguments.ground, arguments.only)
+             arguments.palette_only, arguments.ground, arguments.only, arguments.columns)
     except DrawError as error:
         print(error, file=sys.stderr)
         sys.exit(2)

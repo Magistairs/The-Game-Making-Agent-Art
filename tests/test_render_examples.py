@@ -31,7 +31,10 @@ class RenderExamplesTest(unittest.TestCase):
                 "explosion/explosion.png", "explosion/explosion.json", "explosion/explosion.gif",
                 "potion/potion.png",
                 "pixel-potion/pixel-potion.png", "pixel-potion/pixel-potion-preview.png",
-                "rig-walk/base.png", "rig-walk/walk.png", "rig-walk/walk.json")]
+                "rig-walk/base.png", "rig-walk/walk.png", "rig-walk/walk.json",
+                "truck/truck.png", "truck/truck.json", "truck/truck.gif", "truck/truck-preview.png",
+                "truck/truck-isometric.png", "truck/truck-isometric.json",
+                "truck/truck-isometric-preview.png")]
             for output in outputs:
                 output.unlink()
             # A folder the script does not know is rendered from its render.json alone.
