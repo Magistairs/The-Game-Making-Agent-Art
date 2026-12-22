@@ -18,7 +18,7 @@ Python 3.11+ and Pillow.
 
 Choose the materials and the tile size. When the project has a style contract
 ([format](../../docs/style-contract.md)), the tile size is its `unit` and the view is its
-`view`; without one, take them from the style document as before. Keep the grid small (2x2 to 3x3): each cell should
+`view`; without one, take them from the style document. Keep the grid small (2x2 to 3x3): each cell should
 be at least 1.5 times the tile size in agy's image, about 1024 pixels wide. Fill this
 template and save it as `<set>.prompt.md` in the project's asset folder, where `<set>` is
 not the file name of any cell, or its tile would replace agy's image. Replace every `{...}`
@@ -44,6 +44,7 @@ Each cell:
 - flat, even light: no light spot, no gradient, no shadow, no vignette;
 - no large feature (no cliff, rock, bush, path or single spot), only small details spread
   evenly, since the cell repeats;
+- calm: details close in tone to the material, quieter than what will stand on it;
 - the same scale as every other cell.
 
 Composition: {R} x {C} equal cells with straight borders, no text, no label, no frame, nothing
