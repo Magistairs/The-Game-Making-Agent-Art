@@ -39,7 +39,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
   themselves.
 - `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
-  names Python and Pillow; output folders are created; a bad palette, a missing colour, a
+  names Python and Pillow, and without Pillow it gives one line that names `check.py`; output folders are created; a bad palette, a missing colour, a
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
   writes its strip, frame data (byte-identical on re-run) and looping GIF; each failing frame
   check (size, visible, grounded, integrity) and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
@@ -122,7 +122,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
 - `check.py` (`setup`): reports present, missing and too old prerequisites and which
-  processes can run, from faked lookups, and runs without Pillow.
+  processes can run, from faked lookups, and runs without Pillow; without Pillow, adds the line
+  that activates the current folder's `.venv` when the running Python does not use it.
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
 - `light.py` (`setup`): shifts pixels along their ramps and clamps at the ends, keeps an

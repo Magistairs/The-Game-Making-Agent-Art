@@ -51,8 +51,14 @@ import runpy
 import sys
 from pathlib import Path
 
-import PIL
-from PIL import Image
+try:
+    import PIL
+    from PIL import Image
+except ModuleNotFoundError as missing:
+    if missing.name != "PIL":
+        raise
+    sys.exit("Pillow is missing for this Python ({}). {} prints the install line.".format(
+        sys.executable, Path(__file__).resolve().parents[2] / "setup" / "scripts" / "check.py"))
 
 HEX_COLOUR = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
 FRAME_MS = 100
