@@ -101,6 +101,11 @@ edges that turn: vehicles, turrets, crates.
 
 A [walk made with a rig](examples/rig-walk/README.md) is also in the examples.
 
+<a href="examples/army/README.md"><img src="examples/army/army-base.gif" alt="A military base seen from above: a tank circles a defence turret, a helicopter hovers over its pad, a fighter and a bomber fly over the buildings" width="600"></a>
+
+A whole army in one look, vehicles, aircraft and buildings, all drawn by code
+([about these previews](examples/army/README.md)).
+
 ## Install
 
 ### Prerequisites
