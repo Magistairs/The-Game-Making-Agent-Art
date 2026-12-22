@@ -8,6 +8,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - New example: previews of [an army](examples/army/README.md), eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look
 - `cut_sheet.py` (`agy-sprite`) takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before.
+- The art guide says that image generation is a human step or a process the user chose (it said a human step only), and names the project's capture command where it named a tgma configuration key alone.
 - The declaration of `setup` names the style contract among the files it writes, and the two scripts that check them (`contract.py`, `plan.py check`).
 - `sheet.py` (`agy-sprite`) and `tiles.py` (`agy-tiles`) answer a sheet that is missing or is not a PNG or JPEG image with one line and exit code 2, instead of a traceback, and write nothing. `pose.py` creates the folder of its guide image.
 - When Pillow is not found, `draw.py --version` (the first step of `code-drawn` and `rig`) says so in one line and names the script that prints the install line, instead of ending in a traceback. `check.py` (`setup`) adds the command that activates the `.venv` of the current folder when that folder has one that is not active.
