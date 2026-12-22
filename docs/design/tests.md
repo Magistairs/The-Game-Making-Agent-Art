@@ -245,7 +245,8 @@ install` line that does not match the manifests. It also fails when a skill desc
 `runnable-scripts.json` is not exactly the scripts that guides under `processes/` call and no
 `SKILL.md` names. `tests/test_native_size.py` checks that `scale_guide.py` pastes references
 unscaled and that `cut_sheet.py` keeps the native size, limits the colours and refuses a subject
-larger than its canvas.
+larger than its canvas; that `specks`, `flatBottom`, `height` and `head` each do what they say, a
+height outside its range exiting 1 and an invalid key 2, with nothing written.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
 code-drawn example comes with its `render.json`, so the run that adds it commits its images.
