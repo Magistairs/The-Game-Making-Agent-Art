@@ -241,7 +241,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
 - An army, `examples/army/` (#517, #529): six vehicles, three aircraft and nine buildings
   drawn by `code-drawn` with `turntable.py`, with one camera, palette, light and outline, shown in
   the README as one animated scene. The buildings are drawn smaller than the scale of the vehicles,
-  on purpose. The shadow of an aircraft is a sheet of its own, so that the game can raise the
+  on purpose. The tank is the one of `examples/tank/`: its two scripts run the hull and turret of that
+  folder in the army's palette (#539). The shadow of an aircraft is a sheet of its own, so that the game can raise the
   machine above the ground. The scripts, two palettes and the sheets are committed: the sheets use
   `sand.json`, and `slate.json` gives the same names other colours, for a second army from the same
   scripts. Only the scripts that put the sheets together in the three preview images no longer exist.
