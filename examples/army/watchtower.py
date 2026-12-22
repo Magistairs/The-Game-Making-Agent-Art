@@ -34,8 +34,7 @@ def watchtower():
         ladder.line([(-2.6, 13, z), (2.6, 13, z)], "metal", 0.5,
                     facing=[(-2.6, 13, 0), (2.6, 13, 0), (2.6, 13, FLOOR - 1.6), (-2.6, 13, FLOOR - 1.6)])
 
-    deck = model.box(-12, 12, -12, 12, FLOOR - 1.6, FLOOR, "wood")
-    del deck
+    model.box(-12, 12, -12, 12, FLOOR - 1.6, FLOOR, "wood")
     for x0, x1, y0, y1 in ((-12, 12, -12, -9.4), (-12, -9.4, -9.4, 12), (9.4, 12, -9.4, 12), (-9.4, -3.4, 9.4, 12),
                            (3.4, 9.4, 9.4, 12)):  # the sandbag wall, open at the ladder
         bags = model.box(x0, x1, y0, y1, FLOOR, RAIL, "sandbag", chamfer=0.8)

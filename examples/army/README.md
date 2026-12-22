@@ -14,6 +14,7 @@ camera (55 degrees), palette, light and outline make them fit together in a scen
 Each subject is a script of this folder, and its sheet is in [`sheets/`](sheets/) with its data.
 The tank comes from [`examples/tank/`](../tank/README.md): `tank.py` and `tank_turret.py` run the
 models of its hull and turret, so change the tank there.
+[`army.py`](army.py) is no subject: it holds the shapes and the flat shadow that several scripts share.
 After a change, draw the examples again, from the root of the repository (`--check` writes
 nothing and names the sheets that would change):
 

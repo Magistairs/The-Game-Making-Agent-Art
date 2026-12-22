@@ -7,7 +7,13 @@ right, y forwards (the door), z up.
 Batch re-run, paths relative to examples/:
 draw: palette=army/sand.json output=army/sheets/radar.png
 """
+import sys
+from pathlib import Path
+
 from turntable import Model, circle, inset, point_on, render
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from army import walls
 
 SIZE = (128, 128)
 ORIGIN = (64, 80)
@@ -18,15 +24,6 @@ FRAME_MS = 120
 SLAB = 1.2
 ROOF = 17  # the roof of the control room
 TOP = 23  # the top of the pedestal, where the dish's mast sits
-
-
-def walls(x0, x1, y0, y1, z0, z1):
-    """The four walls and the top of a box, each from its bottom left corner as seen from outside."""
-    return {"front": [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
-            "back": [(x1, y0, z0), (x0, y0, z0), (x0, y0, z1), (x1, y0, z1)],
-            "right": [(x1, y1, z0), (x1, y0, z0), (x1, y0, z1), (x1, y1, z1)],
-            "left": [(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)],
-            "top": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]}
 
 
 def radar():

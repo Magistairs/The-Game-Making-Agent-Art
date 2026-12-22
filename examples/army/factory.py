@@ -7,7 +7,13 @@ the model's origin. A vehicle leaves by the gate, at the model point (-12, 30).
 Batch re-run, paths relative to examples/:
 draw: palette=army/sand.json output=army/sheets/factory.png
 """
+import sys
+from pathlib import Path
+
 from turntable import Model, inset, point_on, render
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from army import walls
 
 SIZE = (176, 176)
 ORIGIN = (88, 104)
@@ -20,15 +26,6 @@ EAVES, RIDGE = 27, 38  # the hall: the top of its walls, and the ridge of its ro
 LEFT, RIGHT, BACK, FRONT = -44, 20, -36, 30  # the hall on the slab
 MIDDLE = (LEFT + RIGHT) / 2
 ANNEX = 17  # the roof of the workshop beside the hall
-
-
-def walls(x0, x1, y0, y1, z0, z1):
-    """The four walls and the top of a box, each from its bottom left corner as seen from outside."""
-    return {"front": [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
-            "back": [(x1, y0, z0), (x0, y0, z0), (x0, y0, z1), (x1, y0, z1)],
-            "right": [(x1, y1, z0), (x1, y0, z0), (x1, y0, z1), (x1, y1, z1)],
-            "left": [(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)],
-            "top": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]}
 
 
 def factory():
@@ -88,8 +85,7 @@ def factory():
         shop.mark(inset(side["right"], share, 0.4, 1 - share - 0.2, 0.26), "glass")
     unit = model.box(26, 40, 12, 24, ANNEX, ANNEX + 4.4, "metal", chamfer=0.6)
     unit.mark(inset(walls(26, 40, 12, 24, ANNEX, ANNEX + 4.4)["top"], 0.2, 0.2), "grille")
-    pipe = model.rod((33, -10, ANNEX + 2), (33, 6, ANNEX + 2), 1.8, "metal", sides=8)
-    del pipe
+    model.rod((33, -10, ANNEX + 2), (33, 6, ANNEX + 2), 1.8, "metal", sides=8)
     model.drum(35, -29, SLAB, 30, 5, "concrete_dark", sides=12)
     model.drum(35, -29, 30, 34, 5, "lamp_red", sides=12)
     model.drum(35, -29, 34, 46, 5, "concrete_dark", sides=12)

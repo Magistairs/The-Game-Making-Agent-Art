@@ -8,9 +8,15 @@ the model's origin.
 Batch re-run, paths relative to examples/:
 draw: palette=army/sand.json output=army/sheets/bomber.png
 """
+import sys
+from pathlib import Path
+
 from PIL import Image, ImageChops
 
 from turntable import Model, circle, inset, point_on, render
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from army import face, section
 
 SIZE = (160, 160)
 ORIGIN = (80, 80)  # the middle of the image
@@ -22,19 +28,6 @@ ROOF = 13  # the top of the body, where the wing lies
 WING = 14.8  # the top of the wing
 ENGINES = (-21, 21)  # x of the two engines
 DISC = 0.38  # how opaque the disc of a turning propeller is
-
-
-def section(y, half, low, high):
-    """The outline of the body at this y: eight (x, y, z) points, from the belly and around."""
-    cut = 0.3 * half
-    return [(x, y, z) for x, z in ((-half + cut, low), (half - cut, low), (half, low + cut), (half, high - cut),
-                                   (half - cut, high), (-half + cut, high), (-half, high - cut), (-half, low + cut))]
-
-
-def face(a, b, j):
-    """The face between two outlines that starts at their point j."""
-    k = (j + 1) % 8
-    return [a[j], a[k], b[k], b[j]]
 
 
 def bomber(turning):
