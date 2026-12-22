@@ -341,7 +341,13 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   the subject on a canvas of the given size, anchored `bottom-centre` or `centre`, never resampled.
   Both refuse a path outside the project and a box outside the image, and the cut refuses a
   subject larger than its canvas, an empty box and two parts with one output (exit 2, nothing
-  written then). The skill commits both specifications with the guide, the prompt, agy's image and
+  written then). A part may take four optional keys (#488), applied in this order: `specks` drops the
+  detached parts under a number of opaque pixels, never the largest part; `flatBottom` drops the rows
+  under the last one opaque over a share of the width, for scenery that stands on the ground; `height`
+  refuses an opaque height outside a range (exit 1, no part written); `head` centres the subject by
+  the middle of its first rows, for a character that holds something on one side, prints how far off
+  centre its box ends, and refuses one that would leave the canvas (exit 2). None has a default
+  value. The skill commits both specifications with the guide, the prompt, agy's image and
   the sprites, checks each sprite with `check_asset.py`, and forbids writing a per-ticket script
   for these steps.
   Join repaint: `scripts/join_repaint.py guide` places the cut pieces at ×1 on the tiled ground
@@ -506,7 +512,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   same bytes on re-run; the game reads the key instead of a number measured by eye. When it cannot
   tell two feet apart (a front or back view, feet together) it writes nothing and exits 1; a usage
   error exits 2. `draw.py`, `redraw.py`, `rig.py` and `sheet.py` keep the key as it is when they
-  write the strip again; it is not measured again after a redraw (#459 plans that). The walk guides
+  write the strip again; it is not measured again after a redraw, but `check_asset.py`
+  warns when it is stale (#459, above). The walk guides
   of `code-drawn` (the motion checklist), `agy-sprite` and `skills/art/` send the agent to it. The
   walks of `examples/kit/`, `examples/courier/` and `examples/rig-walk/` hold the key.
 - Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
