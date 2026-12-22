@@ -22,7 +22,8 @@
   },
   "sensitivePaths": [
     "requirements.txt",
-    ".claude-plugin/**"
+    ".claude-plugin/**",
+    "runnable-scripts.json"
   ],
   "claudePlan": "max5",
   "parallelism": 1,
