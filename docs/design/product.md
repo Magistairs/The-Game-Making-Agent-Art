@@ -191,7 +191,20 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   the stride. The ground per frame is measured by `ground.py` (below), never by eye. No character gets a disc shadow unless the style document asks for one.
   A script that defines `VARIANTS` (axis names to
   lists of values) is drawn once per combination into one sheet, one row each, with `rows`
-  (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows.
+  (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows and
+  `--columns N` lays them in a grid. Without `FRAMES`, a GIF preview shows the rows one after the
+  other. `--ground` also fills a PNG preview.
+  A hard-edged subject that turns, seen from above or in isometric view (a vehicle, a turret, a
+  crate), is described once as convex volumes with marks on their faces (#489): the drawing script
+  imports `scripts/turntable.py`, which draws it at any angle around one point, with the same light
+  in every direction, an outline and a cast shadow, and gives its directions as `VARIANTS`. Each face
+  takes one of five flat tones computed from the light, so this is not pixel art and `--palette-only`
+  fails. It refuses a drawing that reaches the edge of the image or lies outside it. The guide
+  `turntable.md` keeps it away from characters, animals and anything seen from the front or the side,
+  and has every direction reviewed.
+  In the directions of a character, what it wears on one side stays on that side of its body and
+  shows its back from behind, mirrored views included. In a session with the user, the skill shows
+  one still at game size before drawing the animation or the other views (#497).
   `scripts/redraw.py <project folder> [--check]`
   redraws in one batch every script whose docstring holds a `draw:` line, and reports which
   assets changed; `palette-only` on that line gives the same check, and the asset is reported
@@ -216,7 +229,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), a
   16x16 pixel-art potion with its 8x preview, and a pixel-art meadow scene with its 5x preview
-  (`examples/pixel-meadow/`, below). Each example folder has a README that says how the example
+  (`examples/pixel-meadow/`, below), and a truck described once as volumes, in 16 directions seen
+  from above and 8 in isometric view (`examples/truck/`, #489). Each example folder has a README that says how the example
   was made (#385).
 - Images from a real game, `examples/sunquest/` (#386, #388): a character walking in four
   directions and seven characters breathing open the README, and a boat opens its examples
@@ -293,7 +307,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   sheet (`--rows right`): the user or the style document names the directions, the user is told the
   number of images and asked whether `left` may mirror `right` (never without an answer), the first
   accepted sheet is a reference for the next ones, and each direction passes every check and is
-  compared with the others at game size before agy runs again. Once the motion review of a walk
+  compared with the others at game size before agy runs again (something worn on one side that changes
+  shoulder is a failed check, except in a mirror the user accepted). Once the motion review of a walk
   holds, the skill runs `ground.py` (below) on the side view's strip data and commits the changed
   data file with the sheet; `sheet.py` keeps the `groundPerFrame` key of an earlier run. The script opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
@@ -309,7 +324,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   `pixelArt` contract `--height` is refused, and each object is read by `pixel_grid.py` instead. It
   writes nothing, prints one line with the number found and exits 1 when that is not the number of
   names or when an object touches the edge of the sheet. Objects with a kind in the style contract go
-  through `still.py` one by one, so the contract gives their sizes.
+  through `still.py` one by one, so the contract gives their sizes. When the sprites keep the size agy
+  drew (pixel art included), the skill compares a head's width with that of an accepted character
+  first: a difference is a failed check, never fixed by shrinking the sprites (#497).
   `scripts/pixel_grid.py` (#346) reads an agy image of pixel art, a sprite or a row of frames, at
   its own grid: each drawn block gives one pixel (the median colour of its middle), which takes the
   nearest opaque colour of the palette file, and each subject stands on the bottom of its frame. It
@@ -635,6 +652,11 @@ Linux and Windows in GitHub Actions.
   animation (strips and sheets drawn by code, one agy sheet per direction, 2D rigs of rigid
   parts), all checked by the same frame checks, review sheets and motion checklist; ground
   tiles and their transitions. Views: top-down and 3/4.
+- **Isometric view**: open choice for the human. `code-drawn` draws a turning subject in isometric
+  view (#489), but the style contract knows only `side`, `top-down` and `three-quarter`, and
+  `scene.py` only an orthogonal grid. Whether isometric becomes a view of the scope, with its
+  contract value and scene grid, is not settled. Placeholder: a drawing option of `turntable.py`
+  only.
 - Pixel art is made in two ways (see [decisions.md](decisions.md)). `code-drawn` is exact, free and
   replayed from a script, whichever model writes it; `agy-sprite` has a richer look, uses agy quota
   and reads a committed image, whose every drawn block becomes exactly one pixel. Both keep the
@@ -740,5 +762,11 @@ recipes, and (since M3) kits checked by script to fit one game (view, scale, out
 - Contrast on each ground tile is a warning, not a failure (#373): the kit list does not say which
   asset stands on which ground, so a warning never changes the exit code of `kit_check.py`: the user
   must read its `warn` lines and choose to change the asset, change the ground or accept it.
+- Computed tones for a subject drawn in many directions (#489): shading 16 directions by hand is not
+  practical, so `turntable.py` mixes each material with the palette's `light` and `shadow` entries.
+  Many of its pixels are then not palette colours, while `kit_check.py` fails an asset more than 10
+  points under the kit's median palette share, so it may fail in a kit of palette-only assets (not
+  measured). How such a kit is judged is an open choice for the human; placeholder: the check stays
+  as it is.
 - One pixel size per project in pixel art: assets fit together on screen, but another character
   size later means drawing everything again, never scaling a sprite.
