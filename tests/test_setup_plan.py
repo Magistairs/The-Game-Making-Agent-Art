@@ -179,6 +179,20 @@ class TestSetupPlan(unittest.TestCase):
         result = self.run_script("next", HERO)
         self.assertEqual((result.returncode, result.stdout), (0, "all done\n"), result.stderr)
 
+    def test_declaration_names_the_files_the_skill_writes_and_their_checks(self):
+        folder = ROOT / "processes" / "setup"
+        declaration = json.loads((folder / "process.json").read_text(encoding="utf-8"))
+        skill = " ".join((folder / "SKILL.md").read_text(encoding="utf-8").split())
+        for written in ("style document", "palette file", "style contract", "asset kit plan"):
+            self.assertIn(written, skill.lower())
+            for field in ("verification", "replay"):
+                self.assertIn(written, declaration[field], field)
+        self.assertIn("style contract", declaration["name"])
+        for script, command in (("scripts/contract.py", ""), ("scripts/plan.py", " check")):
+            self.assertIn(script + command, declaration["verification"])
+            self.assertIn(f'/processes/setup/{script}"{command}', skill)
+            self.assertTrue((folder / script).is_file(), script)
+
 
 if __name__ == "__main__":
     unittest.main()

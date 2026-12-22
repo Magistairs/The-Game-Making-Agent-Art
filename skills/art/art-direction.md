@@ -26,7 +26,8 @@ coherence contract every asset follows.
 ## Choosing a solution
 
 - Free asset packs only under a licence that allows the release; bought or commissioned art
-  when the style needs a human; image generation is a human step, licence checked.
+  when the style needs a human; image generation is a human step or a process the user chose,
+  licence checked.
 - Production details are in [asset-pipeline.md](asset-pipeline.md).
 
 ## Rules for the implementer

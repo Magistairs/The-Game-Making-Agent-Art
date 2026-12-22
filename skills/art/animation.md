@@ -43,5 +43,6 @@ the game state.
 ## How to verify
 
 - Unit tests on the animation state machine: this game state plays this animation.
-- A short frame sequence from `toolchain.capture` for the PR when motion changed.
+- A short frame sequence from the project's capture command (`toolchain.capture` in a tgma
+  project) for the PR when motion changed.
 - The quality of motion is the human's call.
