@@ -204,7 +204,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   `turntable.md` keeps it away from characters, animals and anything seen from the front or the side,
   and has every direction reviewed. A part that moves on its own (a turret on its hull, a barrel that
   recoils) is a second sheet, without cast shadow and wholly above the subject, which the game draws
-  over the first; a third script reviews the two together (#492).
+  over the first; a third script reviews the two together (#492). Both turn around the same point of
+  the image; when the part's pivot is elsewhere on the subject, `offset` of `turntable.py` gives the
+  shift the game applies in each direction.
   In the directions of a character, what it wears on one side stays on that side of its body and
   shows its back from behind, mirrored views included. In a session with the user, the skill shows
   one still at game size before drawing the animation or the other views (#497).
