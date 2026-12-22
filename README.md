@@ -100,6 +100,11 @@ A truck described once as volumes, then drawn in 16 directions seen from above a
 view, with the same light ([how it was made](examples/truck/README.md)). For things with hard
 edges that turn: vehicles, turrets, crates.
 
+<a href="examples/tank/README.md"><img src="examples/tank/tank.gif" alt="A sand-coloured tank seen from above: its turret turns on a still hull, then the hull turns under a turret that keeps its aim" width="192"></a>
+
+A part that turns on its own is a second sheet drawn over the first: 16 directions of a hull and
+16 of its turret give every pair ([how it was made](examples/tank/README.md)).
+
 A [walk made with a rig](examples/rig-walk/README.md) is also in the examples.
 
 <a href="examples/army/README.md"><img src="examples/army/army-base.gif" alt="A military base seen from above: a tank circles a defence turret, a helicopter hovers over its pad, a fighter and a bomber fly over the buildings" width="600"></a>

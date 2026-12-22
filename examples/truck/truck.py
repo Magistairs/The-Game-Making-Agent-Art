@@ -132,9 +132,10 @@ def truck():
     barrel = model.drum(6.6, -10.5, 17, 29.5, 5.2, "barrel", sides=12, chamfer=0.9)
     barrel.mark([(x, y, 29.5) for x, y in circle(6.6, -10.5, 3.3, 12)], "barrel_lid")
     barrel.mark([(x, y, 29.5) for x, y in circle(8.2, -9.4, 0.8, 6)], "metal", flat=True)
-    for z in (20.5, 26):
-        hoop = [(x, y, z) for x, y in circle(6.6, -10.5, 5.25, 12)]
-        barrel.line(hoop + hoop[:1], "metal", 0.6)
+    around = circle(6.6, -10.5, 5.25, 12)
+    for z in (20.5, 26):  # the hoops, side by side: each piece shows when its side of the barrel does
+        for (x0, y0), (x1, y1) in zip(around, around[1:] + around[:1]):
+            barrel.line([(x0, y0, z), (x1, y1, z)], "metal", 0.6, facing=[(x0, y0, 17), (x1, y1, 17), (x1, y1, z)])
     sack = [(-12.2, -31), (-7, -33.6), (-2.6, -31.5), (-2.2, -24.5), (-7, -21.6), (-12.4, -24)]
     smaller = [(-7.2 + (x + 7.2) * 0.62, -27.6 + (y + 27.6) * 0.62) for x, y in sack]
     bag = model.stack([(17, sack), (20.6, sack), (23, smaller)], "sack")
