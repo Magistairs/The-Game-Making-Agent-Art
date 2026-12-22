@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 - `cut_sheet.py` (`agy-sprite`) takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before.
+- `sheet.py` (`agy-sprite`) and `tiles.py` (`agy-tiles`) answer a sheet that is missing or is not a PNG or JPEG image with one line and exit code 2, instead of a traceback, and write nothing. `pose.py` creates the folder of its guide image.
 
 ### Code-drawn art
 - `code-drawn` draws one subject in many directions, for a game seen from above or in isometric view: a vehicle, a turret or a crate is described once as volumes with marks on their faces, and the new `turntable.py` draws it at any angle with the same light, its hidden faces removed, an outline and a cast shadow. A drawing script imports it (`from turntable import Model, render`) and gives its directions as `VARIANTS`: one row per direction. The guide [One subject in many directions](processes/code-drawn/turntable.md) says what it suits (hard-edged things) and what it does not (characters, animals, pixel art), and how to review every direction

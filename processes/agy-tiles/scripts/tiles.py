@@ -8,7 +8,8 @@ and written as <folder>/<name>.png, with a 3x3 repeat in <folder>/<name>.preview
 whose square is smaller than 1.5 times <size> is not written. Exits 1 then, or when the seam
 score of a tile is above 1.5: the colour jump across its edges over the jump between
 neighbouring pixels inside it. Also exits 1 when the evenness of a tile is above 16: the
-brightest minus the darkest mean luminance (0-255) of its 4 x 4 parts.
+brightest minus the darkest mean luminance (0-255) of its 4 x 4 parts. Exits 2, with one line and
+nothing written, when the sheet is missing or is not a PNG or JPEG image.
 
        python tiles.py check <tile.png> [<tile.png> ...] [--preview-folder <folder>]
 
@@ -101,8 +102,12 @@ def seamless(cell, size):
 
 
 def main(sheet, rows, columns, size, folder, names):
-    with Image.open(sheet, formats=["PNG", "JPEG"]) as opened:
-        image = opened.convert("RGB")
+    try:
+        with Image.open(sheet, formats=["PNG", "JPEG"]) as opened:
+            image = opened.convert("RGB")
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+        print(f"tiles.py: error: not a readable image: {sheet!r}", file=sys.stderr)
+        return 2
     Path(folder).mkdir(parents=True, exist_ok=True)
     failed = False
     for index, name in enumerate(names):
