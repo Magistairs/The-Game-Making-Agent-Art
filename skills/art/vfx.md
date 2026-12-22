@@ -29,7 +29,8 @@ feedback or set a mood.
 
 ## How to verify
 
-- A frame sequence from `toolchain.capture` with the effect playing.
+- A frame sequence from the project's capture command (`toolchain.capture` in a tgma project)
+  with the effect playing.
 - The stress scenario of the project’s performance guidance
   includes the worst case of effects.
 - Whether an effect reads well is the human's call.
