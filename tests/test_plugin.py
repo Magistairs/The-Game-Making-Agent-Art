@@ -88,6 +88,11 @@ class TestPlugin(unittest.TestCase):
         for script in guided | direct:
             self.assertTrue((ROOT / script).is_file(), script)
 
+    def test_runnable_scripts_is_a_sensitive_path(self):
+        # It lists the scripts an unattended agent may run: a change needs a sensitive review.
+        config = json.loads((ROOT / ".tgma" / "config.json").read_text(encoding="utf-8"))
+        self.assertIn("runnable-scripts.json", config["sensitivePaths"])
+
     def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

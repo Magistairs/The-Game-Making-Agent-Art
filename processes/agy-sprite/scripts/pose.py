@@ -8,9 +8,14 @@ chibi, 7 or so for a realistic character). The right leg is blue, the left leg o
 
 The figures walk to the right in side view, the right leg nearer the camera; --arms adds the
 two arms, swinging opposite to the legs.
+
+The folder of <guide.png> is created when it does not exist. A guide that cannot be written
+prints one line and exits 2.
 """
 import argparse
 import math
+import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -119,4 +124,10 @@ if __name__ == "__main__":
     parser.add_argument("--heads", type=heads_tall, required=True, help="height of the character in heads")
     parser.add_argument("--arms", action="store_true", help="draw the arms too")
     arguments = parser.parse_args()
-    draw(*arguments.size, arguments.frames, arguments.heads, arguments.arms).save(arguments.guide)
+    guide = Path(arguments.guide)
+    try:
+        guide.parent.mkdir(parents=True, exist_ok=True)
+        draw(*arguments.size, arguments.frames, arguments.heads, arguments.arms).save(guide, "PNG")
+    except OSError as error:
+        print(f"{guide}: cannot write ({error})", file=sys.stderr)
+        sys.exit(2)

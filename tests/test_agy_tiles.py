@@ -107,11 +107,16 @@ class TestAgyTiles(unittest.TestCase):
             self.assertIn(f"argument {argument}: must be 1 or more", result.stderr)
 
     def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
+        # The content picks the parser, not the name: only PNG and JPEG ones are tried.
         Image.new("RGB", (200, 200)).save(self.folder / "sheet.png", "TIFF")
         result = run_script(SCRIPT, self.folder / "sheet.png", 1, 1, 64, self.folder, "a", real=True)
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("UnidentifiedImageError", result.stderr)
-        self.assertFalse((self.folder / "a.png").exists())
+        self.assert_refused(result, "tiles.py: error: not a readable image", "sheet.png")
+
+    def test_missing_or_unreadable_sheet_is_refused_in_one_line(self):
+        (self.folder / "sheet.png").write_text("not an image", encoding="utf-8")
+        for name in ("sheet.png", "missing.png"):
+            result = run_script(SCRIPT, self.folder / name, 1, 1, 64, self.folder / "out", "a")
+            self.assert_refused(result, "tiles.py: error: not a readable image", name)
 
     def test_more_names_than_cells_are_refused(self):
         result = self.run_script(Image.new("RGB", (400, 200)), 1, 2, 64, "a", "b", "c")

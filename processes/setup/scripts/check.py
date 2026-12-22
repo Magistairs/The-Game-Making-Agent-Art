@@ -2,9 +2,11 @@
 
 Usage: python check.py
 
-Exit code 0 when Python and Pillow are fine, 1 otherwise; agy is optional. It installs
-nothing and runs no other program. Standard library only at import time, and no syntax newer
-than the oldest Python it may have to call too old.
+Exit code 0 when Python and Pillow are fine, 1 otherwise; agy is optional. When Pillow is
+missing and the current folder has a .venv that this Python does not use, it says how to
+activate it before the install line. It installs nothing and runs no other program. Standard
+library only at import time, and no syntax newer than the oldest Python it may have to call too
+old.
 """
 import json
 import os
@@ -20,6 +22,7 @@ INSTALL_PYTHON = ("sudo apt install python3 python3-venv",
 INSTALL_PILLOW = (INSTALL_PYTHON[0] + " && python3 -m venv .venv && . .venv/bin/activate && pip install pillow",
                   r"py -m venv .venv; .venv\Scripts\Activate.ps1; pip install pillow")
 INSTALL_AGY = "see https://antigravity.google"
+ACTIVATE = (". .venv/bin/activate", r".venv\Scripts\Activate.ps1")
 
 
 def pillow_version():
@@ -30,12 +33,27 @@ def pillow_version():
     return Image.__version__
 
 
-def report(python_version, pillow, which, windows):
-    """The lines to print and the exit code. `which` is a PATH search, such as shutil.which."""
+def idle_venv(folder, prefix):
+    """True when the folder has a .venv that is not the environment of the running Python,
+    whose sys.prefix is given."""
+    venv = os.path.join(folder, ".venv")
+
+    def same(path):
+        return os.path.normcase(os.path.realpath(path))
+
+    return os.path.isfile(os.path.join(venv, "pyvenv.cfg")) and same(venv) != same(prefix)
+
+
+def report(python_version, pillow, which, windows, venv=False):
+    """The lines to print and the exit code. `which` is a PATH search, such as shutil.which.
+    `venv` says that the current folder has a .venv that is not active."""
     lines = []
 
-    def item(name, state, install=None):
+    def item(name, state, install=None, activate=None):
         lines.append("{}: {}".format(name, state))
+        if activate:
+            lines.append("  activate: {} (this folder has a .venv that is not active; start claude"
+                         " from that terminal)".format(activate))
         if install:
             lines.append("  install: " + install)
 
@@ -49,7 +67,7 @@ def report(python_version, pillow, which, windows):
     if pillow:
         item("pillow", "ok ({})".format(pillow))
     else:
-        item("pillow", "missing", INSTALL_PILLOW[windows])
+        item("pillow", "missing", INSTALL_PILLOW[windows], ACTIVATE[windows] if venv else None)
     if which("agy"):
         item("agy", "ok")
     else:
@@ -73,6 +91,6 @@ def report(python_version, pillow, which, windows):
 
 if __name__ == "__main__":
     lines, code = report(tuple(sys.version_info[:3]), pillow_version(), shutil.which,
-                         windows=os.name == "nt")
+                         windows=os.name == "nt", venv=idle_venv(os.getcwd(), sys.prefix))
     print("\n".join(lines))
     sys.exit(code)

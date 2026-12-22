@@ -39,7 +39,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
   themselves.
 - `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
-  names Python and Pillow; output folders are created; a bad palette, a missing colour, a
+  names Python and Pillow, and without Pillow it gives one line that names `check.py`; output folders are created; a bad palette, a missing colour, a
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
   writes its strip, frame data (byte-identical on re-run) and looping GIF; each failing frame
   check (size, visible, grounded, integrity) and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
@@ -126,7 +126,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
 - `check.py` (`setup`): reports present, missing and too old prerequisites and which
-  processes can run, from faked lookups, and runs without Pillow.
+  processes can run, from faked lookups, and runs without Pillow; without Pillow, adds the line
+  that activates the current folder's `.venv` when the running Python does not use it.
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
 - `light.py` (`setup`): shifts pixels along their ramps and clamps at the ends, keeps an
@@ -155,7 +156,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
   `motion_sheet.py` and the motion checklist. Its declaration lists pixel art, and the guide script
   of its pixel art section draws the character's own pixels, enlarged in exact blocks.
-- `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it.
+- `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it;
+  its declaration names the files the skill writes and the two scripts that check them.
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
   and writes nothing when the background cannot be cut out or a field it needs is undecided.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
@@ -252,14 +254,17 @@ no reference there yet: only their exit code is checked.
 An image a doc shows (the README examples) is committed with its script and palette, or, for
 an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
 finished it and are still in that game's repository; #397, #398 and #399 brought the same steps
-into the plugin, but these images were not made again with them; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
+into the plugin, but these images were not made again with them; its boat has no prompt; and except
+`examples/army/`, previews without their scripts, so no test redraws them: an open choice in
+[product.md](product.md)): `tests/test_plugin.py` fails on a local link or image
 that does not exist (or a link to a heading a Markdown file does not have), and on a `plugin
 install` line that does not match the manifests. It also fails when a skill description of
 `processes/` or `skills/` does not start with `Use when` or is over 300 characters, and when
 `runnable-scripts.json` is not exactly the scripts that guides under `processes/` call and no
 `SKILL.md` names. `tests/test_native_size.py` checks that `scale_guide.py` pastes references
 unscaled and that `cut_sheet.py` keeps the native size, limits the colours and refuses a subject
-larger than its canvas.
+larger than its canvas; that `specks`, `flatBottom`, `height` and `head` each do what they say, a
+height outside its range exiting 1 and an invalid key 2, with nothing written.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
 code-drawn example comes with its `render.json`, so the run that adds it commits its images.

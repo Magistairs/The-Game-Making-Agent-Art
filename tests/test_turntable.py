@@ -26,8 +26,13 @@ def render(model, angle, **options):
     return turntable.render(model, PALETTE, SIZE, ORIGIN, angle, **options)
 
 
+def pixels_of(image):
+    pixels = image.load()
+    return [pixels[x, y] for y in range(image.height) for x in range(image.width)]
+
+
 def colours(image):
-    return {pixel[:3] for pixel in image.get_flattened_data() if pixel[3] == 255}
+    return {pixel[:3] for pixel in pixels_of(image) if pixel[3] == 255}
 
 
 def brightness(pixel):
@@ -124,7 +129,7 @@ class TestTurntable(unittest.TestCase):
         both = render(model, 30)
         self.assertIn((0, 0, 0), colours(both))
         def cast(image):  # the ground shadow: blue, half transparent
-            return [pixel for pixel in image.get_flattened_data() if near(pixel, (10, 10, 100, 128))]
+            return [pixel for pixel in pixels_of(image) if near(pixel, (10, 10, 100, 128))]
         self.assertGreater(len(cast(both)), 20)
         bare = render(model, 30, ink=0, shadow=0)
         self.assertNotIn((0, 0, 0), colours(bare))
@@ -139,14 +144,9 @@ class TestTurntable(unittest.TestCase):
             turntable.render(model, PALETTE, SIZE, (32, 32), 0)
         self.assertIn("64x64 image at angle 0", str(raised.exception))
         turntable.render(model, PALETTE, SIZE, (32, 32), 90)  # upright, it is shorter on the screen
-
-    def test_a_drawing_outside_the_image_is_refused_and_an_empty_model_is_not(self):
-        model = turntable.Model()
-        model.box(-4, 4, -4, 4, 0, 4, "red")
-        with self.assertRaises(ValueError) as raised:
-            turntable.render(model, PALETTE, SIZE, (200, 200), 45)
-        self.assertIn("outside the 64x64 image at angle 45", str(raised.exception))
-        self.assertIsNone(render(turntable.Model(), 0).getbbox())
+        with self.assertRaises(ValueError):  # wholly outside: a blank image otherwise
+            turntable.render(model, PALETTE, SIZE, (300, 300), 0)
+        self.assertIsNone(render(turntable.Model(), 0).getbbox())  # an empty model has nothing to cut
 
     def test_a_rod_is_a_cylinder_between_its_two_points(self):
         model = turntable.Model()
@@ -189,7 +189,7 @@ class TestTurntable(unittest.TestCase):
         lit = turntable.toned((50, 50, 200), 0.78, PALETTE) + (255,)
 
         def cast(image):  # the ground shadow: blue, half transparent
-            return [pixel for pixel in image.get_flattened_data() if near(pixel, (10, 10, 100, 128))]
+            return [pixel for pixel in pixels_of(image) if near(pixel, (10, 10, 100, 128))]
         for body in (0, 67.5, 202.5):
             under = render(subject, body)
             for aim in DIRECTIONS:

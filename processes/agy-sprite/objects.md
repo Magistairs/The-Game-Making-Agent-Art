@@ -33,6 +33,12 @@ writes `<object>.png` for each, cropped to it with one empty pixel on every side
 height in the game of one object, from the style document: all the others follow at the same ratio.
 Without it nothing is scaled. Leave `--contract` out when the project has none.
 
+**Scale against the set.** agy may draw a later sheet of the same characters up to half as large
+again. In pixel art, or when the sprites are used at the size agy drew them, compare a head's width
+with that of an accepted character before you convert or cut the others. When they differ, treat it as
+a failed check: never shrink the sprites by script. For a [retouch](SKILL.md#retouches), give the
+accepted character at its real size in a [scale guide](SKILL.md#native-size-scale-guides-and-sheet-cuts).
+
 **On exit 1**, follow the [sprite sheet failure rules](sheet.md#failed-checks).
 The script writes nothing and reports the object count. Check the names against the sheet
 first. Too few objects can mean the gaps are too narrow. Extra objects can be detached parts

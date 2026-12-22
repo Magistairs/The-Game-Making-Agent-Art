@@ -8,7 +8,7 @@ rule as still.py: the tallest frame gets the kind's heightUnits, one ratio for a
 rows, the whole strip shrinks to fit a wide stride) and the previews are at that size too. The
 checks, the frames and the sheet keep the full size. An invalid contract, an unknown kind or an
 undecided size, anchor, heightUnits or unit the kind needs prints one line and exits 2 before
-anything is removed or written.
+anything is removed or written. So does a sheet that is missing or is not a PNG or JPEG image.
 
 The sheet holds the frames in one row, on a transparent or a flat magenta background. With
 --rows it holds one row per name (a facing direction), from top to bottom, and each row is
@@ -76,6 +76,16 @@ def cut_out(image):
                 pixels[x, y] = (r - m, g, b - m, 255)
     image.paste((0, 0, 0, 0), mask=background)
     return image
+
+
+def read_cut_out(path):
+    """cut_out() of a PNG or JPEG file. An unreadable one prints one line on stderr and exits 2."""
+    try:
+        with Image.open(path, formats=["PNG", "JPEG"]) as image:
+            return cut_out(image)
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        print("{}: cannot read the image ({})".format(path, error), file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 def solid(image):
@@ -299,8 +309,7 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), 
     target = read_kind(contract, kind)  # before anything is removed or written
     if target:
         height = target[0]["size"][1]
-    with Image.open(sheet, formats=["PNG", "JPEG"]) as image:
-        keyed = cut_out(image)
+    keyed = read_cut_out(sheet)
     folder, name = Path(folder), Path(sheet).stem
     kept = {}  # strip name -> keys to keep, read before the earlier files are removed
     for prefix in [name] + ["{}-{}".format(name, row) for row in [*rows, *(new for new, _ in mirrors)]]:
