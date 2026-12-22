@@ -9,6 +9,6 @@
   "cost": "free",
   "keys": [],
   "outputLicence": "The documents belong to the project: written from the user's own answers and design. The first asset follows its process's licence.",
-  "verification": "The user reads and confirms the style document, the palette file (a JSON object of colour names to hex strings), the style contract and the asset kit plan. scripts/contract.py checks the style contract and scripts/plan.py check compares the plan with it; the first asset is checked as its process says.",
+  "verification": "The user reads and confirms the style document, the palette file (a JSON object of colour names to hex strings), the style contract and the asset kit plan. scripts/contract.py checks the style contract and scripts/plan.py check checks the asset kit plan, against the style contract when the plan names one; the first asset is checked as its process says.",
   "replay": "The style document, the palette file, the style contract and the asset kit plan, committed in the project; the first asset is replayed by its process."
 }

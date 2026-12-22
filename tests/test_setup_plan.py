@@ -188,9 +188,9 @@ class TestSetupPlan(unittest.TestCase):
             for field in ("verification", "replay"):
                 self.assertIn(written, declaration[field], field)
         self.assertIn("style contract", declaration["name"])
-        for script in ("scripts/contract.py", "scripts/plan.py"):
-            self.assertIn(script, declaration["verification"])
-            self.assertIn("/processes/setup/" + script, skill)
+        for script, command in (("scripts/contract.py", ""), ("scripts/plan.py", " check")):
+            self.assertIn(script + command, declaration["verification"])
+            self.assertIn(f'/processes/setup/{script}"{command}', skill)
             self.assertTrue((folder / script).is_file(), script)
 
 

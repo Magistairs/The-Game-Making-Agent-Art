@@ -151,7 +151,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
   `motion_sheet.py` and the motion checklist. Its declaration lists pixel art, and the guide script
   of its pixel art section draws the character's own pixels, enlarged in exact blocks.
-- `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it.
+- `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it;
+  its declaration names the files the skill writes and the two scripts that check them.
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
   and writes nothing when the background cannot be cut out or a field it needs is undecided.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
