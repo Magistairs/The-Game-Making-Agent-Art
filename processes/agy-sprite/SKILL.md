@@ -108,6 +108,21 @@ format without resampling. Create output directories first. For example:
 ```
 
 The anchor may be `centre` or `bottom-centre`. Paths are relative to the project root.
+A part may also take these keys, applied in this order:
+
+- `"specks": N` drops the detached parts under N opaque pixels (never the largest), one line each;
+- `"flatBottom": SHARE` (above 0, at most 1) drops the rows under the last one that is opaque over
+  that share of the width, for a scenery piece that stands on the ground;
+- `"height": [MIN, MAX]` refuses an opaque height outside the range (`FAIL` line, exit 1, nothing
+  written); nothing is scaled;
+- `"head": ROWS` centres the subject by the middle of its first ROWS rows, for a character that
+  holds something on one side, and prints how far off centre its box ends (`check_asset.py` fails
+  an asset over 10%). A subject that would leave the canvas is refused.
+
+```json
+{"parts": [{"box": [20, 20, 400, 400], "size": [128, 128], "output": "assets/shepherd.png", "specks": 40, "height": [108, 120], "head": 40}]}
+```
+
 Commit the specifications with the guide, prompt, source image and cut sprites. Check each
 sprite with `check_asset.py` as in step 5. Never write a per-ticket Python script for these steps.
 Python 3.11+ and Pillow are required.
