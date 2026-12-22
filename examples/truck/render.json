@@ -1,0 +1,10 @@
+{
+  "commands": [
+    ["processes/code-drawn/scripts/draw.py", "truck.py", "palette.json", "truck.png",
+     "--preview", "truck.gif", "--scale", "2", "--ground", "#8a9a5b"],
+    ["processes/code-drawn/scripts/draw.py", "truck.py", "palette.json", "truck.png",
+     "--preview", "truck-preview.png", "--scale", "2", "--columns", "4", "--ground", "#8a9a5b"],
+    ["processes/code-drawn/scripts/draw.py", "truck-isometric.py", "palette.json", "truck-isometric.png",
+     "--preview", "truck-isometric-preview.png", "--scale", "2", "--columns", "4", "--ground", "#8a9a5b"]
+  ]
+}

@@ -146,7 +146,7 @@ def redraw(project, script, line, check, drawn):
     scale = draw.positive(values.get("scale", "8"))
     image, rows, frame_ms, checks, limits = draw.render(script, project / values["palette"])
     require_frames(checks)
-    if len(rows[0][1]) > 1 and Path(values.get("preview", "")).suffix.lower() == ".gif":
+    if (len(rows[0][1]) > 1 or len(rows) > 1) and Path(values.get("preview", "")).suffix.lower() == ".gif":
         raise draw.DrawError("a GIF preview is written by draw.py --preview, not by the draw: line")
     if "palette-only" in values:
         found = draw.off_palette(image, draw.load_palette(project / values["palette"]))

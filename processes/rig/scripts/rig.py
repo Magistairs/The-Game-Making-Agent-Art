@@ -352,7 +352,7 @@ def main(argv=None):
                         help="also write the strip enlarged; a .gif file animates the frames")
     parser.add_argument("--scale", type=draw.positive, default=8, help="enlargement of the preview (8)")
     parser.add_argument("--ground", type=draw.ground_colour,
-                        help='background of a GIF preview, "#rrggbb"')
+                        help='background of the preview, "#rrggbb" (required for a GIF)')
     arguments = parser.parse_args(argv)
     gif = arguments.preview is not None and arguments.preview.suffix.lower() == ".gif"
     if gif and arguments.ground is None:

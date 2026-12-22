@@ -374,6 +374,62 @@ class TestCodeDrawn(unittest.TestCase):
         self.assertIn("sail=half", result.stderr)
         self.assertFalse((self.folder / "out").exists())
 
+    def test_rows_without_frames_preview_as_a_grid_or_one_after_the_other(self):
+        script = self.variants("FRAME_MS = 70\n")
+        palette, output = self.folder / "palette.json", self.folder / "ship.png"
+        preview, gif = self.folder / "prev.png", self.folder / "prev.gif"
+        for options, size, cells in (
+                (["--columns", "3"], (6, 4), {(0, 0): 0, (1, 0): 1, (2, 0): 2, (0, 1): 3}),
+                (["--columns", "2", "--only", "sail=full"], (4, 2), {(0, 0): 1, (1, 0): 3}),
+                (["--columns", "9"], (8, 2), {(3, 0): 3})):
+            with self.subTest(options=options):
+                result = run_draw(script, palette, output, "--preview", str(preview), "--scale", "1",
+                                  *options)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                with Image.open(preview) as shown, Image.open(output) as sheet:
+                    self.assertEqual((shown.size, sheet.size), (size, (2, 8)))
+                    for (column, row), red in cells.items():
+                        self.assertEqual(shown.getpixel((2 * column, 2 * row)), (red, 0, 0, 255))
+        # The cell left empty by the grid takes the ground colour, like the rest of the preview.
+        result = run_draw(script, palette, output, "--preview", str(preview), "--scale", "2",
+                          "--columns", "3", "--ground", "#0a141e")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with Image.open(preview) as shown:
+            self.assertEqual((shown.size, shown.getpixel((11, 7))), ((12, 8), (10, 20, 30, 255)))
+        # A GIF shows the rows one after the other.
+        result = run_draw(script, palette, output, "--preview", str(gif), "--scale", "3",
+                          "--ground", "#000000", "--only", "direction=left")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with Image.open(gif) as shown:
+            self.assertEqual((shown.n_frames, shown.size, shown.info["loop"]), (2, (6, 6), 0))
+            for frame, red in enumerate((2, 3)):
+                shown.seek(frame)
+                self.assertEqual(shown.info["duration"], 70)
+                self.assertEqual(shown.convert("RGB").getpixel((5, 5)), (red, 0, 0))
+        for case, options, word in (
+                ("gif without ground", ["--preview", str(gif)], "--ground"),
+                ("columns without preview", ["--columns", "2"], "--preview"),
+                ("columns with a gif", ["--preview", str(gif), "--ground", "#000000", "--columns", "2"],
+                 ".png preview")):
+            with self.subTest(case=case):
+                result = run_draw(script, palette, self.folder / "out" / "ship.png", *options)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(word, result.stderr)
+                self.assertFalse((self.folder / "out").exists())
+        result = run_draw(EXAMPLE / "coin.py", EXAMPLE / "palette.json", self.folder / "out" / "coin.png",
+                          "--preview", str(preview), "--columns", "2")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("VARIANTS", result.stderr)
+        self.assertFalse((self.folder / "out").exists())
+        # The batch command writes no GIF for a sheet of rows either.
+        gif.unlink()
+        script.write_text(script.read_text(encoding="utf-8").replace(
+            "output=ship.png", "output=ship.png preview=prev.gif"), encoding="utf-8")
+        redrawn = run_script(RUNNER.with_name("redraw.py"), self.folder)
+        self.assertEqual(redrawn.returncode, 1, redrawn.stderr)
+        self.assertIn("failed ship.py: a GIF preview is written by", redrawn.stdout)
+        self.assertFalse(gif.exists())
+
     def test_bad_animation_settings_report_one_line(self):
         palette = self.write_file("palette.json", '{"ink": "#112233"}')
         for name, settings in (("FRAMES", "FRAMES = 1\n"), ("FRAME_MS", "FRAMES = 2\nFRAME_MS = 0\n")):
