@@ -75,9 +75,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   still (with `--check`, sees it go stale and writes nothing; equals a direct `breathe.py` run;
   `unchanged` on the second run; keeps `asset_data.py`'s keys), and from a still with no drawing
   script whose PNG was recoloured; fails a loop with a missing still, an unusable recipe or rows
-  that no longer fit, leaving its files and the batch going; the committed `examples/` PNGs
-  and frame data match their scripts (`examples/rig-walk/` included, by its `draw:` line and its
-  strip's recipe), except `examples/kit/`, left out because `tests/test_kit.py` draws it.
+  that no longer fit, leaving its files and the batch going.
 - `kit_check.py` (`setup`): passes a coherent kit, with each asset's outline share and width in
   its table; fails a building at half scale, an asset
   without the contract's outline and one off the palette; also runs the checks of
@@ -120,10 +118,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   `examples/rig-walk/`, writes back exactly the committed data file, `groundPerFrame` included, the
   same on a second run; on a strip whose feet are together, exits 1 and leaves the file as it is.
 - `tools/icon.py`: the plugin icon matches what it draws.
-- `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above) and `army/`
-  (its 29 sheets are redrawn by `tests/test_code_drawn_redraw.py`), writes the outputs of each folder's
-  `render.json`, a folder it does not know included, with the GIF frames of the committed previews;
-  exits non-zero when a command fails, and refuses an agy process before running anything.
+- `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the
+  outputs of each folder's `render.json`, a folder it does not know included, with the pixels of the
+  committed PNGs and GIFs and the text of the committed data files; exits non-zero when a command
+  fails, and refuses an agy process before running anything. Without drawing anything, the `draw:`
+  lines of the examples name the palette, output and preview of their `draw.py` commands.
 - Environment (`tests/test_env.py`): the installed Pillow is the one `requirements.txt` pins.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
@@ -249,10 +248,10 @@ test: a test never skips. Every script takes an explicit seed when it uses rando
 
 The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
 file under test, so its pixels are compared with what `tools/icon.py` draws),
-`redraw.py --check` on `examples/` without `kit/`, which fails when an example no longer
-matches its script (pixels, not bytes), `tests/test_kit.py`, which compares every drawn image of
+`redraw.py --check` on `examples/rig-walk/`, `tests/test_kit.py`, which compares every drawn image of
 `examples/kit/`, the scene and the GIFs included, with a new render, and
-`tests/test_render_examples.py`, which does the same for the GIFs of the other examples.
+`tests/test_render_examples.py`, which does the same for the images that a `render.json` of the
+other examples names (pixels, not bytes) and their data files.
 
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`. `transition-tiles` and `rig` (the `examples/rig-walk/` walk) have
