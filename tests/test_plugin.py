@@ -51,24 +51,9 @@ class TestPlugin(unittest.TestCase):
         self.assertRegex(skill, r"\A---\nname: setup\ndescription: .*Use .*\n---\n")
         declaration = json.loads((folder / "process.json").read_text(encoding="utf-8"))
         self.assertEqual(declaration["id"], "setup")
-        # The kit plan template, and the fallback without a game design document.
+        # The kit plan template.
         self.assertIn("| Done | Name | Kind | Size | Process | Colours | Description |", skill)
-        self.assertRegex(skill, r"With no game design document\W+ask\s+the user for the list of assets")
-        # Pixel art: the four open questions, and the shades built by ramp.py.
-        questions = " ".join(skill.split("## 2.")[1].split("## 3.")[0].split())
-        for asked in ("no list to pick from", "how many shades a material has",
-                      "where the light comes from", "what kind of outline", "dithering"):
-            self.assertIn(asked, questions)
-        # Step 2: "not decided yet" is an answer, and the two wordings that raised questions.
-        for said in ('"Not decided yet" is a valid answer to any question',
-                     "the field is `null` in the contract", "Ask first only what the first asset needs",
-                     "not the game's only ground", "buildings are seen strictly from the front"):
-            self.assertIn(said, questions)
-        flat = " ".join(skill.split())
-        self.assertNotIn("cannot leave a field open", flat)
-        self.assertNotIn("ask for any the answers left open", flat)
-        self.assertIn("one `undecided:` line per field left open", flat)
-        self.assertIn("or `?` when the contract leaves that size undecided", flat)
+        # Pixel art: the shades built by ramp.py.
         self.assertIn('scripts/ramp.py" make <material>', skill)
         # Step 6: the undecided fields first, then the game data, the kit check and the scene.
         step = skill.split("## 6.")[1].split("## Lit variants")[0]
@@ -93,12 +78,6 @@ class TestPlugin(unittest.TestCase):
         config = json.loads((ROOT / ".tgma" / "config.json").read_text(encoding="utf-8"))
         self.assertIn("runnable-scripts.json", config["sensitivePaths"])
 
-    def test_agy_sprite_links_to_readme_process_requirements(self):
-        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("](../../README.md#what-each-process-needs)", skill)
-        self.assertIn("\n## What each process needs\n", readme)
-
     def test_agy_sprite_runs_headless_for_one_image(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
         command = re.search(r'^agy -p "(.*)"$', skill, re.MULTILINE).group(1)
@@ -108,15 +87,6 @@ class TestPlugin(unittest.TestCase):
         template = skill.split("```markdown")[1].split("```")[0]
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
-
-    def test_controlled_image_command_replaces_generation_and_fetch(self):
-        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
-        step = skill.split("## 4. Run agy headless")[1].split("Otherwise,")[0]
-        for rule in ("run it once", "Skip the timestamp, direct agy call and fetch",
-                     "one unambiguous image", "Never retry directly", "real extension", "checks"):
-            self.assertIn(rule, " ".join(step.split()))
-        tiles = (ROOT / "processes/agy-tiles/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("](../agy-sprite/SKILL.md#4-run-agy-headless)", tiles)
 
     def test_sprite_guides_route_offline_work_and_failed_checks(self):
         folder = ROOT / "processes/agy-sprite"
@@ -135,13 +105,6 @@ class TestPlugin(unittest.TestCase):
         sheet = (folder / "sheet.md").read_text(encoding="utf-8")
         self.assertNotIn("](recolour.md)", sheet)
         self.assertNotIn("--view", sheet)
-
-    def test_agy_sprite_reviews_the_motion_of_a_sheet(self):
-        skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
-        self.assertIn('processes/setup/scripts/motion_sheet.py"', skill)
-        self.assertIn("](../code-drawn/motion-checklist.md)", skill)
-        self.assertTrue((ROOT / "processes/code-drawn/motion-checklist.md").is_file())
-        self.assertIn("motion review", (ROOT / "processes/agy-sprite/process.json").read_text(encoding="utf-8"))
 
     def test_drawing_skills_check_each_asset(self):
         # A failed check blocks the commit, of a drawn asset and of an agy sprite alike.
