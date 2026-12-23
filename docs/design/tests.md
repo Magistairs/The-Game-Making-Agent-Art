@@ -157,7 +157,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   matches (#459).
 - `agy-sprite` skill: asks agy for one image and no shell command; commits a still sprite only
   once `check_asset.py` passes, as the `code-drawn` and `rig` skills do for their assets.
-  Its declaration lists pixel art, and the guide script
+  Its declaration lists pixel art, and the guide specification
   of its pixel art section draws the character's own pixels, enlarged in exact blocks.
 - `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it;
   its declaration names the files the skill writes and the two scripts that check them.
@@ -180,14 +180,16 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `objects.py` (`agy-sprite`, no agy call): cuts a sheet drawn in the test, on magenta and on a
   transparent background, into objects named in reading order, with their detached parts and without
   the pixels of a neighbour; gives every object one ratio; refuses to scale for a pixel art contract,
-  and `pixel_grid.py` reads the drawn pixels again from the cut objects; writes nothing on a wrong
+  and `pixel_grid.py` reads the drawn pixels again from the cut objects, with the `--grid` printed
+  for each; writes nothing on a wrong
   number of objects or one that touches the edge.
 - `pixel_grid.py` (`agy-sprite`, no agy call): turns each drawn block of an image drawn in the
   test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
   the frames of the kit; refuses, with one line and nothing written, an
   image without a regular grid or with another block size, a drawing in 2x2 blocks (one drawn in the
   test, and the kit's first cottage), and a subject that would be cut; `--columns` leaves out the
-  character beside the kit's fishing shop.
+  character beside the kit's fishing shop; `--frames` writes the strip's data file, with the given
+  frame duration, and keeps its `groundPerFrame`.
 - `recolour.py` (`agy-sprite`, no agy call): swaps two colours at once and gives every pixel the new
   colour of its entry; recolours the kit's committed sailor sheet with the same alpha and drawing,
   byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
@@ -271,7 +273,7 @@ install` line that does not match the manifests. It also fails when a skill desc
 compaction), and when
 `runnable-scripts.json` is not exactly the scripts that guides under `processes/` call and no
 `SKILL.md` names. `tests/test_native_size.py` checks that `scale_guide.py` pastes references
-unscaled and that `cut_sheet.py` keeps the native size, limits the colours and refuses a subject
+unscaled, fills a box, crops a reference and enlarges the guide with hard edges, and that `cut_sheet.py` keeps the native size, limits the colours and refuses a subject
 larger than its canvas; that `specks`, `flatBottom`, `height` and `head` each do what they say, a
 height outside its range exiting 1 and an invalid key 2, with nothing written.
 Unattended runs rebuild the

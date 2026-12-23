@@ -340,7 +340,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   empty space between them: a part under 20% of the area of a larger one near it (a gap under 3% of the
   sheet's longer side) belongs to the nearest object, as does a speck anywhere. Nothing is
   scaled unless `--height` gives the height of one object, whose ratio all of them get; with a
-  `pixelArt` contract `--height` is refused, and each object is read by `pixel_grid.py` instead. It
+  `pixelArt` contract `--height` is refused, and each object is read by `pixel_grid.py` instead, with
+  the `--grid` that `objects.py` prints for it when `--canvas` gives the sheet's drawn pixels (#558). It
   writes nothing, prints one line with the number found and exits 1 when that is not the number of
   names or when an object touches the edge of the sheet. Objects with a kind in the style contract go
   through `still.py` one by one, so the contract gives their sizes. When the sprites keep the size agy
@@ -360,17 +361,19 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   the images of `examples/`. Same image, palette and options, same pixels. `--columns N` keeps the
   first drawn columns only, which leaves out the character drawn beside a building for scale (#347).
   The skill offers pixel art with it (#347): its own prompt wording, a guide image (an accepted
-  character at its real size beside a plain block, drawn by a small script on the canvas asked of
+  character at its real size beside a plain block, drawn by `scale_guide.py` on the canvas asked of
   agy) that gives agy the size of a pixel, `pixel_grid.py` in place of `still.py` and `sheet.py`
   (whose checks alone are kept for a sheet), and one pixel size for the whole project: an asset is
-  never scaled to fit. A pixel art strip must also pass `check_frames.py`. No script writes its data
-  file (the agent does, from the numbers it gave) nor a mirrored direction (the game flips the
+  never scaled to fit. A pixel art strip must also pass `check_frames.py`. With `--frames`,
+  `pixel_grid.py` writes its data file too (`--frame-ms`, 150 by default) and keeps the
+  `groundPerFrame` of an earlier run (#558). No script writes a mirrored direction (the game flips the
   strip). A kind anchored at its centre, such as an icon, is left to `code-drawn`, as the script
   stands every subject on the bottom edge.
   Native-size guides and cuts (PR #437): `scripts/scale_guide.py <name>.guide.json <name>.guide.png`
   draws, from a committed JSON specification in the asset folder, a canvas (magenta by default) with empty frame boxes and
   accepted sprites pasted at their own size, as a reference that gives agy the size of each
-  subject. `scripts/cut_sheet.py <image> <name>.cut.json` then cuts each box of the committed cut
+  subject. Optional keys fill a box, crop a reference and enlarge the finished guide by a whole factor
+  (#558). `scripts/cut_sheet.py <image> <name>.cut.json` then cuts each box of the committed cut
   specification out of agy's image: it removes the magenta background with `sheet.py`'s cut-out,
   makes alpha all or nothing, limits the opaque colours to `colours` (64 by default, an
   approximate reduction that does not take the palette's colours), trims the margins and places

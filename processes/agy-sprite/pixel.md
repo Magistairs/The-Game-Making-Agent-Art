@@ -35,38 +35,19 @@ for its size of pixel, height and proportions.
 
 **Guide image.** A prompt alone does not fix the size of a pixel. For a building or another large
 object, first draw a free guide: an accepted character at its real size, beside a plain block
-where the object goes, on the canvas of the prompt. Save this as `<asset folder>/<name>.guide.py`,
-with your own canvas, boxes and character (the numbers are those of one example):
+where the object goes, on the canvas of the prompt. Write `<asset folder>/<name>.guide.json` with your
+own numbers, all in drawn pixels, and draw it with [`scale_guide.py`](SKILL.md#native-size-scale-guides-and-sheet-cuts).
+Here a roof, a wall and a door stand on the same row as the first frame of the character's strip:
 
-```python
-"""Guide for agy: the place and size of the building, beside the character. Not a game asset."""
-from pathlib import Path
-
-from PIL import Image, ImageDraw
-
-CANVAS = (256, 192)  # in drawn pixels, with the proportions of the image asked of agy
-GROUND = 176  # the row under the feet of the character and the foot of the wall
-
-
-def draw(palette):
-    image = Image.new("RGBA", CANVAS, "#ff00ff")
-    pen = ImageDraw.Draw(image)
-    pen.rectangle((24, 48, 163, 112), fill="#8a8a8a")  # roof
-    pen.rectangle((30, 113, 157, GROUND - 1), fill="#c8c8c8")  # front wall
-    pen.rectangle((78, 124, 109, GROUND - 1), fill="#5a5a5a")  # door
-    with Image.open(Path(__file__).with_name("hero.png")) as sheet:
-        hero = sheet.convert("RGBA").crop((0, 0, 48, 64))  # the first frame, never resized
-    image.alpha_composite(hero, (200, GROUND - hero.height))
-    return image
+```json
+{"size": [256, 192], "scale": 8,
+ "frames": [{"box": [24, 48, 140, 65], "fill": "#8a8a8a"}, {"box": [30, 113, 128, 63], "fill": "#c8c8c8"},
+            {"box": [78, 124, 32, 52], "fill": "#5a5a5a"}],
+ "references": [{"image": "assets/hero.png", "crop": [0, 0, 48, 64], "position": [200, 112]}]}
 ```
 
-`draw.py` writes it enlarged, each drawn pixel an exact 8x8 block (`python` on Windows):
-
-```
-python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <asset folder>/<name>.guide.py <palette.json> <temporary>.png --preview <asset folder>/<name>.guide.png --scale 8
-```
-
-Look at the guide, then put these lines in the prompt in place of the `Composition` ones:
+`size` has the proportions of the image asked of agy. Look at the guide, then put these lines in the
+prompt in place of the `Composition` ones:
 
 ```text
 Reference image <asset folder>/<name>.guide.png is the LAYOUT and the PIXEL GRID: a canvas of
@@ -99,16 +80,12 @@ Follow the [sprite sheet guide](sheet.md). Run its `sheet.py` command in a tempo
 folder for the checks only. Write the strip from the original sheet with this command
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pixel_grid.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name>-strip.png <palette.json> --size <width>x<height> --block <LOW>-<HIGH> --frames <N> --head <rows>
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pixel_grid.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name>-strip.png <palette.json> --size <width>x<height> --block <LOW>-<HIGH> --frames <N> --frame-ms <duration> --head <rows>
 ```
 
 `--size` is that of one frame, and `--head` the number of rows, from the top, that hold the head
-and that no arm or leg enters: it keeps the frames aligned. Write `<asset folder>/<name>-strip.json`
-next to it, with your numbers:
-
-```json
-{"image": "<name>-strip.png", "frames": 4, "frameWidth": 48, "frameHeight": 64, "frameMs": 150}
-```
+and that no arm or leg enters: it keeps the frames aligned. The script also writes
+`<name>-strip.json`, with the duration of a frame in milliseconds (150 without `--frame-ms`).
 
 Steady a front or back walk as in the sheet guide. When its outline has one colour and changes thickness between
 frames, add `--outline <palette.json> <entry>`, with the palette entry of that colour: it removes the
@@ -141,7 +118,7 @@ commit nothing, report the line and propose a change; run agy again only as a [r
 | `columns`, `frames` | the subject is missing or touches its neighbour: ask for wider gaps |
 | `size` | the subject is larger than its kind: ask for its size again, or let the user enlarge the kind. Never scale it |
 
-**Commit** agy's image, the prompt, the guide and its script if there is one, the result and, for a
+**Commit** agy's image, the prompt, the guide and its `.json` if there is one, the result and, for a
 strip, its `.json`. Commit the `pixel_grid.py` command, and the `steady.py` one if it ran, with the
 project too (for instance in its README): run on the committed image with the same palette, they
 rebuild the asset for free, to the same pixels. After a palette change, recolour the asset instead, as in [Recolour](recolour.md).

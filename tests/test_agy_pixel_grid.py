@@ -1,3 +1,4 @@
+import contextlib
 import json
 import tempfile
 import unittest
@@ -86,19 +87,39 @@ class TestAgyPixelGrid(unittest.TestCase):
             self.assertEqual(strip.size, (192, 64))
             self.assertEqual(strip.tobytes(), kit.convert("RGBA").crop((0, 0, 192, 64)).tobytes())
 
+    def test_frames_write_the_data_of_the_strip_and_keep_its_ground(self):
+        two = Image.new("RGB", (162, 72), MAGENTA)
+        for x in (0, 81):
+            two.paste(drawing(SPRITE, [9] * 9, [9] * 8), (x, 0))
+        options = ("--size", "9x7", "--grid", "9x8")
+        data = self.output.with_suffix(".json")
+        self.assertEqual(self.convert(drawing(SPRITE, [9] * 9, [9] * 8), *options).returncode, 0)
+        self.assertFalse(data.exists())  # a still has no data
+
+        expected = {"image": "out.png", "frames": 2, "frameWidth": 9, "frameHeight": 7, "frameMs": 150}
+        result = self.convert(two, *options, "--frames", "2")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8")), expected)
+
+        data.write_text(json.dumps({**expected, "groundPerFrame": 3.5}), encoding="utf-8")
+        result = self.convert(two, *options, "--frames", "2", "--frame-ms", "90")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8")),
+                         {**expected, "frameMs": 90, "groundPerFrame": 3.5})
+
     def test_skill_makes_pixel_art_from_a_guide_to_a_building_without_its_character(self):
         declaration = json.loads((SCRIPT.parents[1] / "process.json").read_text(encoding="utf-8"))
         self.assertIn("pixel art", declaration["styles"])
         skill = (SCRIPT.parents[1] / "pixel.md").read_text(encoding="utf-8")
         # The guide: the character's own pixels, each enlarged to an exact 8x8 block.
-        guide = self.folder / "shop.guide.py"
-        guide.write_text(skill.split("## Pixel art\n")[1].split("```python\n")[1].split("```")[0],
-                         encoding="utf-8")
+        self.assertNotIn("```python", skill)
+        (self.folder / "shop.guide.json").write_text(skill.split("```json\n")[1].split("```")[0], encoding="utf-8")
+        (self.folder / "assets").mkdir()
         with Image.open(EXAMPLES / "kit" / "sailor.png") as sailor:
-            sailor.save(self.folder / "hero.png")
+            sailor.save(self.folder / "assets" / "hero.png")
             hero = sailor.convert("RGBA").crop((0, 0, 48, 64))
-        result = run_script(ROOT / "processes" / "code-drawn" / "scripts" / "draw.py", guide, self.palette,
-                            self.folder / "small.png", "--preview", self.folder / "shop.guide.png", "--scale", "8")
+        with contextlib.chdir(self.folder):
+            result = run_script(SCRIPT.with_name("scale_guide.py"), "shop.guide.json", "shop.guide.png")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         with Image.open(self.folder / "shop.guide.png") as drawn:
             self.assertEqual(drawn.size, (256 * 8, 192 * 8))

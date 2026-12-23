@@ -269,13 +269,21 @@ def remove_earlier(folder, name):
                 path.unlink()
 
 
-def earlier_ground(folder, name):
+def earlier_ground(path):
     """{"groundPerFrame": n} of the data file an earlier run wrote for this strip, else {}."""
     try:
-        old = json.loads((folder / "{}-strip.json".format(name)).read_text(encoding="utf-8"))
+        old = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return {GROUND: old[GROUND]} if isinstance(old, dict) and GROUND in old else {}
+
+
+def write_data(path, image, count, size, frame_ms, kept):
+    """The data file to play a strip: its image's name, `count` frames of this size, and the kept keys."""
+    data = {"image": image, "frames": count, "frameWidth": size[0], "frameHeight": size[1],
+            "frameMs": frame_ms, **kept}
+    # "\n" on every system, so that the same sheet gives the same bytes.
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def write(canvases, folder, name, height, ground, game=None, kept=None):
@@ -286,12 +294,8 @@ def write(canvases, folder, name, height, ground, game=None, kept=None):
         canvas.save(folder / "{}-frame{}.png".format(name, i))
     canvases = game or canvases
     strip(canvases).save(folder / "{}-strip.png".format(name))
-    data = {"image": "{}-strip.png".format(name), "frames": len(canvases),
-            "frameWidth": canvases[0].width, "frameHeight": canvases[0].height, "frameMs": FRAME_MS,
-            **(kept or {})}
-    # "\n" on every system, so that the same sheet gives the same bytes.
-    (folder / "{}-strip.json".format(name)).write_text(
-        json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    write_data(folder / "{}-strip.json".format(name), "{}-strip.png".format(name), len(canvases),
+               canvases[0].size, FRAME_MS, kept or {})
     for zoom in (1, 2):
         ratio = height * zoom / canvases[0].height
         size = (max(1, round(canvases[0].width * ratio)), height * zoom)
@@ -313,7 +317,7 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), 
     folder, name = Path(folder), Path(sheet).stem
     kept = {}  # strip name -> keys to keep, read before the earlier files are removed
     for prefix in [name] + ["{}-{}".format(name, row) for row in [*rows, *(new for new, _ in mirrors)]]:
-        kept[prefix] = earlier_ground(folder, prefix)
+        kept[prefix] = earlier_ground(folder / "{}-strip.json".format(prefix))
         remove_earlier(folder, prefix)
     pieces = split_rows(keyed) if rows else [keyed]
     if rows and len(pieces) != len(rows):
