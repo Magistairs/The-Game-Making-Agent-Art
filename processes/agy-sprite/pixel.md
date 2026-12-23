@@ -1,7 +1,7 @@
 ## Pixel art
 
 agy draws each pixel of the art as a block of image pixels, and `pixel_grid.py` turns each block
-into exactly one pixel, in the palette's colours. [code-drawn](../code-drawn/SKILL.md#pixel-art)
+into exactly one pixel, in the palette's colours. [code-drawn](../code-drawn/pixel-art.md)
 makes pixel art too. This way looks richer, but uses agy quota and keeps a committed image;
 `code-drawn` is exact, free and replayed from a script. When the project has not chosen, give the
 user both and let them choose; with no user to ask, go on here only if the ticket or plan names

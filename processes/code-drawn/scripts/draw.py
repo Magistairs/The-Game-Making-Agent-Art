@@ -33,7 +33,7 @@ have the size of the first one; the frame checks run per row. --only <axis>=<val
 rows of a .png preview in N columns, from left to right then down. Without FRAMES, --preview
 <file.gif> shows the rows one after the other, FRAME_MS each: a subject that turns.
 
-A drawing script can import the modules of this folder, such as turntable.py.
+A drawing script can import the modules of this folder made for it: draw_helpers.py, turntable.py.
 
 Exit codes:
   0  image written
@@ -264,7 +264,7 @@ def render(script, palette):
     """
     colours = load_palette(palette)
     folder = str(Path(__file__).resolve().parent)
-    if folder not in sys.path:  # this file imported from elsewhere: a script may import turntable
+    if folder not in sys.path:  # this file imported from elsewhere: a script may import its modules
         sys.path.append(folder)
     namespace = runpy.run_path(str(script))
     draw = namespace.get("draw")

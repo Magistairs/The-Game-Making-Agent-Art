@@ -45,6 +45,12 @@ class TestPlugin(unittest.TestCase):
                 self.assertIsNotNone(description, skill)
                 self.assertLessEqual(len(description[1]), 300, skill)
 
+    def test_skills_fit_in_what_claude_code_keeps_after_a_compaction(self):
+        # It attaches again only the first 5,000 tokens of a skill: move the rest to a guide.
+        for skill in [*ROOT.glob("processes/*/SKILL.md"), *ROOT.glob("skills/*/SKILL.md")]:
+            with self.subTest(skill=skill.parent.name):
+                self.assertLessEqual(len(skill.read_text(encoding="utf-8")), 20_000)
+
     def test_setup_skill_and_declaration_are_found(self):
         folder = ROOT / "processes" / "setup"
         skill = (folder / "SKILL.md").read_text(encoding="utf-8")
