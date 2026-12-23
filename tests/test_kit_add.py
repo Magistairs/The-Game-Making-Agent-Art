@@ -76,15 +76,18 @@ class TestKitAdd(unittest.TestCase):
         prompts = [re.search(r"Generate one image: a grid of .*", (
                        ROOT / "processes/agy-tiles/SKILL.md").read_text(encoding="utf-8"))[0],
                    re.search(r"One image with .*", (
-                       ROOT / "processes/agy-sprite/objects.md").read_text(encoding="utf-8"))[0]]
-        for name, prompt in zip(("ground", "props"), prompts):
+                       ROOT / "processes/agy-sprite/objects.md").read_text(encoding="utf-8"))[0],
+                   re.search(r"One sprite sheet image: .*", (
+                       ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8"))[0]]
+        for name, prompt in zip(("ground", "props", "walk"), prompts):
             (self.folder / f"{name}.prompt.md").write_text(prompt, encoding="utf-8")
-        # The image agy drew for a sheet, next to the strip cut from it.
-        (self.folder / "walk.prompt.md").write_text("Four frames.", encoding="utf-8")
-        self.png("walk-strip.png")
+        self.png("walk/walk-strip.png")  # where sheet.py cuts walk.png
+        # A source that cut_sheet.py cut into several parts.
+        (self.folder / "town.cut.json").write_text(
+            json.dumps({"parts": [{}, {}]}), encoding="utf-8")
         refused = [self.png(name) for name in (
             "a.agy.png", "a.guide.png", "a-preview.png", "a.preview.png", "a-x2.png",
-            "a-transitions.png", "a-frame1.png", "ground.png", "props.png", "walk.png")]
+            "a-transitions.png", "a-frame1.png", "ground.png", "props.png", "walk.png", "town.png")]
         refused.append(self.png("empty.png", colour=(0, 0, 0, 0)))
         refused.append(self.png("short.png"))
         (self.folder / "short.json").write_text(

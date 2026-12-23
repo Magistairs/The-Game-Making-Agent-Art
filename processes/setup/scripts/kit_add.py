@@ -38,8 +38,22 @@ NOT_ASSETS = (
     (r"-transitions\.png", "a transition sheet"),
     (r"-frame\d+\.png", "a loose animation frame"),
 )
-# Words of the prompts of agy-tiles and of a sheet of several objects (agy-sprite/objects.md).
-SEVERAL = r"a grid of .* ground materials|different objects, all drawn at the same scale"
+# Words of the prompts of agy-tiles, of a sheet of several objects (agy-sprite/objects.md) and of a
+# sprite sheet (agy-sprite/sheet.md).
+SEVERAL = (r"a grid of .* ground materials|different objects, all drawn at the same scale"
+           r"|One sprite sheet image")
+
+
+def holds_several(path):
+    """Whether this PNG is an image that was cut: its prompt or its cut specification says so."""
+    prompt = path.with_suffix(".prompt.md")
+    if prompt.is_file() and re.search(SEVERAL, prompt.read_text(encoding="utf-8", errors="replace")):
+        return True
+    try:
+        spec = json.loads(path.with_suffix(".cut.json").read_text(encoding="utf-8-sig"))
+        return len(spec["parts"]) > 1
+    except (OSError, ValueError, KeyError, TypeError):
+        return False  # no cut_sheet.py specification
 
 
 def refusal(path):
@@ -47,11 +61,8 @@ def refusal(path):
     for pattern, what in NOT_ASSETS:
         if re.search(pattern + "$", path.name, re.IGNORECASE):
             return what
-    prompt = path.with_suffix(".prompt.md")
-    if prompt.is_file():
-        if (re.search(SEVERAL, prompt.read_text(encoding="utf-8", errors="replace"))
-                or path.with_name(f"{path.stem}-strip.png").is_file()):
-            return "the image that was cut, which holds several"
+    if holds_several(path):
+        return "the image that was cut, which holds several"
     try:
         image = check_asset.read_asset(path).convert("RGBA")
         rows = check_asset.read_sheet(path) or [(None, [image])]
