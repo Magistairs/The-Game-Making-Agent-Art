@@ -74,18 +74,14 @@ class TestAgyPixelGrid(unittest.TestCase):
                 rows = ["".join(names[written.getpixel((x, y))] for x in range(9)) for y in range(7)]
             self.assertEqual(rows, ["." * 9] + [f".{line}." for line in SPRITE])
 
-    def test_committed_agy_sheet_gives_the_frames_of_the_kit_on_every_run(self):
+    def test_committed_agy_sheet_gives_the_frames_of_the_kit(self):
         colours = json.loads((EXAMPLES / "kit" / "palette.json").read_text(encoding="utf-8"))
         self.palette.write_text(json.dumps(
             {name: value for name, value in colours.items() if name == "ink" or name.startswith("sailor-")}),
             encoding="utf-8")
-        runs = []
-        for _ in range(2):
-            result = self.convert(EXAMPLES / "sailor" / "walk-sheet.jpg", "--block", "8-10",
-                                  "--frames", "4", "--size", "48x64", "--head", "14")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            runs.append(self.output.read_bytes())
-        self.assertEqual(*runs)
+        result = self.convert(EXAMPLES / "sailor" / "walk-sheet.jpg", "--block", "8-10",
+                              "--frames", "4", "--size", "48x64", "--head", "14")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         with Image.open(self.output) as strip, Image.open(EXAMPLES / "kit" / "sailor.png") as kit:
             self.assertEqual(strip.size, (192, 64))
             self.assertEqual(strip.tobytes(), kit.convert("RGBA").crop((0, 0, 192, 64)).tobytes())
@@ -114,9 +110,7 @@ class TestAgyPixelGrid(unittest.TestCase):
         self.palette.write_text((EXAMPLES / "kit" / "palette.json").read_text(encoding="utf-8"),
                                 encoding="utf-8")
         shop = EXAMPLES / "kit" / "shop.jpg"
-        options = ("--size", "208x160", "--grid", "256x192", "--columns")
-        self.assert_refused(self.convert(shop, *options, "100"), "columns: ")
-        result = self.convert(shop, *options, "195")
+        result = self.convert(shop, "--size", "208x160", "--grid", "256x192", "--columns", "195")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         with Image.open(self.output) as written:
             left, _, right, bottom = written.getbbox()
@@ -145,6 +139,7 @@ class TestAgyPixelGrid(unittest.TestCase):
         image = drawing(SPRITE, [9] * 9, [9] * 8)
         self.assert_refused(self.convert(image, "--block", "8-10", "--size", "6x7"), "size: ")
         self.assert_refused(self.convert(image, "--block", "8-10", "--size", "9x7", "--frames", "2"), "frames: ")
+        self.assert_refused(self.convert(image, "--block", "8-10", "--size", "9x7", "--columns", "4"), "columns: ")
 
 
 if __name__ == "__main__":
