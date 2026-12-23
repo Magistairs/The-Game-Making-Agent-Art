@@ -20,8 +20,7 @@ TOP = 9  # the top of the concrete, where the gun's ring sits
 
 def bunker():
     model = Model()
-    foot = model.drum(0, 0, 0, 1.2, 25, "concrete", sides=8)
-    del foot
+    model.drum(0, 0, 0, 1.2, 25, "concrete", sides=8)
     block = model.stack([(1.2, circle(0, 0, 21, 8)), (6, circle(0, 0, 21, 8)), (TOP, circle(0, 0, 16.5, 8))],
                         "concrete")
     block.mark([(x, y, TOP) for x, y in circle(0, 0, 14.5, 8)], "concrete_dark")

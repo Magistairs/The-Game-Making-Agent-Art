@@ -87,7 +87,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   by row and names the row that fails; warns, without changing the exit code, about an object that
   is hard to see on one ground tile and not on another (also a sheet row, and with an undecided
   `ground`), and prints nothing for a kit without a ground tile; prints one line per check skipped for an undecided field
-  and still fails the others.
+  and still fails the others (with the `size` of one kind undecided, still fails the scale of an
+  asset of another kind drawn at half scale).
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
   check` pass and name no undecided field, and `kit_check.py` fails the shop at half scale.
@@ -182,7 +183,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   number of objects or one that touches the edge.
 - `pixel_grid.py` (`agy-sprite`, no agy call): turns each drawn block of an image drawn in the
   test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
-  the frames of the kit, byte-identical on re-run; refuses, with one line and nothing written, an
+  the frames of the kit; refuses, with one line and nothing written, an
   image without a regular grid or with another block size, a drawing in 2x2 blocks (one drawn in the
   test, and the kit's first cottage), and a subject that would be cut; `--columns` leaves out the
   character beside the kit's fishing shop.

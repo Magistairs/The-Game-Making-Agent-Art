@@ -180,6 +180,15 @@ class TestKitCheck(unittest.TestCase):
         self.assertEqual((code, self.failures(lines)), (1, ["fail size wide.png"]), lines)
         self.assertEqual(lines.count("skip scale: unit is undecided"), 1, lines)
 
+    def test_an_undecided_size_does_not_hide_another_asset_at_half_scale(self):
+        self.contract["kinds"]["building"]["size"] = None
+        half = ("character", sprite(CHARACTER, 12))  # half the height of character()
+        code, lines = self.check({"house": building(), "hero": half})
+        self.assertEqual(code, 1, lines)
+        self.assertEqual([line for line in lines if line.startswith("skip ")],
+                         ["skip size: kinds.building.size is undecided"])
+        self.assertEqual(self.failures(lines), ["fail scale hero.png"], lines)
+
     def test_object_hard_to_see_on_a_ground_tile_is_a_warning_that_changes_nothing_else(self):
         self.contract["kinds"]["ground"] = {"size": [16, 16], "anchor": "centre", "groundTile": True}
         self.contract["ground"] = None  # undecided: the comparison does not use it

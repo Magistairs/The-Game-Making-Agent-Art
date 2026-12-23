@@ -8,8 +8,13 @@ Batch re-run, paths relative to examples/:
 draw: palette=army/sand.json output=army/sheets/headquarters.png
 """
 import math
+import sys
+from pathlib import Path
 
 from turntable import Model, circle, inset, point_on, render
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from army import walls
 
 SIZE = (176, 176)
 ORIGIN = (88, 100)
@@ -20,15 +25,6 @@ FRAME_MS = 120
 SLAB = 1.2  # the top of the concrete slab
 ROOF = 31  # the roof of the ground floor
 TOWER = 50  # the roof of the command room
-
-
-def walls(x0, x1, y0, y1, z0, z1):
-    """The four walls and the top of a box, each from its bottom left corner as seen from outside."""
-    return {"front": [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
-            "back": [(x1, y0, z0), (x0, y0, z0), (x0, y0, z1), (x1, y0, z1)],
-            "right": [(x1, y1, z0), (x1, y0, z0), (x1, y0, z1), (x1, y1, z1)],
-            "left": [(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)],
-            "top": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]}
 
 
 def panes(part, wall, count, start, end, low, high, colour="glass", gap=0.3):
@@ -68,7 +64,6 @@ def headquarters():
     for share in (0.25, 0.5, 0.75):
         block.line([point_on(gate, 0, share), point_on(gate, 1, share)], "grille", 0.5, facing=side["right"])
     block.mark(inset(side["right"], 0.56, 0.72, 0.1, 0.2), "hazard")
-    top = side["top"]
     block.mark([(26 + x, -9 + y, ROOF) for x, y in circle(0, 0, 7, 14)], "marking")  # the sign of the army
     block.mark([(26 + x, -9 + y, ROOF) for x, y in circle(0, 0, 3.4, 10)], "flag")
     block.mark([(8, 22, ROOF), (22, 20, ROOF), (26, 31.5, ROOF), (8, 31.5, ROOF)], "camo")
@@ -123,7 +118,7 @@ def headquarters():
                     rim[2] + radius * math.sin(2 * math.pi * i / sides) * axis[1]) for i in range(sides)], colour)
 
     # Beside the door, the flag; behind, a generator and its fuel.
-    pole = model.rod((47, 44, SLAB), (47, 44, 44), 0.7, "metal", sides=6)
+    model.rod((47, 44, SLAB), (47, 44, 44), 0.7, "metal", sides=6)
     flag = model.box(35.6, 46.3, 43.7, 44.3, 35, 43, "flag")
     for y in (43.7, 44.3):
         flag.mark([(37.5, y, 37.8), (44.5, y, 37.8), (44.5, y, 40.2), (37.5, y, 40.2)], "marking")
@@ -131,7 +126,6 @@ def headquarters():
     generator.mark(inset(walls(-36, -22, -43.5, -38, SLAB, 8.7)["back"], 0.12, 0.2), "grille")
     model.drum(-17, -41, SLAB, 8, 2.6, "lamp_red", sides=10, chamfer=0.5)
     model.drum(-11, -41, SLAB, 8, 2.6, "stow_dark", sides=10, chamfer=0.5)
-    del pole, top
     return model
 
 

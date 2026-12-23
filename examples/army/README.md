@@ -12,6 +12,9 @@ camera (55 degrees), palette, light and outline make them fit together in a scen
 | <img src="army-roster.gif" alt="Six military vehicles turning with their turrets" width="384"> | <img src="army-roster.png" alt="A tank, a wheeled carrier, an anti-aircraft gun, a rocket launcher, a scout car and a transport truck, each in 5 directions" width="384"> |
 
 Each subject is a script of this folder, and its sheet is in [`sheets/`](sheets/) with its data.
+The tank comes from [`examples/tank/`](../tank/README.md): `tank.py` and `tank_turret.py` run the
+models of its hull and turret, so change the tank there.
+[`army.py`](army.py) is no subject: it holds the shapes and the flat shadow that several scripts share.
 After a change, draw the examples again, from the root of the repository (`--check` writes
 nothing and names the sheets that would change):
 

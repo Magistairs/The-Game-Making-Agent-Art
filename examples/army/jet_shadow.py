@@ -7,24 +7,18 @@ Batch re-run, paths relative to examples/:
 draw: palette=army/sand.json output=army/sheets/jet_shadow.png
 """
 import runpy
+import sys
 from pathlib import Path
 
-from PIL import Image, ImageColor
-
-from turntable import Model, Part, render
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from army import flat_shadow, flatten
 
 SOURCE = runpy.run_path(str(Path(__file__).with_name("jet.py")))
 SIZE, ORIGIN, PITCH, VARIANTS = SOURCE["SIZE"], SOURCE["ORIGIN"], SOURCE["PITCH"], SOURCE["VARIANTS"]
 FRAME_MS = 120
 
-FLAT = Model()
-FLAT.parts = [Part([[(x, y, z * 0.03) for x, y, z in face] for face in part.faces], part.material)
-              for part in SOURCE["MODEL"].parts]
+FLAT = flatten(SOURCE["MODEL"])
 
 
 def draw(palette, direction):
-    tint = ImageColor.getrgb(palette["ground_shadow"])
-    shape = render(FLAT, palette, SIZE, ORIGIN, direction, pitch=PITCH, shadow=0, ink=0).getchannel("A")
-    image = Image.new("RGBA", SIZE, tint[:3] + (0,))
-    image.putalpha(shape.point(lambda value: round(value * tint[3] / 255)))
-    return image
+    return flat_shadow(palette, SIZE, ORIGIN, direction, PITCH, (FLAT, 1.0))
