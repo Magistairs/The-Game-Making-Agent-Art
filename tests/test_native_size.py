@@ -34,6 +34,25 @@ class NativeSize(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_guide_fills_a_box_crops_a_reference_and_enlarges(self):
+        with tempfile.TemporaryDirectory() as temporary, contextlib.chdir(temporary):
+            strip = Image.new("RGBA", (4, 3), "blue")
+            strip.paste("green", (2, 0, 4, 3))
+            strip.save("ref.png")
+            reference = {"image": "ref.png", "crop": [2, 0, 2, 3], "position": [6, 3]}
+            spec = {"size": [12, 10], "frames": [{"box": [0, 0, 4, 5], "fill": "#8a8a8a"}],
+                    "references": [reference], "scale": 3}
+            expected = Image.new("RGBA", (12, 10), "#ff00ff")
+            expected.paste("#8a8a8a", (0, 0, 4, 5))  # no border of another colour
+            expected.paste("green", (6, 3, 8, 6))
+            expected = expected.resize((36, 30), Image.Resampling.NEAREST)
+            result = guide(spec)
+            self.assertEqual((result.size, result.tobytes()), (expected.size, expected.tobytes()))
+            for wrong, message in (({"scale": 1.5}, "scale"),
+                                   ({"references": [{**reference, "crop": [3, 0, 2, 3]}]}, "crop outside")):
+                with self.assertRaisesRegex(ValueError, message):
+                    guide({**spec, **wrong})
+
     def test_cut_keeps_native_size_and_limits_colours(self):
         image = Image.new("RGB", (10, 10), "#ff00ff")
         image.paste("red", (2, 2, 4, 6))
