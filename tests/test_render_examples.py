@@ -10,7 +10,7 @@ from PIL import Image, ImageSequence
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "processes" / "code-drawn" / "scripts"))
-from redraw import inspect, parse, python_files
+from redraw import inspect, parse, python_files, redraw
 
 
 def frames(path):
@@ -34,8 +34,8 @@ class RenderExamplesTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             examples = Path(folder) / "examples"
-            # The kit is checked by test_kit.py.
-            shutil.copytree(ROOT / "examples", examples, ignore=shutil.ignore_patterns("kit"))
+            # The kit is checked by test_kit.py, the army by the test below.
+            shutil.copytree(ROOT / "examples", examples, ignore=shutil.ignore_patterns("kit", "army"))
             images = {folder / argument for folder, command in commands_of(examples)
                       for argument in command[1:] if argument.endswith((".png", ".gif"))}
             data = {image.with_suffix(".json") for image in images
@@ -61,6 +61,14 @@ class RenderExamplesTest(unittest.TestCase):
             # "added" sorts first: the run fails on its first command.
             (examples / "added" / "palette.json").write_text("{}", encoding="utf-8")
             self.assertNotEqual(render(examples).returncode, 0)
+
+    def test_army_sheets_match_their_scripts(self):
+        # Drawn in this process and written nowhere: faster than the 29 commands of its render.json.
+        examples = ROOT / "examples"
+        for script in sorted((examples / "army").glob("*.py")):
+            lines, _ = inspect(script)
+            if lines:  # the next test fails a drawing script without one
+                self.assertEqual(redraw(examples, script, lines[0], True, {})[0], "unchanged", script.name)
 
     def test_draw_lines_name_the_files_of_render_json(self):
         examples = ROOT / "examples"
