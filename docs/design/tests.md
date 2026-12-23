@@ -153,10 +153,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   opaque; for each undecided field, skips only the checks that need it; warns, with the exit
   code unchanged, when a walk sheet's stored `groundPerFrame` is stale, and stays quiet when it
   matches (#459).
-- `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
-  agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
-  the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
-  `motion_sheet.py` and the motion checklist. Its declaration lists pixel art, and the guide script
+- `agy-sprite` skill: asks agy for one image and no shell command; commits a still sprite only
+  once `check_asset.py` passes, as the `code-drawn` and `rig` skills do for their assets.
+  Its declaration lists pixel art, and the guide script
   of its pixel art section draws the character's own pixels, enlarged in exact blocks.
 - `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it;
   its declaration names the files the skill writes and the two scripts that check them.
@@ -221,8 +220,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   not `unit` x `unit`, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field
   (or the path), exit 1.
-- Art guide (`skills/art/`, `tests/test_art_guides.py`): says that image generation is a human step
-  or a process the user chose, as the declarations do, and names a tgma configuration key only as
+- Art guide (`skills/art/`, `tests/test_art_guides.py`): names a tgma configuration key only as
   "in a tgma project".
 - Functional run: compares outputs by pixel content and reports a missing or damaged one.
 - `CHANGELOG.md`: the newest version section matches the version in

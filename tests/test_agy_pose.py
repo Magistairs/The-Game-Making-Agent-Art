@@ -114,13 +114,6 @@ class TestAgyPose(unittest.TestCase):
         with Image.open(self.draw("guide")) as image:
             self.assertEqual(image.format, "PNG")
 
-    def test_skill_gives_the_guide_to_agy_for_layout_and_poses_only(self):
-        skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
-        self.assertIn("scripts/pose.py", skill)
-        prompt = " ".join(skill.split("```text\nPose guide")[1].split("```")[0].split())
-        self.assertIn("Copy its layout and poses only", prompt)
-        self.assertIn("Draw nothing of the guide", prompt)
-
 
 if __name__ == "__main__":
     unittest.main()

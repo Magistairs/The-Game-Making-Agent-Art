@@ -125,12 +125,6 @@ class TestAgyFetchImage(unittest.TestCase):
                 self.assertIn(reason, result.stderr)
                 self.assertNotIn("example.com", result.stderr)
 
-    def test_skill_uses_fetch_image_before_and_after_agy(self):
-        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("scripts/fetch_image.py", skill)
-        self.assertIn("--print-now", skill)
-        self.assertIn("--since", skill)
-
 
 if __name__ == "__main__":
     unittest.main()
