@@ -6,6 +6,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+- `setup` adds the files of a finished entry to the kit list with one command, the new `kit_add.py`: the kind comes from the kit plan, no file is listed twice, and previews, guides, `.agy` images, transition sheets, loose frames and cut source images are refused. A new list is named `kit.json`, without asking
 - New example: [an army](examples/army/README.md), eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look, with their scripts, their sheets and two palettes
 - `cut_sheet.py` (`agy-sprite`) takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before.
 - Pixel art with `agy-sprite` leaves less to the agent: `scale_guide.py` can fill a box, crop a reference and enlarge the guide, so the guide of a building is a JSON specification instead of a Python script; `pixel_grid.py --frames` writes the strip's `.json` (`--frame-ms`, 150 by default) and keeps its `groundPerFrame`; `objects.py --canvas` prints the `--grid` of each object
