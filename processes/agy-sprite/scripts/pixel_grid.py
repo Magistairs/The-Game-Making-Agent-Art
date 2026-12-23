@@ -106,12 +106,15 @@ def read_blocks(image, block=None, grid=None):
         axes.append(lines)
     columns, rows = axes
     result = Image.new("RGBA", (len(columns) - 1, len(rows) - 1))
+    pixels = image.load()
     for y, (top, bottom) in enumerate(zip(rows, rows[1:])):
         for x, (left, right) in enumerate(zip(columns, columns[1:])):
             inset_x, inset_y = (right - left) / 4, (bottom - top) / 4
             box = [int(left + inset_x), int(top + inset_y), int(right - inset_x), int(bottom - inset_y)]
             box[2], box[3] = max(box[2], box[0] + 1), max(box[3], box[1] + 1)
-            red, green, blue, alpha = ImageStat.Stat(image.crop(box)).median
+            # A box has a few pixels: sorting them beats a histogram of 1024 bins.
+            block_pixels = [pixels[i, j] for j in range(box[1], box[3]) for i in range(box[0], box[2])]
+            red, green, blue, alpha = (sorted(band)[len(band) // 2] for band in zip(*block_pixels))
             if alpha >= OPAQUE:
                 result.putpixel((x, y), (red, green, blue, 255))
     return result
