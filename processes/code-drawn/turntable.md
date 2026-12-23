@@ -11,7 +11,7 @@ directions cost one description.
 - The subject has hard edges and flat faces. A truck, a tank or a house is made of boxes; a
   character, an animal, a tree or a piece of cloth is not, and comes out as a toy made of blocks.
   For those, use [agy-sprite](../agy-sprite/SKILL.md).
-- Not for anything seen from the front or the side: use [agy-sprite](../agy-sprite/SKILL.md) too.
+- Not for anything seen from the front or the side: choose as in point 6 of the [skill](SKILL.md#before-drawing).
 - Not for pixel art: the edges are smoothed and the tones are computed, so `palette-only` fails.
 
 ## The drawing script
