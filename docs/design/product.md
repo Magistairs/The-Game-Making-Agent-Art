@@ -653,8 +653,10 @@ done (`plan.py next`) with that process's skill and marks it done; the other ass
 later, one at a time. If that process stops without an asset, the row stays
 not done and the assistant switches to no other process. An existing kit plan is kept and
 changed only as the user asks. With a contract, the assistant also keeps a kit list next to
-the plan (`kit.json` by default; still images and animation sheets, not transition sheets or loose
-frames) and, once it holds two assets, runs
+the plan with `kit_add.py` (#556), which adds the PNG files of an entry with the kind of its row
+(`kit.json` when there is no list; still images and animation sheets, not previews, guides,
+`.agy` images, transition sheets, loose frames or a cut source image) and, once it holds two
+assets, runs
 `kit_check.py` after each entry it marks done; it reports the failures and changes no asset on
 its own (#272).
 

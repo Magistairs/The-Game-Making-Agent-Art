@@ -87,6 +87,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   `ground`), and prints nothing for a kit without a ground tile; prints one line per check skipped for an undecided field
   and still fails the others (with the `size` of one kind undecided, still fails the scale of an
   asset of another kind drawn at half scale).
+- `kit_add.py` (`setup`): creates the list with the kind read from the plan; finds an existing list
+  under another name, keeps its entries and adds no file twice; refuses with one line each a
+  preview, guide, `.agy` image, transition sheet, loose frame, cut source image, empty or
+  unreadable PNG and a sheet that does not match its data; writes nothing for an unknown entry or
+  a `kit.json` that is not a list.
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
   check` pass and name no undecided field, and `kit_check.py` fails the shop at half scale.
