@@ -43,7 +43,7 @@ Ask first only what the first asset needs:
   whose buildings are seen strictly from the front.
 - Whether the game is pixel art. If it is, say that its characters and buildings can be made in two
   ways, chosen per asset in step 5: [agy-sprite](../agy-sprite/pixel.md) (richer look,
-  agy quota, committed image) or [code-drawn](../code-drawn/SKILL.md#pixel-art) (exact, free,
+  agy quota, committed image) or [code-drawn](../code-drawn/pixel-art.md) (exact, free,
   replayed from a script).
 - The colours and the role of each. With shading, include the shade and light colours; for
   pixel art, also how many shades a material has.

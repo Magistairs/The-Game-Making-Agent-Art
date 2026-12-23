@@ -40,8 +40,8 @@ def draw(palette, direction):
     return render(MODEL, palette, SIZE, ORIGIN, direction, pitch=55)
 ```
 
-`draw.py` and `redraw.py` let a drawing script import `turntable`: it is the one module a script
-may import besides the standard library and Pillow. Build the model once, outside `draw`.
+`draw.py` and `redraw.py` let a drawing script import `turntable`. Build the model once, outside
+`draw`.
 `draw.py` writes one row per direction and `<output>.json`, whose `rows` give the `direction` and
 the `y` of each row ([Variants](SKILL.md#variants)).
 
@@ -186,7 +186,7 @@ def draw(palette, step):
 
 In its GIF preview the part stays on its pivot while either turns, never shows through the
 subject and never leaves a gap under it. Then review each sheet alone as below; the frames of
-the part are an animation ([Review the motion](SKILL.md#review-the-motion)).
+the part are an animation ([Review the motion](animation.md#review-the-motion)).
 
 ## Review
 

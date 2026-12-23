@@ -32,9 +32,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   inputs and output on different Windows drives are refused.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
-- Pixel art section of the `code-drawn` skill: stays under 160 lines and its Python examples
-  run; its round shading keeps the light on the same side once the shape is mirrored, and
-  gives the shades of `examples/courier/`.
+- `draw_helpers.py` (`tests/test_code_drawn.py`): the script of `pixel-art.md` imports it through
+  `draw.py` in a new interpreter; its masks are those of the shaded character, which holds its own
+  copy; its round shading keeps the light on the same side once the shape is mirrored, and
+  gives the shades of `examples/courier/`; the rim shading, the lone pixels, the outline and the
+  ground tile are checked on small images.
 - Example meadow (`examples/pixel-meadow/`): three shades or more of each main material in the
   scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
   themselves.
@@ -266,7 +268,9 @@ the three previews of `examples/army/`, whose assembly scripts no longer exist: 
 redrawn by a test): `tests/test_plugin.py` fails on a local link or image
 that does not exist (or a link to a heading a Markdown file does not have), and on a `plugin
 install` line that does not match the manifests. It also fails when a skill description of
-`processes/` or `skills/` does not start with `Use when` or is over 300 characters, and when
+`processes/` or `skills/` does not start with `Use when` or is over 300 characters, when a
+`SKILL.md` there is over 20,000 characters (about what Claude Code attaches again after a
+compaction), and when
 `runnable-scripts.json` is not exactly the scripts that guides under `processes/` call and no
 `SKILL.md` names. `tests/test_native_size.py` checks that `scale_guide.py` pastes references
 unscaled, fills a box, crops a reference and enlarges the guide with hard edges, and that `cut_sheet.py` keeps the native size, limits the colours and refuses a subject

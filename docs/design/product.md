@@ -115,8 +115,10 @@ One folder per process, `processes/<id>/`, holding:
 - the skill (`SKILL.md`, the recipe an agent follows), which may link to guides of its own
   folder for parts of the work (`agy-sprite` has `sheet.md`, `objects.md`, `pixel.md`,
   `redo.md`, `recolour.md` and `breathe.md`; the skill sends the agent to the one that matches
-  the task before step 1). Each skill's description starts with `Use when` and stays under 300
-  characters, which a unit test checks;
+  the task before step 1; `code-drawn` has `pixel-art.md`, `animation.md` and `turntable.md`, read
+  only when the asset needs them). Each skill's description starts with `Use when` and stays under
+  300 characters, and each `SKILL.md` stays within 20,000 characters, about what Claude Code
+  attaches again after a compaction (#554): unit tests check both;
 - its scripts (post-processing, checks), owned by the process.
 
 tgma finds the scripts it may run in an unattended run in every `SKILL.md`, not in linked
@@ -170,6 +172,8 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   character per pixel. It shades a small part by its rim and a rounded part with 4 shades or
   more by the direction its surface faces, and mirrors a view before shading it, so that the light
   stays on the same side in the left and right views (#402; `examples/courier/` shows the last two).
+  The helpers for masks and pixel art are functions of `scripts/draw_helpers.py`, which a drawing
+  script imports (#554); a script that holds its own copy of them still gives the same image.
   For pixel art the skill adds `--palette-only`: `draw.py` then writes
   nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
@@ -539,9 +543,9 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   in the wrong order, a depth larger than the chest, an opaque image or an output over the still
   exit 2 with nothing written, as a still and a strip on different Windows drives do. The data file
   holds a `recipe` (#436): the still's path relative to it and the head, chest and depth values.
-  The `code-drawn` and `agy-sprite` skills use it for a character that only breathes, and review
-  its motion as any other animation. `redraw.py` rebuilds the loop from the still as it draws it
-  (or as its file is, for an agy still once recoloured), with `breathe.py`'s limits and no frame
+  The `code-drawn` and `agy-sprite` skills use it for a character that only breathes, with one guide
+  for both (`processes/agy-sprite/breathe.md`), and review its motion as any other animation.
+  `redraw.py` rebuilds the loop from the still as it draws it (or as its file is, for an agy still once recoloured), with `breathe.py`'s limits and no frame
   check; a loop without a recipe is not listed, and a changed shape needs a new motion review.
 - Ground per frame of a walk (#457): `processes/setup/scripts/ground.py <data.json> [--row
   AXIS=VALUE]` measures one side-view row of a walk strip or sheet (`--row` picks the row of a sheet
