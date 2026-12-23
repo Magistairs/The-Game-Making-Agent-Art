@@ -51,10 +51,9 @@ Ask first only what the first asset needs:
   icon, tile), and that kind's size in pixels (for pixel art, its grid) and anchor (the
   point placed on the game position: the middle of its base for what stands on the ground,
   its centre for what floats or sits in the interface). When the game has a main character,
-  settle its size first, as the other sizes follow: a building is scaled by its door, about as
-  tall as the character, and a vehicle holds the steps they want to walk on it. The door is a
-  guide, not a check: one up to about an eighth taller or shorter than the character is fine
-  when it suits the building, and is never on its own a reason to redraw. Say that pixel art
+  settle its size first, as the other sizes follow: a building is scaled by its door
+  ([door guide](../../skills/art/asset-pipeline.md#choosing-a-solution)), and a vehicle holds
+  the steps they want to walk on it. Say that pixel art
   keeps one pixel size on screen: another character size later means drawing everything again,
   never scaling a sprite.
 

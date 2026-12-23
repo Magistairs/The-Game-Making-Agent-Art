@@ -34,7 +34,8 @@ the game state.
 - Idle and walk frames of one direction share one head width, not only one height, and one
   outline, or the character shrinks and flickers when it starts to walk. Generated sheets differ:
   build the idle from the walk frames, and check the head width in the script that cuts them.
-- No wide disc shadow under a walking character.
+- The style document decides the shadow under a character, a disc included. When it asks for
+  none or does not say, draw none.
 - On a character built from moving parts, draw no outline at a joint inside one limb (upper
   and lower arm): it shows the seam. Distinct pieces (boots, belt, armour) keep theirs, or the
   character turns bland.
