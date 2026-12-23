@@ -13,6 +13,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The declaration of `setup` names the style contract among the files it writes, and the two scripts that check them (`contract.py`, `plan.py check`).
 - `sheet.py` (`agy-sprite`) and `tiles.py` (`agy-tiles`) answer a sheet that is missing or is not a PNG or JPEG image with one line and exit code 2, instead of a traceback, and write nothing. `pose.py` creates the folder of its guide image.
 - When Pillow is not found, `draw.py --version` (the first step of `code-drawn` and `rig`) says so in one line and names the script that prints the install line, instead of ending in a traceback. `check.py` (`setup`) adds the command that activates the `.venv` of the current folder when that folder has one that is not active.
+- The art guide leaves the disc shadow under a walking character to your style document, as `code-drawn` does (before, the guide ruled it out whatever the style).
 
 ### Code-drawn art
 - The `code-drawn` skill goes from 26,000 characters to under 15,000: pixel art and animation are now guides ([pixel art](processes/code-drawn/pixel-art.md), [animation](processes/code-drawn/animation.md)) that the agent reads only when the asset needs them, and the run commands come before the drawing techniques. The helper functions to copy into each drawing script are now a module to import, `draw_helpers.py` (`from draw_helpers import part, shade`). A script that holds its own copy still gives the same image

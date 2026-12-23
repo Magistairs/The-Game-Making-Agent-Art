@@ -220,8 +220,8 @@ Run agy again for the same asset only when the user asks, or when the project's
 `docs/design/art-pipeline.md`, as on the base branch, sets a number of retouches per asset: never
 more than that. Retouch only an image that failed a check or the review, never after a stop
 above, never for a defect that a guide says no rewording fixes, and never for a scale the style
-gives as a guide: a door up to an eighth taller or shorter than the character is right. For each retouch, copy the
-last image to `<name>.previous.<png or jpg>` as in [Redo](redo.md), name it first under
+gives as a guide, such as the [height of a door](../../skills/art/asset-pipeline.md#choosing-a-solution).
+For each retouch, copy the last image to `<name>.previous.<png or jpg>` as in [Redo](redo.md), name it first under
 `Reference images`, change in the prompt only what fixes the failed point, then run step 4 and
 the checks again. Commit the accepted image with its prompt and the references it names, and
 report each retouch and why.

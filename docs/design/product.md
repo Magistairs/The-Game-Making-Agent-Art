@@ -309,7 +309,7 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   `docs/design/art-pipeline.md` allows (#453), each from the previous image named first among the
   references, with only the failed point changed in the prompt; this holds for a still sprite too.
   A retouch follows a failed check or review only, never a stop, and never a scale the style gives
-  as a guide: a door up to an eighth taller or shorter than the character is right (#462). When the still sprite's head is not as wide as the walk's at game size, the
+  as a guide, such as the height of a door (#462). When the still sprite's head is not as wide as the walk's at game size, the
   skill proposes a passing frame of the strip as the idle image (#370). `check_frames.py` is not run
   on these sheets, as an anti-aliased image cannot pass it; it is run on pixel art strips (below).
   Next to the strip, `sheet.py` writes
@@ -615,9 +615,8 @@ object of colour names to hex strings; the user's own style, no preset) and styl
 pixel art or not, the size of a game unit, and per kind of asset its size, anchor, height
 in game units and whether it is a ground tile that repeats, all asked in open questions and
 checked by `contract.py` before going on; the main character's size is settled first, as the
-other sizes follow from it, #368; a building is scaled by its door, about as tall as the
-character, a guide and not a check: a door up to about an eighth off is fine and never on its own
-a reason to redraw, #460). "Not decided yet" is a valid answer to any question (#382):
+other sizes follow from it, #368; a building is scaled by its door, a guide and
+not a check, written once in `skills/art/asset-pipeline.md`, #460, #555). "Not decided yet" is a valid answer to any question (#382):
 the assistant may propose a value but writes it only once the user accepts it, otherwise the
 field is `null`. It asks first only what the first asset needs (the game and its references,
 the view, pixel art or not, the colours, and the size and anchor of the first asset's kind),

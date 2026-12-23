@@ -219,8 +219,8 @@ output); adapt them to the asset and the style document, which wins over these t
   them, and keep both depths above the inner line width, which hides them otherwise.
 - **Translucent colours** (glow) go on their own layer, composited with `alpha_composite`:
   painting them straight on the image replaces its pixels instead of blending. Leave a glowing
-  part out of the silhouette outline. Draw no disc shadow under a character unless the style
-  document asks for one: it seems to walk on a saucer.
+  part out of the silhouette outline. Draw a disc shadow under a character only when the
+  style document asks for one.
 - **Flat details** (eyes, glints) get no line and no shading.
 
 ```python
@@ -248,6 +248,6 @@ image.alpha_composite(layer)
 ```
 
 Shade and light colours are palette entries too (here `skin_shade` and `skin_light`): do not
-compute them in the script. A complete character drawn this way (do not copy its disc shadow, nor
-its own copy of the two helpers) is in
+compute them in the script. A complete character drawn this way (do not copy its own copy of the
+two helpers, nor its disc shadow unless the style document asks for one) is in
 `${CLAUDE_PLUGIN_ROOT}/tests/fixtures/code-drawn/character.py`.
