@@ -160,7 +160,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/ground.py" <asset folder>
 ```
 
 It prints the ground per frame and writes it as `groundPerFrame` in that `.json`; `sheet.py`
-keeps the key when it runs again, so run `ground.py` again after any redraw or retouch of a walk
+and `pixel_grid.py` keep the key when they run again, so run `ground.py` again after any redraw or retouch of a walk
 row (`check_asset.py` warns when the key is stale). With several directions,
 use the `right` or `left` strip, then report the number: the game reads it from the key. On exit 1
 (it cannot tell two feet apart: front or back view, feet together) write no number, report the line.

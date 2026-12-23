@@ -8,6 +8,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - New example: [an army](examples/army/README.md), eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look, with their scripts, their sheets and two palettes
 - `cut_sheet.py` (`agy-sprite`) takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before.
+- Pixel art with `agy-sprite` leaves less to the agent: `scale_guide.py` can fill a box, crop a reference and enlarge the guide, so the guide of a building is a JSON specification instead of a Python script; `pixel_grid.py --frames` writes the strip's `.json` (`--frame-ms`, 150 by default) and keeps its `groundPerFrame`; `objects.py --canvas` prints the `--grid` of each object
 - The art guide says that image generation is a human step or a process the user chose (it said a human step only), and names the project's capture command where it named a tgma configuration key alone.
 - The declaration of `setup` names the style contract among the files it writes, and the two scripts that check them (`contract.py`, `plan.py check`).
 - `sheet.py` (`agy-sprite`) and `tiles.py` (`agy-tiles`) answer a sheet that is missing or is not a PNG or JPEG image with one line and exit code 2, instead of a traceback, and write nothing. `pose.py` creates the folder of its guide image.

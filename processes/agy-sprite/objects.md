@@ -22,7 +22,8 @@ Draw each object once and nothing else: no text, no label, no frame, no ground, 
 
 **Cut.** List names in prompt order, row by row from the top, left to right.
 For pixel art or objects with kinds in the contract, omit `--height` and name each object
-`<object>.agy` to keep the cut after conversion. Use `python` on Windows.
+`<object>.agy` to keep the cut after conversion. For pixel art, add `--canvas <columns>x<rows>`, the
+canvas of the prompt. Use `python` on Windows.
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/objects.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --names <object> <object> ... --height <object>=<pixels> --contract <contract.json>
@@ -47,12 +48,9 @@ than transparency or flat `#ff00ff`.
 
 **Conversion and checks**
 
-- For pixel art, run [`pixel_grid.py`](pixel.md) on each `<object>.agy.png` with `--grid`.
-  A tight cut can lose its last column with `--block`. Divide the sheet width by its canvas
-  columns to get the block width. Divide the cut PNG width minus 2 by that block width
-  and round to get the column count.
-  Calculate rows the same way using heights. With a contract and a kind,
-  run [`check_asset.py`](SKILL.md#5-convert-check-and-commit) on the converted PNG.
+- For pixel art, run [`pixel_grid.py`](pixel.md) on each `<object>.agy.png` with the `--grid` that
+  `objects.py` printed for it, never `--block`, which can lose the last column of a tight cut. With
+  a contract and a kind, run [`check_asset.py`](SKILL.md#5-convert-check-and-commit) on the converted PNG.
 - For other objects with kinds, run both [step 5 commands](SKILL.md#5-convert-check-and-commit)
   on each `<object>.agy.png`. The kinds' `heightUnits` give their sizes.
 

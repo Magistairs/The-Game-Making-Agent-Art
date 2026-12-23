@@ -97,6 +97,10 @@ and optional reference image paths and positions (x, y), all at their native siz
 {"size": [800, 480], "background": "#ff00ff", "frames": [{"box": [20, 20, 400, 400]}], "references": [{"image": "assets/sailor.png", "position": [500, 300]}]}
 ```
 
+Optional keys: `"fill"` in a frame fills its box with that colour, `"crop": [x, y, width, height]` in a
+reference takes only that part of the image, and `"scale": N` enlarges the finished guide N times
+with hard edges.
+
 After the controlled generation, record the crop boxes in a JSON cut specification and run
 `python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/cut_sheet.py" <name>.<png or jpg> <name>.cut.json`.
 Use one crop per subject, including its background. The script removes the magenta background,

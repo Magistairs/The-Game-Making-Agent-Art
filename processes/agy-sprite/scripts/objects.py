@@ -1,7 +1,7 @@
 """Cuts a sheet of several different objects into one transparent PNG each, all at one scale.
 
 Usage: python objects.py <sheet> <output folder> --names NAME [NAME ...]
-                         [--height NAME=PIXELS] [--contract C]
+                         [--height NAME=PIXELS | --canvas COLUMNSxROWS] [--contract C]
 
 The sheet is on a transparent or a flat magenta background. The objects are found from the empty
 space between them and named in reading order: rows from top to bottom, then left to right. A small
@@ -11,6 +11,8 @@ pixel_grid.py need some background around the subject.
 
 Nothing is scaled by default. --height gives the height of one named object and scales all of them
 by the same ratio. It is refused for a --contract with pixelArt.
+For pixel art, --canvas is the size of the whole sheet in drawn pixels: the line of each object then
+ends with the --grid that pixel_grid.py needs to read it.
 
 Exit codes:
   0  one PNG written per name
@@ -29,6 +31,7 @@ sys.dont_write_bytecode = True  # the imports below would otherwise write __pyca
 
 from PIL import Image, ImageChops, ImageDraw
 
+from pixel_grid import pair
 from sheet import EDGE, MARGIN, grow, positive, read_cut_out, solid
 
 NEAR = 0.03  # gap under which a small part belongs to its neighbour, as a part of the sheet's longer side
@@ -176,8 +179,11 @@ def main():
     parser.add_argument("folder", type=Path)
     parser.add_argument("--names", nargs="+", required=True, metavar="NAME",
                         help="names of the objects, row by row from the top, from left to right")
-    parser.add_argument("--height", type=named_height, metavar="NAME=PIXELS",
-                        help="height of one object; the others are scaled by the same ratio")
+    scale = parser.add_mutually_exclusive_group()  # a scaled object has no grid left
+    scale.add_argument("--height", type=named_height, metavar="NAME=PIXELS",
+                       help="height of one object; the others are scaled by the same ratio")
+    scale.add_argument("--canvas", type=pair("x"), metavar="COLUMNSxROWS",
+                       help="drawn pixels of the whole sheet: prints the --grid of each object")
     parser.add_argument("--contract", type=Path, help="style contract: --height is refused for pixel art")
     arguments = parser.parse_args()
     names = arguments.names
@@ -214,7 +220,13 @@ def main():
         for (name, piece), shape in zip(pieces.items(), shapes):
             output = arguments.folder / f"{name}.png"
             with_margin(piece).save(output)
-            print(f"{output} (object {piece.width}x{piece.height}, at {shape.box[0]},{shape.box[1]} on the sheet)")
+            grid = ""
+            if arguments.canvas:
+                columns, rows = (max(1, round(length * drawn / whole)) for length, drawn, whole
+                                 in zip(piece.size, arguments.canvas, image.size))
+                grid = f" --grid {columns}x{rows}"
+            print(f"{output} (object {piece.width}x{piece.height}, at {shape.box[0]},{shape.box[1]}"
+                  f" on the sheet){grid}")
     except OSError as error:
         print(f"{arguments.folder}: cannot write ({error})", file=sys.stderr)
         return 2
