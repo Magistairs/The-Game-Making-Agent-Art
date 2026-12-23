@@ -1,0 +1,33 @@
+{
+  "commands": [
+    ["processes/code-drawn/scripts/draw.py", "apc.py", "sand.json", "sheets/apc.png"],
+    ["processes/code-drawn/scripts/draw.py", "apc_turret.py", "sand.json", "sheets/apc_turret.png"],
+    ["processes/code-drawn/scripts/draw.py", "barracks.py", "sand.json", "sheets/barracks.png"],
+    ["processes/code-drawn/scripts/draw.py", "bomber.py", "sand.json", "sheets/bomber.png"],
+    ["processes/code-drawn/scripts/draw.py", "bomber_shadow.py", "sand.json", "sheets/bomber_shadow.png"],
+    ["processes/code-drawn/scripts/draw.py", "bunker.py", "sand.json", "sheets/bunker.png"],
+    ["processes/code-drawn/scripts/draw.py", "bunker_gun.py", "sand.json", "sheets/bunker_gun.png"],
+    ["processes/code-drawn/scripts/draw.py", "depot.py", "sand.json", "sheets/depot.png"],
+    ["processes/code-drawn/scripts/draw.py", "factory.py", "sand.json", "sheets/factory.png"],
+    ["processes/code-drawn/scripts/draw.py", "flak.py", "sand.json", "sheets/flak.png"],
+    ["processes/code-drawn/scripts/draw.py", "flak_turret.py", "sand.json", "sheets/flak_turret.png"],
+    ["processes/code-drawn/scripts/draw.py", "headquarters.py", "sand.json", "sheets/headquarters.png"],
+    ["processes/code-drawn/scripts/draw.py", "helicopter.py", "sand.json", "sheets/helicopter.png"],
+    ["processes/code-drawn/scripts/draw.py", "helicopter_rotor.py", "sand.json", "sheets/helicopter_rotor.png"],
+    ["processes/code-drawn/scripts/draw.py", "helicopter_shadow.py", "sand.json", "sheets/helicopter_shadow.png"],
+    ["processes/code-drawn/scripts/draw.py", "helipad.py", "sand.json", "sheets/helipad.png"],
+    ["processes/code-drawn/scripts/draw.py", "jeep.py", "sand.json", "sheets/jeep.png"],
+    ["processes/code-drawn/scripts/draw.py", "jeep_gun.py", "sand.json", "sheets/jeep_gun.png"],
+    ["processes/code-drawn/scripts/draw.py", "jet.py", "sand.json", "sheets/jet.png"],
+    ["processes/code-drawn/scripts/draw.py", "jet_shadow.py", "sand.json", "sheets/jet_shadow.png"],
+    ["processes/code-drawn/scripts/draw.py", "launcher.py", "sand.json", "sheets/launcher.png"],
+    ["processes/code-drawn/scripts/draw.py", "launcher_rack.py", "sand.json", "sheets/launcher_rack.png"],
+    ["processes/code-drawn/scripts/draw.py", "radar.py", "sand.json", "sheets/radar.png"],
+    ["processes/code-drawn/scripts/draw.py", "radar_dish.py", "sand.json", "sheets/radar_dish.png"],
+    ["processes/code-drawn/scripts/draw.py", "sandbags.py", "sand.json", "sheets/sandbags.png"],
+    ["processes/code-drawn/scripts/draw.py", "tank.py", "sand.json", "sheets/tank.png"],
+    ["processes/code-drawn/scripts/draw.py", "tank_turret.py", "sand.json", "sheets/tank_turret.png"],
+    ["processes/code-drawn/scripts/draw.py", "transport.py", "sand.json", "sheets/transport.png"],
+    ["processes/code-drawn/scripts/draw.py", "watchtower.py", "sand.json", "sheets/watchtower.png"]
+  ]
+}

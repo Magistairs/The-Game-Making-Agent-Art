@@ -4,6 +4,39 @@ All notable changes to this plugin are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.6.0 (2026-12-23)
+
+The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.5.0...v0.6.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.5.0...v0.6.0).
+
+### Code-drawn art
+- `code-drawn` draws one subject in many directions, for a game seen from above or in isometric view: a vehicle, a turret or a crate is described once as volumes with marks on their faces, and the new `turntable.py` draws it at any angle with the same light, its hidden faces removed, an outline and a cast shadow. The guide [One subject in many directions](processes/code-drawn/turntable.md) says what it suits (hard-edged things) and what it does not (characters, animals, pixel art), and how to review every direction
+- A part that moves on its own on such a subject (a turret that turns on its hull, a barrel that recoils) is a second sheet the game draws over the first, at the same place: the guide says how to build and review the two
+- `draw.py --preview <file.gif>` on a sheet of variants without frames shows its rows one after the other (a subject that turns), `--columns N` lays the rows of a `.png` preview in a grid, and `--ground` now also fills a `.png` preview (`rig.py` too)
+- The `code-drawn` skill goes from 26,000 characters to under 15,000: [pixel art](processes/code-drawn/pixel-art.md) and [animation](processes/code-drawn/animation.md) are now guides that the agent reads only when the asset needs them
+- The helper functions to copy into each drawing script are now a module to import, `draw_helpers.py`. A script that holds its own copy still gives the same image
+- For a character or a building seen from the front or the side, `code-drawn` recommends `agy-sprite` when agy is installed and the project has not chosen
+
+### Sprites from agy
+- `cut_sheet.py` takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before
+- Pixel art leaves less to the agent: `scale_guide.py` can fill a box, crop a reference and enlarge the guide, so the guide of a building is a JSON specification instead of a Python script; `pixel_grid.py --frames` writes the strip's `.json` (`--frame-ms`, 150 by default) and keeps its `groundPerFrame`; `objects.py --canvas` prints the `--grid` of each object
+- The guides compare the scale of a new sheet with the characters already accepted, and refuse gear worn on one side that changes shoulder from one direction to another
+
+### Art guides
+- The guide of `transition-tiles` says when a border reads as a clean cut and what to do about it, and the art direction guide plans how full a map is, not only its single assets
+- The style document decides the disc shadow under a walking character (before, one guide ruled it out whatever the style)
+- Image generation is a human step or a process the user chose (the guide said a human step only)
+
+### Setup and checks
+- `setup` adds the files of a finished entry to the kit list with one command, the new `kit_add.py`: the kind comes from the kit plan, no file is listed twice, and previews, guides, `.agy` images, transition sheets, loose frames and cut source images are refused. A new list is named `kit.json`, without asking
+- When Pillow is not found, `draw.py --version` (the first step of `code-drawn` and `rig`) says so in one line and names the script that prints the install line, instead of ending in a traceback. `check.py` adds the command that activates the `.venv` of the current folder when that folder has one that is not active
+- `sheet.py` and `tiles.py` answer a sheet that is missing or is not a PNG or JPEG image with one line and exit code 2, instead of a traceback, and write nothing. `pose.py` creates the folder of its guide image
+- The declaration of `setup` names the style contract among the files it writes, and the two scripts that check them (`contract.py`, `plan.py check`)
+
+### Examples
+- [An army](examples/army/README.md): eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look, with their scripts, their sheets and two palettes
+- [A truck](examples/truck/README.md) in 16 directions seen from above and 8 in isometric view, from one model
+- [A tank](examples/tank/README.md): its hull in 16 directions, and its turret in 16 directions and 4 frames of a shot
+
 ## v0.5.0 (2026-12-21)
 
 The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.4.0...v0.5.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.4.0...v0.5.0).
@@ -18,9 +51,18 @@ The plugin is still a work in progress: expect missing features and changes betw
 ### Style contract
 - A kind can declare `joins` (a list of `left`, `right`, `top`): the pieces of a cliff or wall join their neighbours there, so `check_asset.py` skips `margin` on those edges only and its line names them. A kind can also name its own `ground`, used by `contrast` in place of the contract's (`--ground` still wins)
 
+### Code-drawn art
+- `code-drawn` pixel art now explains how to shade a rounded part from the direction its surface faces, and to mirror a view before shading it, so that the light stays on the same side in the left and right views
+
 ### Animation
 - `ground.py` measures the ground a walk covers per frame on a side-view row (2 x the distance between the feet in a contact frame / the number of frames) and writes it as `groundPerFrame` in the sheet's `.json`; `draw.py`, `redraw.py`, `rig.py` and `sheet.py` keep the key. It says so, and writes nothing, when it cannot tell two feet apart. The walk guides tell the agent to run it instead of measuring by eye, and to run it again after any redraw or retouch of a walk row. `check_asset.py` prints a `warn groundPerFrame` line when the stored value matches no row `ground.py` can measure on the current image; it changes neither the checks nor the exit code.
+- `breathe.py` turns one still character, made by `agy-sprite` or `code-drawn`, into a breathing loop (a strip and its `.json`) with no new image: you give the rows where the head and the chest end, and the depth in pixels
 - `breathe.py` writes a `recipe` in the strip's `.json` (the still's path relative to it, and the head, chest and depth values), and `redraw.py` rebuilds each breathing loop from its still after a palette change or an `agy` recolour, with no extra step. A loop made before has no recipe: run `breathe.py` on it once more. A still and a strip on different Windows drives are refused
+
+### Sprites from agy
+- `pose.py` (`agy-sprite`) no longer has the `--view` option or the front and back walk guides, which the skill never used; the side-view guide is unchanged
+- `steady.py` (`agy-sprite`) steadies a walk seen from the front or the back: the same head in every frame, on request one outline 1 pixel thick around all of them, and a warning when the head of the idle image is not as wide as the walk's
+- `objects.py` (`agy-sprite`) cuts one image of several different objects (props, buildings, inhabitants) into one transparent PNG each, named in reading order, with no box to type. `--height` gives the height of one object and all the others follow at the same ratio. The skill says when to ask for such an image and how
 
 ### Checking assets
 - `check_asset.py` measures the width of the asset's outline and compares it with `outline.width` of the style contract, and says so when it differs
@@ -28,6 +70,7 @@ The plugin is still a work in progress: expect missing features and changes betw
 - `kit_check.py` also compares each asset of a kind with `heightUnits` with each ground tile of the kit list (the asset's edge against the tile's mean colour, with the `check_asset.py` contrast measure) and prints a `warn contrast <asset> on <tile>` line when one is hard to see on a ground the contract's `ground` does not name. A warning changes neither the exit code nor the counts; `setup` and `code-drawn` give it to the user and change no asset unless asked
 
 ### Style contract and setup
+- A style contract can leave a field undecided with `null` (any but `palette` and `kinds`): `contract.py` lists what is still open, `check_asset.py` and `kit_check.py` skip the checks that need it and say so, a kit plan may give `?` as the size, and `still.py`, `sheet.py`, `scene.py` and `asset_data.py` stop and name the field when they need it
 - `setup` accepts "not decided yet" as the answer to any question and writes `null` in the style contract instead of a guess. It asks first only what the first asset needs (the game and its references, the view, pixel art or not, the colours, and the size and anchor of the first asset's kind), shows what is still open, and asks each open field when an asset needs it. A kit plan gives `?` as the size of a kind whose size is open
 - `setup` says that the ground colour is only the reference of the contrast check, and that the `three-quarter` view includes a top-down view whose buildings are seen strictly from the front
 
@@ -38,22 +81,13 @@ The plugin is still a work in progress: expect missing features and changes betw
 ### Examples and README
 - The README explains first what the plugin does beyond drawing an image, puts the examples in one section and the first use right after the install, and calls the image generator by its name, Antigravity (`agy` is its command-line tool). How each example was made and the commands that draw it again are now in a README in its folder
 - Examples from a real game in `examples/sunquest/`: a character walking in 4 directions, seven characters breathing and a boat.
-- A style contract can leave a field undecided with `null` (any but `palette` and `kinds`): `contract.py` lists what is still open, `check_asset.py` and `kit_check.py` skip the checks that need it and say so, a kit plan may give `?` as the size, and `still.py`, `sheet.py`, `scene.py` and `asset_data.py` stop and name the field when they need it
 - The pixel-art courier drawn by code (`examples/courier/`) is redrawn at 32x48, shaded from one light with five shades per material, with an 8-frame walk whose arms and bag move
 - The README opens on the animated characters of `examples/sunquest/` and shows its boat; the scene of `examples/kit/` is now in the examples section. The potion, the explosion and the pixel potion share one row. The mercenary example (`examples/agy/`) is removed
 - The pixel-art character and ground drawn by code (`examples/pixel-meadow/`) are redrawn as a composed scene, shown in the README: a herb gatherer on a path, with bushes, stones and flowers, on a ground of several tile variants
 
-### Code-drawn art
-- `code-drawn` pixel art now explains how to shade a rounded part from the direction its surface faces, and to mirror a view before shading it, so that the light stays on the same side in the left and right views
-### Animation
-- `breathe.py` turns one still character, made by `agy-sprite` or `code-drawn`, into a breathing loop (a strip and its `.json`) with no new image: you give the rows where the head and the chest end, and the depth in pixels
-
 ### Sprites from agy
 - `agy-sprite` makes pixel art: the skill covers the prompt, a guide image that gives agy the size of a pixel beside an accepted character, and the conversion by `pixel_grid.py` at one pixel size for the whole project, whose new `--columns` option leaves out that character. `setup` and `code-drawn` point to both ways to make pixel art
-- `pose.py` (`agy-sprite`) no longer has the `--view` option or the front and back walk guides, which the skill never used; the side-view guide is unchanged
 - `recolour.py` (`agy-sprite`) recolours a pixel art sprite or strip made with agy after a palette change: same drawing, no agy call. It refuses an image with a colour that is not in the old palette, so it does not apply to smooth agy images.
-- `steady.py` (`agy-sprite`) steadies a walk seen from the front or the back: the same head in every frame, on request one outline 1 pixel thick around all of them, and a warning when the head of the idle image is not as wide as the walk's
-- `objects.py` (`agy-sprite`) cuts one image of several different objects (props, buildings, inhabitants) into one transparent PNG each, named in reading order, with no box to type. `--height` gives the height of one object and all the others follow at the same ratio. The skill says when to ask for such an image and how
 
 ## v0.3.0 (2026-12-16)
 

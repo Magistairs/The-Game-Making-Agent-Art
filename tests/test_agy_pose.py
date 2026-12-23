@@ -100,12 +100,19 @@ class TestAgyPose(unittest.TestCase):
             before = sum(plain[spine, y] == BLACK for y in range(400))
             self.assertGreater(sum(pixels[spine, y] == BLACK for y in range(400)), before / 2)
 
-    def test_skill_gives_the_guide_to_agy_for_layout_and_poses_only(self):
-        skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
-        self.assertIn("scripts/pose.py", skill)
-        prompt = " ".join(skill.split("```text\nPose guide")[1].split("```")[0].split())
-        self.assertIn("Copy its layout and poses only", prompt)
-        self.assertIn("Draw nothing of the guide", prompt)
+    def test_folder_of_the_guide_is_created(self):
+        guide = self.draw(Path("guides", "walk", "guide.png"))
+        self.assertTrue(guide.is_file())
+
+    def test_guide_that_cannot_be_written_gives_one_line(self):
+        (self.folder / "taken").write_text("a file, not a folder", encoding="utf-8")
+        result = run_pose(self.folder / "taken" / "guide.png")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+        self.assertIn("guide.png: cannot write", result.stderr)
+        # A name without extension is no error: the guide is a PNG whatever its name is.
+        with Image.open(self.draw("guide")) as image:
+            self.assertEqual(image.format, "PNG")
 
 
 if __name__ == "__main__":

@@ -92,7 +92,24 @@ A character and the meadow around it, 120x84 pixels shown at 5x: every pixel com
 |---|---|---|
 | <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="96"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="96"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="64"> |
 
+<a href="examples/truck/README.md"><img src="examples/truck/truck.gif" alt="A red truck seen from above, loaded with crates, a barrel and a sack, turning through 16 directions" width="192"></a>
+<a href="examples/truck/README.md"><img src="examples/truck/truck-isometric-preview.png" alt="The same truck in isometric view, in 8 directions" width="384"></a>
+
+A truck described once as volumes, then drawn in 16 directions seen from above and 8 in isometric
+view, with the same light ([how it was made](examples/truck/README.md)). For things with hard
+edges that turn: vehicles, turrets, crates.
+
+<a href="examples/tank/README.md"><img src="examples/tank/tank.gif" alt="A sand-coloured tank seen from above: its turret turns on a still hull, then the hull turns under a turret that keeps its aim" width="192"></a>
+
+A part that turns on its own is a second sheet drawn over the first: 16 directions of a hull and
+16 of its turret give every pair ([how it was made](examples/tank/README.md)).
+
 A [walk made with a rig](examples/rig-walk/README.md) is also in the examples.
+
+<a href="examples/army/README.md"><img src="examples/army/army-base.gif" alt="A military base seen from above: a tank circles a defence turret, a helicopter hovers over its pad, a fighter and a bomber fly over the buildings" width="600"></a>
+
+A whole army in one look, vehicles, aircraft and buildings, all drawn by code
+([its scripts and palettes](examples/army/README.md)).
 
 ## Install
 

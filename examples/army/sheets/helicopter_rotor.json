@@ -1,0 +1,7 @@
+{
+  "image": "helicopter_rotor.png",
+  "frames": 4,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frameMs": 40
+}

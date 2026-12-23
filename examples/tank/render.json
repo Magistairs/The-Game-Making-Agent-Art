@@ -1,0 +1,9 @@
+{
+  "commands": [
+    ["processes/code-drawn/scripts/draw.py", "hull.py", "palette.json", "hull.png"],
+    ["processes/code-drawn/scripts/draw.py", "turret.py", "palette.json", "turret.png",
+     "--preview", "turret-shot.gif", "--only", "direction=22.5", "--scale", "2", "--ground", "#8a9a5b"],
+    ["processes/code-drawn/scripts/draw.py", "tank.py", "palette.json", "tank.png",
+     "--preview", "tank.gif", "--scale", "2", "--ground", "#8a9a5b"]
+  ]
+}

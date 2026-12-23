@@ -1,0 +1,33 @@
+{
+  "image": "barracks.png",
+  "frames": 1,
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "frameMs": 120,
+  "rows": [
+    {
+      "variant": {
+        "direction": 0
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "direction": 90
+      },
+      "y": 128
+    },
+    {
+      "variant": {
+        "direction": 180
+      },
+      "y": 256
+    },
+    {
+      "variant": {
+        "direction": 270
+      },
+      "y": 384
+    }
+  ]
+}

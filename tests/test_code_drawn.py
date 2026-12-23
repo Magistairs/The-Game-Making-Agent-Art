@@ -27,6 +27,10 @@ spec = importlib.util.spec_from_file_location("draw_runner", RUNNER)
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
+spec = importlib.util.spec_from_file_location("draw_helpers", RUNNER.with_name("draw_helpers.py"))
+helpers = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(helpers)
+
 
 def run_draw(script, palette, output, *extra, real=False):
     return run_script(RUNNER, script, palette, output, *extra, real=real)
@@ -82,26 +86,41 @@ class TestCodeDrawn(unittest.TestCase):
     def test_character_matches_the_reference(self):
         self.assert_matches_the_reference("character.py", CHARACTER_PIXELS_SHA256)
 
-    def pixel_art_section(self):
-        """The text of the skill's section, and what its Python examples define."""
-        skill = (ROOT / "processes" / "code-drawn" / "SKILL.md").read_text(encoding="utf-8")
-        section = skill.split("\n## Pixel art\n")[1].split("\n## ")[0]
-        code = {}
-        for block in re.findall(r"```python\n(.*?)```", section, re.DOTALL):
-            exec(block, code)
-        return section, code
+    def test_the_script_of_the_pixel_art_guide_imports_the_helpers(self):
+        guide = (ROOT / "processes" / "code-drawn" / "pixel-art.md").read_text(encoding="utf-8")
+        script = self.write_file("coin.py", re.search(r"```python\n(.*?)```", guide, re.DOTALL)[1])
+        palette = self.write_file("palette.json", '{"outline": "#112233", "gold": "#f2b632"}')
+        # A new interpreter: the import must work from the command line alone.
+        result = run_draw(script, palette, self.folder / "coin.png", "--palette-only", real=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with Image.open(self.folder / "coin.png") as drawn:
+            self.assertEqual([drawn.getpixel((x, 1)) for x in (0, 1)],
+                             [(0x11, 0x22, 0x33, 255), (0xf2, 0xb6, 0x32, 255)])
+            self.assertEqual(drawn.getpixel((0, 0))[3], 0)
+
+    def test_mask_helpers_give_the_masks_of_the_character(self):
+        # The character holds its own copy, as the scripts written before the module do.
+        character = runpy.run_path(str(EXAMPLE / "character.py"))
+        size = (character["SIZE"] * character["SCALE"],) * 2
+        shape, box = "rounded_rectangle", (78, 120, 178, 204)
+        part, copy = helpers.mask(size, shape, box, radius=30), character["mask"](shape, box, radius=30)
+        self.assertEqual(part.tobytes(), copy.tobytes())
+        for offset in (-20, 10):
+            band = helpers.band(part, offset)
+            self.assertIsNotNone(band.getbbox())
+            self.assertEqual(band.tobytes(), character["band"](copy, offset).tobytes())
 
     def test_round_shading_keeps_the_light_side_when_mirrored_like_the_courier(self):
-        _, code = self.pixel_art_section()
         courier = runpy.run_path(str(ROOT / "examples" / "courier" / "courier-walk.py"))
         width, height = size = courier["SIZE"]
         palette = {f"m-{step}": (step, 0, 0, 255) for step in range(1, 6)}
-        faces = code["ball"](code["part"](size, "ellipse", (4, 6, 15, 17)))
+        faces = helpers.ball(helpers.part(size, "ellipse", (4, 6, 15, 17)))
         for mirrored, shape, left in ((False, faces, 4),
-                                      (True, code["mirror"](faces, width), width - 16)):
+                                      (True, helpers.mirror(faces, width), width - 16)):
             with self.subTest(mirrored=mirrored):
                 image = Image.new("RGBA", size)
-                code["shade_round"](ImageDraw.Draw(image), palette, shape, "m")
+                helpers.shade_round(ImageDraw.Draw(image), palette, shape, "m",
+                                    courier["LIGHT"], courier["CUTS"])
                 # Lit from the upper left: each pixel against the opposite one of the ball.
                 for x, y in ((1, 11), (2, 8)):
                     self.assertGreater(image.getpixel((left + x, y))[0],
@@ -113,24 +132,19 @@ class TestCodeDrawn(unittest.TestCase):
                                   for x in range(width) for y in range(height)
                                   if image.getpixel((x, y))[3]}, figure.pixels)
 
-    def test_pixel_art_section_is_short_and_its_examples_run(self):
-        section, code = self.pixel_art_section()
-        self.assertLess(len(section.splitlines()) + 1, 160)  # with its heading
+    def test_pixel_helpers_shade_outline_and_fill_a_ground(self):
         palette = {"m-1": "#000000", "m-2": "#777777", "m-3": "#ffffff"}
-        pixels = code["part"]((8, 8), "rectangle", (2, 2, 5, 5))
+        light = (-1, -1)  # the upper left
+        pixels = helpers.part((8, 8), "rectangle", (2, 2, 5, 5))
         image = Image.new("RGBA", (8, 8))
-        code["stamp"](ImageDraw.Draw(image), ("x.",), 0, 0, {"x": "#ff0000"})
-        self.assertEqual([image.getpixel((x, 0))[3] for x in (0, 1)], [255, 0])
-        image = Image.new("RGBA", (8, 8))
-        code["shade"](ImageDraw.Draw(image), palette, pixels, "m", 2, 1)
-        # Lit from the upper left.
+        helpers.shade(ImageDraw.Draw(image), palette, pixels, "m", 2, 1, light)
         self.assertEqual([image.getpixel((n, n))[0] for n in (2, 3, 5)], [255, 0x77, 0])
-        self.assertEqual(code["lone"](image), [])
+        self.assertEqual(helpers.lone(image), [])
         image.putpixel((3, 3), (255, 0, 0, 255))
-        self.assertEqual(code["lone"](image), [(3, 3)])
-        dark, around = code["outline"](pixels, True), code["outline"](pixels, False)
+        self.assertEqual(helpers.lone(image), [(3, 3)])
+        dark, around = helpers.outline(pixels, light), helpers.outline(pixels)
         self.assertEqual(((6, 3) in dark, (1, 3) in dark, (1, 3) in around), (True, False, True))
-        tile = code["ground"](palette, "m", 2, [((0, 0, 3), (1, 0, 3))], 8, 4, 1)
+        tile = helpers.ground(palette, "m", 2, [((0, 0, 3), (1, 0, 3))], 8, 4, 1)
         self.assertEqual({colour[0] for _, colour in tile.getcolors()}, {0x77, 255})
 
     def write_file(self, name, content):
@@ -373,6 +387,62 @@ class TestCodeDrawn(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("sail=half", result.stderr)
         self.assertFalse((self.folder / "out").exists())
+
+    def test_rows_without_frames_preview_as_a_grid_or_one_after_the_other(self):
+        script = self.variants("FRAME_MS = 70\n")
+        palette, output = self.folder / "palette.json", self.folder / "ship.png"
+        preview, gif = self.folder / "prev.png", self.folder / "prev.gif"
+        for options, size, cells in (
+                (["--columns", "3"], (6, 4), {(0, 0): 0, (1, 0): 1, (2, 0): 2, (0, 1): 3}),
+                (["--columns", "2", "--only", "sail=full"], (4, 2), {(0, 0): 1, (1, 0): 3}),
+                (["--columns", "9"], (8, 2), {(3, 0): 3})):
+            with self.subTest(options=options):
+                result = run_draw(script, palette, output, "--preview", str(preview), "--scale", "1",
+                                  *options)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                with Image.open(preview) as shown, Image.open(output) as sheet:
+                    self.assertEqual((shown.size, sheet.size), (size, (2, 8)))
+                    for (column, row), red in cells.items():
+                        self.assertEqual(shown.getpixel((2 * column, 2 * row)), (red, 0, 0, 255))
+        # The cell left empty by the grid takes the ground colour, like the rest of the preview.
+        result = run_draw(script, palette, output, "--preview", str(preview), "--scale", "2",
+                          "--columns", "3", "--ground", "#0a141e")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with Image.open(preview) as shown:
+            self.assertEqual((shown.size, shown.getpixel((11, 7))), ((12, 8), (10, 20, 30, 255)))
+        # A GIF shows the rows one after the other.
+        result = run_draw(script, palette, output, "--preview", str(gif), "--scale", "3",
+                          "--ground", "#000000", "--only", "direction=left")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with Image.open(gif) as shown:
+            self.assertEqual((shown.n_frames, shown.size, shown.info["loop"]), (2, (6, 6), 0))
+            for frame, red in enumerate((2, 3)):
+                shown.seek(frame)
+                self.assertEqual(shown.info["duration"], 70)
+                self.assertEqual(shown.convert("RGB").getpixel((5, 5)), (red, 0, 0))
+        for case, options, word in (
+                ("gif without ground", ["--preview", str(gif)], "--ground"),
+                ("columns without preview", ["--columns", "2"], "--preview"),
+                ("columns with a gif", ["--preview", str(gif), "--ground", "#000000", "--columns", "2"],
+                 ".png preview")):
+            with self.subTest(case=case):
+                result = run_draw(script, palette, self.folder / "out" / "ship.png", *options)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(word, result.stderr)
+                self.assertFalse((self.folder / "out").exists())
+        result = run_draw(EXAMPLE / "coin.py", EXAMPLE / "palette.json", self.folder / "out" / "coin.png",
+                          "--preview", str(preview), "--columns", "2")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("VARIANTS", result.stderr)
+        self.assertFalse((self.folder / "out").exists())
+        # The batch command writes no GIF for a sheet of rows either.
+        gif.unlink()
+        script.write_text(script.read_text(encoding="utf-8").replace(
+            "output=ship.png", "output=ship.png preview=prev.gif"), encoding="utf-8")
+        redrawn = run_script(RUNNER.with_name("redraw.py"), self.folder)
+        self.assertEqual(redrawn.returncode, 1, redrawn.stderr)
+        self.assertIn("failed ship.py: a GIF preview is written by", redrawn.stdout)
+        self.assertFalse(gif.exists())
 
     def test_bad_animation_settings_report_one_line(self):
         palette = self.write_file("palette.json", '{"ink": "#112233"}')

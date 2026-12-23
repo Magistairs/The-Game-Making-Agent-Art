@@ -97,6 +97,10 @@ and optional reference image paths and positions (x, y), all at their native siz
 {"size": [800, 480], "background": "#ff00ff", "frames": [{"box": [20, 20, 400, 400]}], "references": [{"image": "assets/sailor.png", "position": [500, 300]}]}
 ```
 
+Optional keys: `"fill"` in a frame fills its box with that colour, `"crop": [x, y, width, height]` in a
+reference takes only that part of the image, and `"scale": N` enlarges the finished guide N times
+with hard edges.
+
 After the controlled generation, record the crop boxes in a JSON cut specification and run
 `python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/cut_sheet.py" <name>.<png or jpg> <name>.cut.json`.
 Use one crop per subject, including its background. The script removes the magenta background,
@@ -108,6 +112,21 @@ format without resampling. Create output directories first. For example:
 ```
 
 The anchor may be `centre` or `bottom-centre`. Paths are relative to the project root.
+A part may also take these keys, applied in this order:
+
+- `"specks": N` drops the detached parts under N opaque pixels (never the largest), one line each;
+- `"flatBottom": SHARE` (above 0, at most 1) drops the rows under the last one that is opaque over
+  that share of the width, for a scenery piece that stands on the ground;
+- `"height": [MIN, MAX]` refuses an opaque height outside the range (`FAIL` line, exit 1, nothing
+  written); nothing is scaled;
+- `"head": ROWS` centres the subject by the middle of its first ROWS rows, for a character that
+  holds something on one side, and prints how far off centre its box ends (`check_asset.py` fails
+  an asset over 10%). A subject that would leave the canvas is refused.
+
+```json
+{"parts": [{"box": [20, 20, 400, 400], "size": [128, 128], "output": "assets/shepherd.png", "specks": 40, "height": [108, 120], "head": 40}]}
+```
+
 Commit the specifications with the guide, prompt, source image and cut sprites. Check each
 sprite with `check_asset.py` as in step 5. Never write a per-ticket Python script for these steps.
 Python 3.11+ and Pillow are required.
@@ -201,8 +220,8 @@ Run agy again for the same asset only when the user asks, or when the project's
 `docs/design/art-pipeline.md`, as on the base branch, sets a number of retouches per asset: never
 more than that. Retouch only an image that failed a check or the review, never after a stop
 above, never for a defect that a guide says no rewording fixes, and never for a scale the style
-gives as a guide: a door up to an eighth taller or shorter than the character is right. For each retouch, copy the
-last image to `<name>.previous.<png or jpg>` as in [Redo](redo.md), name it first under
+gives as a guide, such as the [height of a door](../../skills/art/asset-pipeline.md#choosing-a-solution).
+For each retouch, copy the last image to `<name>.previous.<png or jpg>` as in [Redo](redo.md), name it first under
 `Reference images`, change in the prompt only what fixes the failed point, then run step 4 and
 the checks again. Commit the accepted image with its prompt and the references it names, and
 report each retouch and why.

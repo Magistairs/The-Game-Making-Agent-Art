@@ -22,7 +22,8 @@
   },
   "sensitivePaths": [
     "requirements.txt",
-    ".claude-plugin/**"
+    ".claude-plugin/**",
+    "runnable-scripts.json"
   ],
   "claudePlan": "max5",
   "parallelism": 1,
@@ -39,9 +40,6 @@
       "model": "sonnet",
       "effort": "medium",
       "maxTurns": 150
-    },
-    "reviewer": {
-      "effort": "medium"
     },
     "security": {
       "model": "sonnet",

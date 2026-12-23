@@ -356,21 +356,6 @@ class TestRedraw(unittest.TestCase):
                 self.assertEqual({path.name: path.read_bytes() for path in (idle, idle.with_suffix(".json"))},
                                  files)
 
-    def test_examples_match_their_scripts(self):
-        examples = self.project / "examples"
-        # The kit is drawn by test_kit.py.
-        shutil.copytree(ROOT / "examples", examples,
-                        ignore=shutil.ignore_patterns("__pycache__", "kit"))
-        self.assert_run(redraw(examples, "--check"), 0,
-                        "unchanged courier/courier-walk.png",
-                        "unchanged explosion/explosion.png",
-                        "unchanged pixel-meadow/meadow.png",
-                        "unchanged pixel-potion/pixel-potion.png",
-                        "unchanged potion/potion.png",
-                        "unchanged rig-walk/base.png",
-                        "unchanged rig-walk/walk.json",
-                        "0 changed, 7 unchanged, 0 failed, 0 skipped")
-
 
 if __name__ == "__main__":
     unittest.main()

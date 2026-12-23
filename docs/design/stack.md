@@ -60,7 +60,10 @@ See [tests.md](tests.md).
   inputs into its temporary folder.
 - On Windows, Pillow's wheel contains native `.pyd` files; Smart App Control may flag them
   (unverified).
-- `Image.getdata` is deprecated in Pillow 12 (removed in 14) and its replacement does not
-  exist in older versions: read and write pixels with `image.load()`.
+- `Image.getdata` is deprecated in Pillow 12 (removed in 14) and its replacement,
+  `get_flattened_data`, does not exist in older versions: read and write pixels with
+  `image.load()`, in tests too.
+- The last digit of a float `sum()` differs between Python 3.11 and 3.12: `round` a computed value
+  before it orders what is drawn, or the same script gives other pixels.
 - agy's JPEGs carry the magenta background's colour 3 to 4 pixels into the sprite: despill a
   wider band than the anti-aliased edge (`processes/agy-sprite/scripts/sheet.py`).

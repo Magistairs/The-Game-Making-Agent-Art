@@ -2,7 +2,7 @@
 
 Usage: python pixel_grid.py <image> <output.png> <palette.json> --size WxH
                             (--block LOW-HIGH | --grid COLUMNSxROWS) [--columns N]
-                            [--frames N] [--head ROWS]
+                            [--frames N [--frame-ms MS]] [--head ROWS]
 
 agy answers with a large image in which one drawn pixel covers a block of image pixels. Nothing is
 scaled or blurred here: each block gives the median colour of its middle, then takes the nearest
@@ -15,10 +15,12 @@ image, or of each frame's part of it. The subject is on a transparent or a flat 
 subject, such as a character drawn for scale.
 --frames N reads N frames side by side, in parts of equal width, and writes them as a strip. Each
 subject stands on the bottom edge of its WxH frame, its middle in the middle; with --head, the
-middle of its first ROWS rows, which the legs do not move.
+middle of its first ROWS rows, which the legs do not move. With --frames, the data to play the strip
+goes next to it, in a .json of the same name: --frame-ms is the duration of a frame, and the
+"groundPerFrame" of an earlier run is kept, as sheet.py does.
 
 Exit codes:
-  0  PNG written
+  0  PNG written, and its .json with --frames
   1  nothing written, with one FAIL line: no regular grid, a drawing made of 2x2 blocks of equal
      colour (too coarse for the project's pixel size), no background, no subject, or a subject
      that crosses into the next frame, touches the cut of --columns or does not fit in its frame
@@ -32,7 +34,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageColor, ImageStat
 
-from sheet import cut_out, positive, strip
+from sheet import FRAME_MS, cut_out, earlier_ground, positive, strip, write_data
 
 OPAQUE = 128  # median alpha from which a block is a pixel
 # Both limits were measured on the images of examples/.
@@ -106,12 +108,15 @@ def read_blocks(image, block=None, grid=None):
         axes.append(lines)
     columns, rows = axes
     result = Image.new("RGBA", (len(columns) - 1, len(rows) - 1))
+    pixels = image.load()
     for y, (top, bottom) in enumerate(zip(rows, rows[1:])):
         for x, (left, right) in enumerate(zip(columns, columns[1:])):
             inset_x, inset_y = (right - left) / 4, (bottom - top) / 4
             box = [int(left + inset_x), int(top + inset_y), int(right - inset_x), int(bottom - inset_y)]
             box[2], box[3] = max(box[2], box[0] + 1), max(box[3], box[1] + 1)
-            red, green, blue, alpha = ImageStat.Stat(image.crop(box)).median
+            # A box has a few pixels: sorting them beats a histogram of 1024 bins.
+            block_pixels = [pixels[i, j] for j in range(box[1], box[3]) for i in range(box[0], box[2])]
+            red, green, blue, alpha = (sorted(band)[len(band) // 2] for band in zip(*block_pixels))
             if alpha >= OPAQUE:
                 result.putpixel((x, y), (red, green, blue, 255))
     return result
@@ -258,14 +263,19 @@ def main():
                         help="drawn pixels of the image (of each frame's part), in even blocks")
     parser.add_argument("--columns", type=positive, metavar="N",
                         help="keep the first N drawn columns (of each frame's part)")
-    parser.add_argument("--frames", type=positive, default=1, help="frames side by side (1)")
+    parser.add_argument("--frames", type=positive, metavar="N",
+                        help="frames side by side: also writes the strip's .json")
+    parser.add_argument("--frame-ms", type=positive, metavar="MS",
+                        help=f"duration of a frame in the .json ({FRAME_MS})")
     parser.add_argument("--head", type=positive, metavar="ROWS",
                         help="centre each frame on the first rows of its subject")
     arguments = parser.parse_args()
+    if arguments.frame_ms and not arguments.frames:
+        parser.error("--frame-ms needs --frames")
     colours = palette_colours(arguments.palette)
     try:
         with Image.open(arguments.image, formats=["PNG", "JPEG"]) as image:
-            result = convert(image, colours, arguments.size, arguments.frames, arguments.block,
+            result = convert(image, colours, arguments.size, arguments.frames or 1, arguments.block,
                              arguments.grid, arguments.head, arguments.columns)
     except Refused as error:
         print(f"FAIL {error}")
@@ -275,6 +285,10 @@ def main():
         return 2
     try:
         result.save(arguments.output, "PNG")
+        if arguments.frames:
+            data = arguments.output.with_suffix(".json")
+            write_data(data, arguments.output.name, arguments.frames, arguments.size,
+                       arguments.frame_ms or FRAME_MS, earlier_ground(data))
     except OSError as error:
         print(f"{arguments.output}: cannot write ({error})", file=sys.stderr)
         return 2

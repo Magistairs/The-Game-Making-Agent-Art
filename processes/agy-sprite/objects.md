@@ -22,7 +22,8 @@ Draw each object once and nothing else: no text, no label, no frame, no ground, 
 
 **Cut.** List names in prompt order, row by row from the top, left to right.
 For pixel art or objects with kinds in the contract, omit `--height` and name each object
-`<object>.agy` to keep the cut after conversion. Use `python` on Windows.
+`<object>.agy` to keep the cut after conversion. For pixel art, add `--canvas <columns>x<rows>`, the
+canvas of the prompt. Use `python` on Windows.
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/objects.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --names <object> <object> ... --height <object>=<pixels> --contract <contract.json>
@@ -33,6 +34,12 @@ writes `<object>.png` for each, cropped to it with one empty pixel on every side
 height in the game of one object, from the style document: all the others follow at the same ratio.
 Without it nothing is scaled. Leave `--contract` out when the project has none.
 
+**Scale against the set.** agy may draw a later sheet of the same characters up to half as large
+again. In pixel art, or when the sprites are used at the size agy drew them, compare a head's width
+with that of an accepted character before you convert or cut the others. When they differ, treat it as
+a failed check: never shrink the sprites by script. For a [retouch](SKILL.md#retouches), give the
+accepted character at its real size in a [scale guide](SKILL.md#native-size-scale-guides-and-sheet-cuts).
+
 **On exit 1**, follow the [sprite sheet failure rules](sheet.md#failed-checks).
 The script writes nothing and reports the object count. Check the names against the sheet
 first. Too few objects can mean the gaps are too narrow. Extra objects can be detached parts
@@ -41,12 +48,9 @@ than transparency or flat `#ff00ff`.
 
 **Conversion and checks**
 
-- For pixel art, run [`pixel_grid.py`](pixel.md) on each `<object>.agy.png` with `--grid`.
-  A tight cut can lose its last column with `--block`. Divide the sheet width by its canvas
-  columns to get the block width. Divide the cut PNG width minus 2 by that block width
-  and round to get the column count.
-  Calculate rows the same way using heights. With a contract and a kind,
-  run [`check_asset.py`](SKILL.md#5-convert-check-and-commit) on the converted PNG.
+- For pixel art, run [`pixel_grid.py`](pixel.md) on each `<object>.agy.png` with the `--grid` that
+  `objects.py` printed for it, never `--block`, which can lose the last column of a tight cut. With
+  a contract and a kind, run [`check_asset.py`](SKILL.md#5-convert-check-and-commit) on the converted PNG.
 - For other objects with kinds, run both [step 5 commands](SKILL.md#5-convert-check-and-commit)
   on each `<object>.agy.png`. The kinds' `heightUnits` give their sizes.
 
