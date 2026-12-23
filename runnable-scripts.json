@@ -7,6 +7,8 @@
     "processes/agy-sprite/scripts/recolour.py",
     "processes/agy-sprite/scripts/sheet.py",
     "processes/agy-sprite/scripts/steady.py",
+    "processes/setup/scripts/breathe.py",
+    "processes/setup/scripts/check_frames.py",
     "processes/setup/scripts/ground.py"
   ]
 }
