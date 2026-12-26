@@ -4,22 +4,38 @@ All notable changes to this plugin are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## v0.6.0 (2026-12-23)
 
-- New example: [an army](examples/army/README.md), eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look, with their scripts, their sheets and two palettes
-- `cut_sheet.py` (`agy-sprite`) takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before.
-- The art guide says that image generation is a human step or a process the user chose (it said a human step only), and names the project's capture command where it named a tgma configuration key alone.
-- The declaration of `setup` names the style contract among the files it writes, and the two scripts that check them (`contract.py`, `plan.py check`).
-- `sheet.py` (`agy-sprite`) and `tiles.py` (`agy-tiles`) answer a sheet that is missing or is not a PNG or JPEG image with one line and exit code 2, instead of a traceback, and write nothing. `pose.py` creates the folder of its guide image.
-- When Pillow is not found, `draw.py --version` (the first step of `code-drawn` and `rig`) says so in one line and names the script that prints the install line, instead of ending in a traceback. `check.py` (`setup`) adds the command that activates the `.venv` of the current folder when that folder has one that is not active.
+The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.5.0...v0.6.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.5.0...v0.6.0).
 
 ### Code-drawn art
-- `code-drawn` draws one subject in many directions, for a game seen from above or in isometric view: a vehicle, a turret or a crate is described once as volumes with marks on their faces, and the new `turntable.py` draws it at any angle with the same light, its hidden faces removed, an outline and a cast shadow. A drawing script imports it (`from turntable import Model, render`) and gives its directions as `VARIANTS`: one row per direction. The guide [One subject in many directions](processes/code-drawn/turntable.md) says what it suits (hard-edged things) and what it does not (characters, animals, pixel art), and how to review every direction
+- `code-drawn` draws one subject in many directions, for a game seen from above or in isometric view: a vehicle, a turret or a crate is described once as volumes with marks on their faces, and the new `turntable.py` draws it at any angle with the same light, its hidden faces removed, an outline and a cast shadow. The guide [One subject in many directions](processes/code-drawn/turntable.md) says what it suits (hard-edged things) and what it does not (characters, animals, pixel art), and how to review every direction
+- A part that moves on its own on such a subject (a turret that turns on its hull, a barrel that recoils) is a second sheet the game draws over the first, at the same place: the guide says how to build and review the two
 - `draw.py --preview <file.gif>` on a sheet of variants without frames shows its rows one after the other (a subject that turns), `--columns N` lays the rows of a `.png` preview in a grid, and `--ground` now also fills a `.png` preview (`rig.py` too)
-- New example: [a truck](examples/truck/README.md) in 16 directions seen from above and 8 in isometric view, from one model
-- A part that moves on its own on such a subject (a turret that turns on its hull, a barrel that recoils) is a second sheet the game draws over the first, at the same place: the guide says how to build the two so that drawing the part last is always right, and how to review them together. `turntable.py` gains `Model.rod` (a cylinder between two points: a gun barrel, a pipe) and `offset` (where a pivot away from the origin lands on the screen), and `render` now refuses a subject that lies entirely outside the image instead of giving a blank one
-- New example: [a tank](examples/tank/README.md), its hull in 16 directions and its turret in 16 directions and 4 frames of a shot
-- `Model.wheel` of `turntable.py` takes the number of sides and the bevel of the rim, for a small wheel or a thin disc
+- The `code-drawn` skill goes from 26,000 characters to under 15,000: [pixel art](processes/code-drawn/pixel-art.md) and [animation](processes/code-drawn/animation.md) are now guides that the agent reads only when the asset needs them
+- The helper functions to copy into each drawing script are now a module to import, `draw_helpers.py`. A script that holds its own copy still gives the same image
+- For a character or a building seen from the front or the side, `code-drawn` recommends `agy-sprite` when agy is installed and the project has not chosen
+
+### Sprites from agy
+- `cut_sheet.py` takes four optional keys per part: `specks` drops small detached parts, `head` centres a character by its first rows, `height` refuses a subject outside a height range, and `flatBottom` cuts a flat bottom under a scenery piece. A specification without them gives the same files as before
+- Pixel art leaves less to the agent: `scale_guide.py` can fill a box, crop a reference and enlarge the guide, so the guide of a building is a JSON specification instead of a Python script; `pixel_grid.py --frames` writes the strip's `.json` (`--frame-ms`, 150 by default) and keeps its `groundPerFrame`; `objects.py --canvas` prints the `--grid` of each object
+- The guides compare the scale of a new sheet with the characters already accepted, and refuse gear worn on one side that changes shoulder from one direction to another
+
+### Art guides
+- The guide of `transition-tiles` says when a border reads as a clean cut and what to do about it, and the art direction guide plans how full a map is, not only its single assets
+- The style document decides the disc shadow under a walking character (before, one guide ruled it out whatever the style)
+- Image generation is a human step or a process the user chose (the guide said a human step only)
+
+### Setup and checks
+- `setup` adds the files of a finished entry to the kit list with one command, the new `kit_add.py`: the kind comes from the kit plan, no file is listed twice, and previews, guides, `.agy` images, transition sheets, loose frames and cut source images are refused. A new list is named `kit.json`, without asking
+- When Pillow is not found, `draw.py --version` (the first step of `code-drawn` and `rig`) says so in one line and names the script that prints the install line, instead of ending in a traceback. `check.py` adds the command that activates the `.venv` of the current folder when that folder has one that is not active
+- `sheet.py` and `tiles.py` answer a sheet that is missing or is not a PNG or JPEG image with one line and exit code 2, instead of a traceback, and write nothing. `pose.py` creates the folder of its guide image
+- The declaration of `setup` names the style contract among the files it writes, and the two scripts that check them (`contract.py`, `plan.py check`)
+
+### Examples
+- [An army](examples/army/README.md): eighteen vehicles, aircraft and buildings drawn by `code-drawn` in one look, with their scripts, their sheets and two palettes
+- [A truck](examples/truck/README.md) in 16 directions seen from above and 8 in isometric view, from one model
+- [A tank](examples/tank/README.md): its hull in 16 directions, and its turret in 16 directions and 4 frames of a shot
 
 ## v0.5.0 (2026-12-21)
 

@@ -43,7 +43,7 @@ Ask first only what the first asset needs:
   whose buildings are seen strictly from the front.
 - Whether the game is pixel art. If it is, say that its characters and buildings can be made in two
   ways, chosen per asset in step 5: [agy-sprite](../agy-sprite/pixel.md) (richer look,
-  agy quota, committed image) or [code-drawn](../code-drawn/SKILL.md#pixel-art) (exact, free,
+  agy quota, committed image) or [code-drawn](../code-drawn/pixel-art.md) (exact, free,
   replayed from a script).
 - The colours and the role of each. With shading, include the shade and light colours; for
   pixel art, also how many shades a material has.
@@ -51,10 +51,9 @@ Ask first only what the first asset needs:
   icon, tile), and that kind's size in pixels (for pixel art, its grid) and anchor (the
   point placed on the game position: the middle of its base for what stands on the ground,
   its centre for what floats or sits in the interface). When the game has a main character,
-  settle its size first, as the other sizes follow: a building is scaled by its door, about as
-  tall as the character, and a vehicle holds the steps they want to walk on it. The door is a
-  guide, not a check: one up to about an eighth taller or shorter than the character is fine
-  when it suits the building, and is never on its own a reason to redraw. Say that pixel art
+  settle its size first, as the other sizes follow: a building is scaled by its door
+  ([door guide](../../skills/art/asset-pipeline.md#choosing-a-solution)), and a vehicle holds
+  the steps they want to walk on it. Say that pixel art
   keeps one pixel size on screen: another character size later means drawing everything again,
   never scaling a sprite.
 
@@ -251,19 +250,16 @@ is redrawn, so that the data keeps its anchor, with the same `--footprint` as be
 from the data file: the script drops it when the option is missing). Commit the data file with the asset.
 
 **Check the kit** after each entry marked `yes`, when the plan has a `Contract:` line (without
-one, there is no kit list and no kit check). The kit list is a JSON file next to the plan, in
-the [kit list format](../../docs/style-contract.md#check-the-kit), its paths relative to it.
-A JSON file next to the plan in that format is the kit list; use it. If there is none, propose
-`kit.json`, wait for the user to confirm or change the name, and put in it the assets of the
-entries already `yes` too. Add one `{"file": ..., "kind": ...}` object, with the entry's kind,
-for each PNG made for the game that holds one still image or an animation sheet (an animation
-strip or a variant sheet, whose `<name>.json` holds `frames`), not a preview, a guide or an
-`.agy` image, and never list a file twice. A sheet gives one table row per row, measured on its
-first frame. `kit_check.py` measures any other file as one image, so leave out those that hold
-several (transition sheets, the `agy-tiles` grid) and loose animation frames, and name in your
-report the ones you left out.
+one, there is no kit list and no kit check). Add the entry's PNG files to the kit list (on
+Windows, `python`):
 
-Once the list holds at least two assets, run (on Windows, `python`):
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/kit_add.py" <plan path> <entry name> <png> [<png> ...]
+```
+
+Give the user its `refused` lines: those files stay out. When it says `new kit list`, run it
+again for each entry already `yes`. Once the list, which it names, holds at least two assets,
+run (on Windows, `python`):
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/kit_check.py" <contract path> <kit list>

@@ -85,16 +85,17 @@ class TestAgyObjects(unittest.TestCase):
         self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
         self.assertIn("pixel_grid.py", result.stderr)
 
-        result = self.cut(image, "--contract", contract, names=sprites)
+        result = self.cut(image, "--contract", contract, "--canvas", "20x8", names=sprites)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        grids = [line.split(" --grid ")[1] for line in result.stdout.splitlines()]
+        self.assertEqual(grids, ["7x6", "5x5"])
         palette = self.folder / "colours.json"
         palette.write_text(json.dumps({name: "#%02x%02x%02x" % rgb for name, rgb in DRAWN.items()}),
                            encoding="utf-8")
         names = {rgb + (255,): name for name, rgb in DRAWN.items()} | {(0, 0, 0, 0): "."}
-        for name, sprite in sprites.items():
-            size = f"{len(sprite[0])}x{len(sprite)}"
+        for (name, sprite), grid in zip(sprites.items(), grids):
             result = run_script(SCRIPTS / "pixel_grid.py", self.out / f"{name}.png", self.folder / "read.png",
-                                palette, "--size", size, "--grid", size)
+                                palette, "--size", grid, "--grid", grid)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             with Image.open(self.folder / "read.png") as read:
                 rows = tuple("".join(names[read.getpixel((x, y))] for x in range(read.width))
