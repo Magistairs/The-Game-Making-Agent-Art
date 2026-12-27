@@ -11,6 +11,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from tests.script_runner import run_script
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "setup" / "scripts" / "scene.py"
 FIXTURE = ROOT / "tests" / "fixtures" / "contract"
@@ -70,7 +72,7 @@ class TestScene(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout, "hero.png character: 18 px, 1.12 units\n")
         first = self.output.read_bytes()
-        subprocess.run(command, capture_output=True, check=True)
+        self.assertEqual(run_script(SCRIPT, *arguments, "--scale", "3").returncode, 0)
         self.assertEqual(self.output.read_bytes(), first)
         with Image.open(self.output) as image:
             self.assertEqual(image.size, (3 * 16 * 3, 2 * 16 * 3))

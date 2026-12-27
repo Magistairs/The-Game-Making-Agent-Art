@@ -65,7 +65,7 @@ class TestCheckFrames(unittest.TestCase):
         frames = [[(BODY, INK)], [(BODY, INK), ((17, 4, 19, 6), INK)]]  # a 9-pixel island
         self.assertEqual(self.check(frames, real=True).returncode, 0)
         # The data file raises the size, and the flag wins over it.
-        result = self.check(frames, "--json", islandSize=10, real=True)
+        result = self.check(frames, "--json", islandSize=10)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(json.loads(result.stdout), [{
             "check": "island", "frame": 1, "x": 17, "y": 4,

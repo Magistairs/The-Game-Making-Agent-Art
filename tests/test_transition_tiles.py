@@ -176,7 +176,7 @@ class TestTransitionTiles(unittest.TestCase):
                                      ("wide.png", "wide.png", "not square"),
                                      ("good.png", "missing.png", "not a readable image")):
             result = run(self.folder / lower, self.folder / upper, self.folder / "out",
-                         "--name", "shore", real=wanted == "different sizes")  # one real failure
+                         "--name", "shore")
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
             self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
             self.assertIn(wanted, result.stderr)
