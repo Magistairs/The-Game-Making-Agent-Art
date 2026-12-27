@@ -11,6 +11,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from tests.script_runner import run_script
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "setup" / "scripts" / "check_asset.py"
 FIXTURE = ROOT / "tests" / "fixtures" / "contract"
@@ -162,7 +164,7 @@ class TestCheckAsset(unittest.TestCase):
         # A background that cannot be cut out would pass the check as part of the sprite.
         Image.new("RGB", (1024, 1024), "white").save(source)
         asset.unlink()
-        result = subprocess.run(command, capture_output=True, text=True)
+        result = run_script(STILL, source, asset, arguments[0], "--kind", "character")
         self.assertEqual((result.returncode, asset.exists()), (1, False), result.stdout + result.stderr)
 
         image = Image.new("RGB", (1024, 1024), "#ff00ff")

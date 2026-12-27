@@ -320,9 +320,7 @@ class TestCodeDrawn(unittest.TestCase):
                     "rows": [{"variant": {"direction": direction, "sail": sail}, "y": 2 * row}
                              for row, (direction, sail) in enumerate(self.ROWS)]})
         # The batch command writes the same sheet and data.
-        redrawn = subprocess.run(
-            [sys.executable, str(RUNNER.with_name("redraw.py")), str(self.folder), "--check"],
-            capture_output=True, text=True)
+        redrawn = run_script(RUNNER.with_name("redraw.py"), self.folder, "--check")
         self.assertEqual(redrawn.returncode, 0, redrawn.stdout + redrawn.stderr)
 
     def test_a_failing_row_is_named_and_nothing_is_written(self):

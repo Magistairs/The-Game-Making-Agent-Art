@@ -17,8 +17,8 @@ does: a Windows checkout has CRLF line endings, so `read_bytes` fails there (#45
 
 To run a script in a test, use `run_script` of `tests/script_runner.py`: it runs the script's
 `__main__` block without starting an interpreter, which keeps the suite fast. Pass `real=True`
-only when the process itself is under test (one case per script). Some older tests, and those
-whose commands need a working directory (`tests/test_kit.py`), still start an interpreter.
+only when the process itself is under test (one case per script). Some older tests still start an
+interpreter.
 
 - Declarations: lint; the `setup` skill and declaration are found; the declarations alone,
   skipping those with an empty `assetKinds`, select `code-drawn`, `rig` and `transition-tiles`

@@ -135,13 +135,13 @@ class TestContract(unittest.TestCase):
             self.assert_problems(self.run_text(json.dumps(self.valid)), "kinds.character.joins")
         character["joins"] = []
         character["ground"] = "sand"
-        self.assert_problems(self.run_text(json.dumps(self.valid), real=True),
+        self.assert_problems(self.run_text(json.dumps(self.valid)),
                              "kinds.character.ground")
 
     def test_several_problems_give_one_line_each(self):
         self.valid["view"] = "isometric"
         self.valid["ground"] = "sand"
-        self.assert_problems(self.run_text(json.dumps(self.valid), real=True), "view", "ground")
+        self.assert_problems(self.run_text(json.dumps(self.valid)), "view", "ground")
 
     def test_unknown_field_is_an_error(self):
         self.valid["grond"] = "grass"

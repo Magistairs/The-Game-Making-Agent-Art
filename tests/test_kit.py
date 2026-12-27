@@ -1,12 +1,13 @@
+import contextlib
 import json
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image, ImageSequence
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "examples" / "kit"
@@ -20,8 +21,8 @@ CHECKS = (
 
 
 def run(command, folder):
-    return subprocess.run([sys.executable, "-B", str(ROOT / command[0]), *command[1:]], cwd=folder,
-                          capture_output=True, text=True)
+    with contextlib.chdir(folder):
+        return run_script(ROOT / command[0], *command[1:])
 
 
 def pictures(folder):
