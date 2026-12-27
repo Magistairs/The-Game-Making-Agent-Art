@@ -58,8 +58,9 @@ a rounded part (head, limb, bag) whose material has 4 shades or more, pick the s
 pixel from the direction the surface faces there: the more it faces the light, the lighter.
 
 - `ball(pixels)` gives that direction, `(dx, dy)` from -1 to 1, for each pixel of a part. For a
-  flatter part, multiply `dx` or `dy` by less than 1; for a slanted limb, measure them from its
-  axis (`capsule` in the example below).
+  flatter part, multiply `dx` or `dy` by less than 1; for a slanted limb,
+  `capsule(start, end, first, last)` measures them from its axis (radius from `first` to `last`),
+  and `typed(rows, left, top, keys, curve_x=1.0, curve_y=1.0)` does the same for a typed grid.
 - `shade_round(pen, palette, faces, material, light, cuts)` paints it. Here `light` has a third
   number, the part towards the viewer, and a length of 1, such as `(-0.5, -0.62, 0.6)`. `cuts` are
   the amounts of light where shades 3, 4 and 5 start, such as `(0.2, 0.66, 0.93)` (two cuts for 4

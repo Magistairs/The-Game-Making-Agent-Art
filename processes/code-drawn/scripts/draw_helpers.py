@@ -70,6 +70,36 @@ def ball(pixels):
                      (2 * y - top - bottom) / (bottom - top + 1)) for x, y in pixels}
 
 
+def capsule(start, end, first, last):
+    """A limb from start to end, its radius going from first to last."""
+    (ax, ay), (bx, by) = start, end
+    length = (bx - ax) ** 2 + (by - ay) ** 2 or 1
+    reach = math.ceil(max(first, last))
+    part = {}
+    for y in range(math.floor(min(ay, by)) - reach, math.ceil(max(ay, by)) + reach + 1):
+        for x in range(math.floor(min(ax, bx)) - reach, math.ceil(max(ax, bx)) + reach + 1):
+            along = min(max(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / length, 0), 1)
+            radius = first + (last - first) * along
+            dx = (x - ax - (bx - ax) * along) / radius
+            dy = (y - ay - (by - ay) * along) / radius
+            if dx * dx + dy * dy <= 1:
+                part[x, y] = (dx, dy)
+    return part
+
+
+def typed(rows, left, top, keys, curve_x=1.0, curve_y=1.0):
+    """The pixels of a typed grid that hold one of the keys.
+
+    The curves go from 1, rounded like a ball, to 0, flat, across and down the part.
+    """
+    cells = [(x, y) for y, row in enumerate(rows) for x, key in enumerate(row) if key in keys]
+    xs, ys = zip(*cells)
+    middle_x, middle_y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    radius_x, radius_y = (max(xs) - min(xs) + 1) / 2, (max(ys) - min(ys) + 1) / 2
+    return {(left + x, top + y): ((x - middle_x) / radius_x * curve_x,
+                                  (y - middle_y) / radius_y * curve_y) for x, y in cells}
+
+
 def mirror(faces, width):
     """The result of ball() mirrored in an image of this width: the directions turn too."""
     return {(width - 1 - x, y): (-dx, dy) for (x, y), (dx, dy) in faces.items()}
