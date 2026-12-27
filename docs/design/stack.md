@@ -65,5 +65,8 @@ See [tests.md](tests.md).
   `image.load()`, in tests too.
 - The last digit of a float `sum()` differs between Python 3.11 and 3.12: `round` a computed value
   before it orders what is drawn, or the same script gives other pixels.
+- `draw.py` and `redraw.py` do not put a drawing script's folder on `sys.path`: a script that
+  imports a module of its own folder first inserts that folder, as `examples/kit/` and
+  `examples/army/` do (#546).
 - agy's JPEGs carry the magenta background's colour 3 to 4 pixels into the sprite: despill a
   wider band than the anti-aliased edge (`processes/agy-sprite/scripts/sheet.py`).
