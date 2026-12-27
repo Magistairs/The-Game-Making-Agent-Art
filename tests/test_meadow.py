@@ -1,5 +1,6 @@
 import json
 import runpy
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +10,7 @@ from PIL import Image, ImageColor
 from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "processes" / "code-drawn" / "scripts"))
 MEADOW = ROOT / "examples" / "pixel-meadow"
 
 

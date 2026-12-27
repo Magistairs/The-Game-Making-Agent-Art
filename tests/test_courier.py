@@ -1,10 +1,13 @@
 import json
 import re
 import runpy
+import sys
 import unittest
 from pathlib import Path
 
-COURIER = Path(__file__).resolve().parents[1] / "examples" / "courier"
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "processes" / "code-drawn" / "scripts"))
+COURIER = ROOT / "examples" / "courier"
 
 
 class CourierTest(unittest.TestCase):
