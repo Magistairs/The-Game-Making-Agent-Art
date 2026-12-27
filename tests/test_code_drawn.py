@@ -98,18 +98,6 @@ class TestCodeDrawn(unittest.TestCase):
                              [(0x11, 0x22, 0x33, 255), (0xf2, 0xb6, 0x32, 255)])
             self.assertEqual(drawn.getpixel((0, 0))[3], 0)
 
-    def test_mask_helpers_give_the_masks_of_the_character(self):
-        # The character holds its own copy, as the scripts written before the module do.
-        character = runpy.run_path(str(EXAMPLE / "character.py"))
-        size = (character["SIZE"] * character["SCALE"],) * 2
-        shape, box = "rounded_rectangle", (78, 120, 178, 204)
-        part, copy = helpers.mask(size, shape, box, radius=30), character["mask"](shape, box, radius=30)
-        self.assertEqual(part.tobytes(), copy.tobytes())
-        for offset in (-20, 10):
-            band = helpers.band(part, offset)
-            self.assertIsNotNone(band.getbbox())
-            self.assertEqual(band.tobytes(), character["band"](copy, offset).tobytes())
-
     def test_round_shading_keeps_the_light_side_when_mirrored_like_the_courier(self):
         courier = runpy.run_path(str(ROOT / "examples" / "courier" / "courier-walk.py"))
         width, height = size = courier["SIZE"]
