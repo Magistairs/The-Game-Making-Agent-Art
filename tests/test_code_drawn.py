@@ -27,9 +27,8 @@ spec = importlib.util.spec_from_file_location("draw_runner", RUNNER)
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
-spec = importlib.util.spec_from_file_location("draw_helpers", RUNNER.with_name("draw_helpers.py"))
-helpers = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(helpers)
+sys.path.insert(0, str(RUNNER.parent))
+import draw_helpers as helpers
 
 
 def run_draw(script, palette, output, *extra, real=False):
