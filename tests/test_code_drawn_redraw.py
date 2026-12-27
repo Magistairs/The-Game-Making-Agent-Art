@@ -300,7 +300,7 @@ class TestRedraw(unittest.TestCase):
         hero, idle = self.art / "hero.png", self.art / "hero-idle.png"
         direct = Path(other.name) / "direct.png"
         rows = ("--head", 3, "--chest", 6)
-        self.assertEqual(redraw(self.project, real=True).returncode, 0)
+        self.assertEqual(redraw(self.project).returncode, 0)
         self.assertEqual(run_script(BREATHE, hero, idle, *rows).returncode, 0)
         data = json.loads(idle.with_suffix(".json").read_text(encoding="utf-8"))
         data["footprint"] = {"columns": 1}  # asset_data.py's keys

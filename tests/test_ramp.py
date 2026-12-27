@@ -64,7 +64,7 @@ class TestRamp(unittest.TestCase):
     def test_write_refuses_an_existing_name_and_writes_nothing(self):
         self.write_palette({"red-2": "#000000"})
         before = self.palette.read_bytes()
-        result = run_ramp(*RED, "--hue-shift", "0", "--write", self.palette, real=True)
+        result = run_ramp(*RED, "--hue-shift", "0", "--write", self.palette)
         self.assertEqual((result.returncode, result.stdout), (2, ""))
         self.assertIn("red-2", result.stderr)
         self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
@@ -84,8 +84,7 @@ class TestRamp(unittest.TestCase):
     def test_check_passes_clean_sets(self):
         # Numbers order the shades, not the file: 2 comes before 10.
         result = self.check({"stone-10": "#ffffff", "stone-2": "#000000", "sky": "#88ccff",
-                             "skin-1": "#000000", "skin-2": "#777777", "skin-3": "#ffffff"},
-                            real=True)
+                             "skin-1": "#000000", "skin-2": "#777777", "skin-3": "#ffffff"})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(),
                          ["stone: 2 steps, lowest contrast 21.00",

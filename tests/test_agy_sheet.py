@@ -111,21 +111,14 @@ class TestAgySheet(unittest.TestCase):
             self.assertEqual(result.getpixel((10, 10)), (20, 20, 20, 255))
             self.assertEqual(result.getpixel((0, 0))[3], 0)
 
-    def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
-        # The content picks the parser, not the name.
-        Image.new("RGB", (40, 40)).save(self.folder / "walk.png", "TIFF")
-        result = self.run_script(self.folder / "walk.png", real=True)
-        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
-        self.assertIn("walk.png: cannot read the image", result.stderr)
-        self.assertFalse(self.out.exists())
-
     def test_missing_or_unreadable_sheet_gives_one_line_and_touches_nothing(self):
         self.run_sheet(GOOD)
         before = {path.name: path.read_bytes() for path in self.out.iterdir()}
         self.assertTrue(before)
         (self.folder / "walk.png").write_text("not an image", encoding="utf-8")
-        for name in ("walk.png", "missing.png"):
+        # The content picks the parser, not the name: only PNG and JPEG ones are tried.
+        Image.new("RGB", (40, 40)).save(self.folder / "tiff.png", "TIFF")
+        for name in ("walk.png", "tiff.png", "missing.png"):
             result = self.run_script(self.folder / name)
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
             self.assertEqual(result.stdout, "")
