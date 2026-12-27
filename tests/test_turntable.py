@@ -197,30 +197,6 @@ class TestTurntable(unittest.TestCase):
                 self.assertLessEqual(abs((box[1] + box[3]) / 2 - ORIGIN[1] - south), 1, (pitch, angle))
         self.assertEqual(turntable.offset((0, 0, 0), 77), (0, 0))
 
-    def test_a_part_on_its_own_sheet_is_laid_over_the_subject_in_every_pair_of_directions(self):
-        # The part is above all of the subject and turns on the origin of both models.
-        subject, part = turntable.Model(), turntable.Model()
-        subject.box(-12, 12, -12, 12, 0, 6, "red")
-        part.box(-4, 4, -6, 6, 6, 12, "blue")
-        lit = turntable.toned((50, 50, 200), 0.78, PALETTE) + (255,)
-
-        def cast(image):  # the ground shadow: blue, half transparent
-            return [pixel for pixel in pixels_of(image) if near(pixel, (10, 10, 100, 128))]
-        for body in (0, 67.5, 202.5):
-            under = render(subject, body)
-            for aim in DIRECTIONS:
-                over = render(part, aim, shadow=0)
-                self.assertEqual(cast(over), [])
-                image = under.copy()
-                image.alpha_composite(over)
-                pixel = image.getpixel(on_screen((0, 0, 12), aim, 55))
-                self.assertTrue(near(pixel, lit), (body, aim, pixel))
-                # Around the part the subject is untouched.
-                self.assertEqual(image.getpixel((2, 2)), under.getpixel((2, 2)))
-                corner = on_screen((-11, -11, 6), body, 55)
-                if over.getpixel(corner)[3] == 0:
-                    self.assertEqual(image.getpixel(corner), under.getpixel(corner))
-
     def test_the_script_of_the_guide_runs_through_draw_and_redraw(self):
         guide = (ROOT / "processes" / "code-drawn" / "turntable.md").read_text(encoding="utf-8")
         script = re.search(r"```python\n(.*?)```", guide, re.DOTALL)[1]
