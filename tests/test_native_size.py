@@ -2,7 +2,6 @@
 import contextlib
 import io
 import json
-import os
 import sys
 import tempfile
 import unittest
@@ -20,19 +19,14 @@ from cut_sheet import cut
 
 class NativeSize(unittest.TestCase):
     def test_guide_keeps_reference_pixels(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            old = Path.cwd()
-            try:
-                os.chdir(temporary)
-                Image.new("RGBA", (2, 3), "blue").save("ref.png")
-                result = guide({"size": [12, 10], "frames": [{"box": [0, 0, 4, 5]}],
-                                "references": [{"image": "ref.png", "position": [6, 3]}]})
-                self.assertEqual(result.getpixel((0, 0)), (255, 255, 255, 255))
-                self.assertEqual(result.getpixel((1, 1)), (255, 0, 255, 255))
-                self.assertEqual(result.getpixel((7, 5)), (0, 0, 255, 255))
-                self.assertEqual(result.getpixel((8, 5)), (255, 0, 255, 255))
-            finally:
-                os.chdir(old)
+        with tempfile.TemporaryDirectory() as temporary, contextlib.chdir(temporary):
+            Image.new("RGBA", (2, 3), "blue").save("ref.png")
+            result = guide({"size": [12, 10], "frames": [{"box": [0, 0, 4, 5]}],
+                            "references": [{"image": "ref.png", "position": [6, 3]}]})
+            self.assertEqual(result.getpixel((0, 0)), (255, 255, 255, 255))
+            self.assertEqual(result.getpixel((1, 1)), (255, 0, 255, 255))
+            self.assertEqual(result.getpixel((7, 5)), (0, 0, 255, 255))
+            self.assertEqual(result.getpixel((8, 5)), (255, 0, 255, 255))
 
     def test_guide_fills_a_box_crops_a_reference_and_enlarges(self):
         with tempfile.TemporaryDirectory() as temporary, contextlib.chdir(temporary):
@@ -137,12 +131,8 @@ def sheet(*boxes):
 
 
 def run_cut(folder):
-    old = Path.cwd()
-    try:
-        os.chdir(folder)
+    with contextlib.chdir(folder):
         return run_script(SCRIPTS / "cut_sheet.py", "sheet.png", "cut.json")
-    finally:
-        os.chdir(old)
 
 
 if __name__ == "__main__":

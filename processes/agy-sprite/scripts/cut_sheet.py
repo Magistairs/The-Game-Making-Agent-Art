@@ -17,7 +17,7 @@ from PIL import Image
 sys.dont_write_bytecode = True
 from objects import connected_shapes
 from pixel_grid import head_centre
-from scale_guide import work_path
+from scale_guide import corners, work_path
 from sheet import cut_out
 
 
@@ -67,10 +67,8 @@ def flat_bottom(alpha, share):
 def cut(image, part, colours):
     check_keys(part)
     name = part.get("output")
-    x, y, width, height = part["box"]
-    if width <= 0 or height <= 0 or x < 0 or y < 0 or x + width > image.width or y + height > image.height:
-        raise ValueError(f"crop outside sheet: {part['box']}")
-    subject = cut_out(image.crop((x, y, x + width, y + height)))
+    x, y, right, bottom = corners(part["box"], image, "crop outside sheet")
+    subject = cut_out(image.crop((x, y, right, bottom)))
     alpha = subject.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
     box = alpha.getbbox()
     if not box:
