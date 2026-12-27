@@ -33,10 +33,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
 - `draw_helpers.py` (`tests/test_code_drawn.py`): the script of `pixel-art.md` imports it through
-  `draw.py` in a new interpreter; its masks are those of the shaded character, which holds its own
-  copy; its round shading keeps the light on the same side once the shape is mirrored, and
-  gives the shades of `examples/courier/`; the rim shading, the lone pixels, the outline and the
-  ground tile are checked on small images.
+  `draw.py` in a new interpreter; its round shading keeps the light on the same side once the
+  shape is mirrored, and gives the shades of `examples/courier/`; the rim shading, the lone
+  pixels, the outline and the ground tile are checked on small images.
 - Example meadow (`examples/pixel-meadow/`): three shades or more of each main material in the
   scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
   themselves.

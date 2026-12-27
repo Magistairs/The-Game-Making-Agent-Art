@@ -248,6 +248,6 @@ image.alpha_composite(layer)
 ```
 
 Shade and light colours are palette entries too (here `skin_shade` and `skin_light`): do not
-compute them in the script. A complete character drawn this way (do not copy its own copy of the
-two helpers, nor its disc shadow unless the style document asks for one) is in
+compute them in the script. A complete character drawn this way (do not copy its disc shadow
+unless the style document asks for one) is in
 `${CLAUDE_PLUGIN_ROOT}/tests/fixtures/code-drawn/character.py`.
