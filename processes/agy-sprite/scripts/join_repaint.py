@@ -21,7 +21,7 @@ import sys
 from PIL import Image
 
 sys.dont_write_bytecode = True
-from scale_guide import work_path
+from scale_guide import corners, work_path
 
 MASK = (255, 0, 255, 255)
 KINDS = {
@@ -43,13 +43,6 @@ Rules:
 """
 
 
-def box_of(value, canvas, what):
-    x, y, width, height = value
-    if width <= 0 or height <= 0 or x < 0 or y < 0 or x + width > canvas.width or y + height > canvas.height:
-        raise ValueError(f"{what} outside canvas: {value}")
-    return x, y, x + width, y + height
-
-
 def read(name):
     with Image.open(work_path(name)) as image:
         return image.convert("RGBA")
@@ -64,13 +57,13 @@ def guide(spec):
     for piece in spec["pieces"]:
         sprite = read(piece["image"])
         x, y = piece["position"]
-        box_of([x, y, sprite.width, sprite.height], canvas, f"piece {piece['image']}")
+        corners([x, y, sprite.width, sprite.height], canvas, f"piece {piece['image']} outside canvas")
         canvas.alpha_composite(sprite, (x, y))
     lines = []
     for zone in spec["zones"]:
         if zone["kind"] not in KINDS:
             raise ValueError(f"unsupported zone kind: {zone['kind']}")
-        left, top, right, bottom = box_of(zone["box"], canvas, "zone")
+        left, top, right, bottom = corners(zone["box"], canvas, "zone outside canvas")
         canvas.paste(MASK, (left, top, right, bottom))
         lines.append(f"- {KINDS[zone['kind']]}: x {left} to {right - 1}, y {top} to {bottom - 1}")
     return canvas, PROMPT.format(zones="\n".join(lines))
@@ -82,12 +75,12 @@ def cut(spec, result):
         raise ValueError(f"result is {result.size[0]}x{result.size[1]}, the guide {canvas_size[0]}x{canvas_size[1]}: "
                          "it is never resized")
     canvas = Image.new("RGBA", canvas_size)
-    zones = [box_of(zone["box"], canvas, "zone") for zone in spec["zones"]]
+    zones = [corners(zone["box"], canvas, "zone outside canvas") for zone in spec["zones"]]
     outputs = []
     for piece in spec["pieces"]:
         sprite = read(piece["image"])
         x, y = piece["position"]
-        box_of([x, y, sprite.width, sprite.height], canvas, f"piece {piece['image']}")
+        corners([x, y, sprite.width, sprite.height], canvas, f"piece {piece['image']} outside canvas")
         pixels, repainted = sprite.load(), result.load()
         for sy in range(sprite.height):
             for sx in range(sprite.width):
